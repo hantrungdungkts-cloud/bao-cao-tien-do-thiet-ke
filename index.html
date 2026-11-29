@@ -14,6 +14,8 @@
     <link rel="icon" type="image/png" href="./icon-192.png">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js 3D Engine (Tab 8 Văn Phòng 3D) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Custom Stylesheet -->
@@ -546,6 +548,8 @@
         body.mobile-view-mode #headerBrandBtnTimeline { display: none !important; }
         body.mobile-view-mode #headerTabsRow { flex-wrap: nowrap !important; overflow-x: auto !important; width: 100% !important; padding: 2px !important; gap: 2px !important; -webkit-overflow-scrolling: touch; }
         body.mobile-view-mode #headerTabsRow::-webkit-scrollbar { display: none; }
+        body.mobile-view-mode #tabBtn-office3d,
+        body.mobile-view-mode #tab-office3d { display: none !important; }
         body.mobile-view-mode #headerTabsRow button { padding: 4px 8px !important; font-size: 11px !important; }
         body.mobile-view-mode #headerTabsRow button svg { display: none !important; }
         body.mobile-view-mode #remOuterWrap { padding: 6px 8px !important; gap: 6px !important; }
@@ -568,6 +572,8 @@
             #headerBrandBtnTimeline { display: none !important; }
             #headerTabsRow { flex-wrap: nowrap !important; overflow-x: auto !important; width: 100% !important; padding: 2px !important; gap: 2px !important; -webkit-overflow-scrolling: touch; }
             #headerTabsRow::-webkit-scrollbar { display: none; }
+            #tabBtn-office3d,
+            #tab-office3d { display: none !important; }
             #headerTabsRow button { padding: 4px 8px !important; font-size: 11px !important; }
             #headerTabsRow button svg { display: none !important; }
             #remOuterWrap { padding: 6px 8px !important; gap: 6px !important; }
@@ -582,84 +588,95 @@
             #remFilterSearchCard { padding: 6px 8px !important; border-radius: 12px !important; }
             #remindersListContainer .rem-agenda-card { padding: 8px 9px !important; border-radius: 12px !important; gap: 7px !important; }
         }
+        /* Tab 8 Full-Viewport Zero-Scroll Layout */
+        body.office3d-active {
+            height: 100vh !important;
+            max-height: 100vh !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+        }
+        body.office3d-active > main {
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+        }
+        body.office3d-active #tab-office3d {
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            height: 100% !important;
+        }
+        body.office3d-active #floatingActionCluster {
+            display: none !important;
+        }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#F4EFEA] text-[#211B18]">
 
     <!-- TOP NAVIGATION BAR (CỐ ĐỊNH TRÊN CÙNG) -->
-    <header id="topNavHeader" class="sticky top-0 z-[100] bg-[#211B18] text-[#FAF6F0] px-3 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 shadow-lg border-b border-[#382F2A]">
+    <header id="topNavHeader" class="sticky top-0 z-[100] bg-[#211B18] text-[#FAF6F0] px-2 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 shadow-lg border-b border-[#382F2A] max-w-full overflow-x-hidden">
         <div class="flex items-center gap-1.5 min-w-0 flex-shrink-0">
-            <div id="headerBrandTitlePill" class="px-2.5 py-1 rounded-lg border border-[#C59B27]/50 bg-[#C59B27]/15 text-[#F0CAA0] font-extrabold text-[11px] tracking-wider uppercase shadow-sm truncate flex items-center gap-1.5">
+            <div id="headerBrandTitlePill" class="px-2 py-1 rounded-lg border border-[#C59B27]/50 bg-[#C59B27]/15 text-[#F0CAA0] font-extrabold text-[10px] tracking-wide uppercase shadow-sm truncate flex items-center gap-1">
                 <svg class="w-3.5 h-3.5 text-[#C59B27] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
-                <span>BÁO CÁO TIẾN ĐỘ THIẾT KẾ</span>
+                <span class="hidden 2xl:inline">BÁO CÁO TIẾN ĐỘ THIẾT KẾ</span>
+                <span class="2xl:hidden">TIẾN ĐỘ TK</span>
             </div>
-            <button id="headerBrandBtnTimeline" onclick="switchTab('staff')" class="px-2.5 py-1 rounded-lg border border-[#A69688]/30 bg-[#2D2521] hover:bg-[#382F2A] text-[#D9C4B0] font-bold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
-                <span>TIMELINE</span>
-            </button>
-            <div id="saveStatusBadge" onclick="forceSyncNow()" title="Click để đồng bộ ngay lập tức" class="cursor-pointer flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#16211A] border border-[#2D5A3F] text-[#5CB87E] text-[11px] font-medium transition hover:bg-[#1E2E24] flex-shrink-0 whitespace-nowrap">
-                <span id="saveStatusDot" class="w-2 h-2 rounded-full bg-[#5CB87E] animate-pulse"></span>
-                <span id="saveStatusText" class="hidden sm:inline">Trực tuyến (Live Sync)</span>
+            <div id="saveStatusBadge" onclick="forceSyncNow()" title="Trực tuyến (Live Sync) - Click để đồng bộ ngay" class="cursor-pointer flex items-center justify-center w-6 h-6 rounded-full bg-[#16211A] border border-[#2D5A3F] text-[#5CB87E] transition hover:bg-[#1E2E24] flex-shrink-0">
+                <span id="saveStatusDot" class="w-2.5 h-2.5 rounded-full bg-[#5CB87E] animate-pulse"></span>
+                <span id="saveStatusText" class="hidden"></span>
             </div>
         </div>
 
         <!-- Center Tabs -->
-        <div id="headerTabsRow" class="flex items-center bg-[#14100E] p-1 rounded-xl border border-[#382F2A] flex-wrap xl:flex-nowrap gap-0.5">
-            <button id="tabBtn-reminders" onclick="switchTab('reminders')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 text-[#C59B27] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <div id="headerTabsRow" class="flex items-center bg-[#14100E] p-1 rounded-xl border border-[#382F2A] flex-nowrap overflow-x-auto no-scrollbar max-w-full min-w-0 gap-0.5">
+            <button id="tabBtn-reminders" onclick="switchTab('reminders')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 text-[#C59B27] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                 <span>1. Đặt Hẹn & Nhắc</span>
                 <span id="reminderBadgeCount" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black hidden">0</span>
             </button>
-            <button id="tabBtn-progress" onclick="switchTab('progress')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <button id="tabBtn-progress" onclick="switchTab('progress')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                 <span>2. Bảng Tiến Độ</span>
             </button>
-            <button id="tabBtn-staff" onclick="switchTab('staff')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <button id="tabBtn-staff" onclick="switchTab('staff')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 <span>3. Nhân Sự (Gantt)</span>
             </button>
-            <button id="tabBtn-details" onclick="switchTab('details')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <button id="tabBtn-details" onclick="switchTab('details')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                 <span>4. Chi Tiết DA</span>
             </button>
-            <button id="tabBtn-construction" onclick="switchTab('construction')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+            <button id="tabBtn-construction" onclick="switchTab('construction')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
                 <span>5. Tiến Độ Thi Công</span>
             </button>
-            <button id="tabBtn-recruitment" onclick="switchTab('recruitment')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <button id="tabBtn-recruitment" onclick="switchTab('recruitment')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 <span>6. Tuyển Dụng NS</span>
             </button>
-            <button id="tabBtn-archive" onclick="switchTab('archive')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+            <button id="tabBtn-archive" onclick="switchTab('archive')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
                 <span>7. Kho Lưu Trữ</span>
                 <span id="archiveBadgeCount" class="px-1.5 py-0.2 rounded-full bg-[#8C6239] text-white text-[10px] font-black hidden">0</span>
+            </button>
+            <button id="tabBtn-office3d" onclick="switchTab('office3d')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                <span>8. Văn Phòng 3D</span>
             </button>
         </div>
 
         <!-- Right Controls -->
         <div class="flex items-center gap-1 flex-shrink-0">
-            <button onclick="toggleMobileViewMode()" id="btnMobileView" class="px-2 py-1.5 rounded-lg bg-[#2D2521] hover:bg-[#382F2A] border border-[#473B33] text-[#EBDFD3] text-[11px] font-bold transition flex items-center gap-1 shadow-2xs whitespace-nowrap" title="Chuyển chế độ xem Điện thoại / Máy tính">
+            <button onclick="toggleMobileViewMode()" id="btnMobileView" class="px-2 py-1 rounded-lg bg-[#2D2521] hover:bg-[#382F2A] border border-[#473B33] text-[#EBDFD3] text-[11px] font-bold transition flex items-center gap-1 shadow-2xs whitespace-nowrap" title="Chuyển chế độ xem Điện thoại / Máy tính">
                 <span>📱</span>
-                <span class="hidden sm:inline">Điện thoại</span>
+                <span class="hidden xl:inline">Điện thoại</span>
             </button>
-            <button onclick="performUndo()" id="btnUndo" class="px-2 py-1.5 rounded-lg bg-[#2D2521] hover:bg-[#382F2A] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold transition flex items-center gap-1 shadow-2xs hover:scale-105 active:scale-95 whitespace-nowrap" title="Hoàn tác thao tác trước (Ctrl + Z)">
-                <span class="text-xs font-black">↶</span>
-                <span class="hidden 2xl:inline">Hoàn tác</span>
-            </button>
-            <button onclick="performRedo()" id="btnRedo" class="px-2 py-1.5 rounded-lg bg-[#2D2521] hover:bg-[#382F2A] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold transition flex items-center gap-1 shadow-2xs hover:scale-105 active:scale-95 whitespace-nowrap" title="Làm lại thao tác vừa hoàn tác (Ctrl + Y)">
-                <span class="text-xs font-black">↷</span>
-                <span class="hidden 2xl:inline">Làm lại</span>
-            </button>
-            <button onclick="toggleCompactMode()" id="btnCompact" class="px-2.5 py-1.5 rounded-lg bg-[#2D2521] hover:bg-[#382F2A] border border-[#473B33] text-[#EBDFD3] text-[11px] font-semibold transition whitespace-nowrap">
+            <button onclick="toggleCompactMode()" id="btnCompact" class="px-2 py-1 rounded-lg bg-[#2D2521] hover:bg-[#382F2A] border border-[#473B33] text-[#EBDFD3] text-[11px] font-semibold transition whitespace-nowrap">
                 Thu gọn
-            </button>
-            <button onclick="toggleScheduleAlert()" id="btnScheduleAlert" class="px-2.5 py-1.5 rounded-lg bg-[#35251D] border border-[#8C5230]/60 text-[#F0CAA0] text-[11px] font-bold transition whitespace-nowrap">
-                Báo Lịch: BẬT
             </button>
             <div id="authUserPill" class="hidden flex items-center gap-1 pl-1.5 pr-1 py-0.5 rounded-lg bg-[#2D2521] border border-[#8C6239]/50 text-[#FAF6F0] text-[11px] font-bold whitespace-nowrap">
                 <button onclick="openGoogleAccessModal()" class="flex items-center gap-1.5 hover:text-[#F0CAA0] transition" title="Quản lý tài khoản Google được phép truy cập">
                     <img id="authUserAvatar" src="" alt="" class="w-5 h-5 rounded-full hidden border border-[#F0CAA0]/50">
-                    <span id="authUserEmailShort" class="max-w-[110px] truncate">Tài khoản</span>
+                    <span id="authUserEmailShort" class="max-w-[100px] truncate">Tài khoản</span>
                     <span class="px-1 py-0.2 bg-[#8C6239] text-white text-[9px] font-black rounded">👥 Gmail</span>
                 </button>
                 <button onclick="signOutGoogleAccount()" class="px-1.5 py-0.5 rounded bg-rose-900/60 hover:bg-rose-700 text-rose-200 hover:text-white text-[10px] font-extrabold transition" title="Đăng xuất tài khoản Google">Thoát</button>
@@ -1302,6 +1319,123 @@
                         <div id="remindersListContainer" class="space-y-3">
                             <!-- Rendered by JS -->
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 8: MÔ HÌNH VĂN PHÒNG 3D & CÔNG TRÌNH DỰ ÁN THI CÔNG -->
+        <section id="tab-office3d" class="hidden bg-[#14100E] overflow-hidden flex flex-col relative w-full flex-1 min-h-0">
+            <!-- Top Studio Toolbar -->
+            <div class="bg-[#1C1714] border-b border-[#382F2A] px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#C59B27]/15 border border-[#C59B27]/40 text-[#F0CAA0] text-[11px] font-black uppercase tracking-wider whitespace-nowrap">
+                        🏙️ Mô Hình 3D Văn Phòng & Công Trường
+                    </span>
+                    <button type="button" onclick="setOffice3DCamera('overview')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold whitespace-nowrap transition">🎥 Toàn cảnh</button>
+                    <button type="button" onclick="setOffice3DCamera('office')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold whitespace-nowrap transition">🏢 Khu Văn Phòng</button>
+                    <button type="button" onclick="setOffice3DCamera('design')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold whitespace-nowrap transition">🏠 Khu Dự Án TK</button>
+                    <button type="button" onclick="setOffice3DCamera('completed')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-emerald-300 text-[11px] font-bold whitespace-nowrap transition">🏆 Hoàn Thành 100%</button>
+                    <button type="button" onclick="setOffice3DCamera('site')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold whitespace-nowrap transition">🏗️ Khu Công Trường</button>
+                    <button type="button" onclick="setOffice3DCamera('contractors')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-orange-300 text-[11px] font-bold whitespace-nowrap transition">👷 Khu Nhà Thầu</button>
+                    <button type="button" onclick="setOffice3DCamera('leave')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-sky-300 text-[11px] font-bold whitespace-nowrap transition">🌴 Khu Xin Nghỉ</button>
+                    <button type="button" onclick="setOffice3DCamera('top')" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-[#FAF6F0] text-[11px] font-bold whitespace-nowrap transition">📐 Mặt bằng</button>
+                    <button type="button" id="btnOffice3DLighting" onclick="toggleOffice3DLighting()" class="px-2.5 py-1.5 rounded-lg bg-[#2A221E] hover:bg-[#3A2F29] border border-[#473B33] text-amber-300 text-[11px] font-bold whitespace-nowrap transition">☀️ Chế độ Ngày</button>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" onclick="openOffice3DModal('department')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black whitespace-nowrap shadow transition">+ Xây Phòng Ban</button>
+                    <button type="button" onclick="openOffice3DModal('building')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black whitespace-nowrap shadow transition">+ Xây Công Trình</button>
+                    <button type="button" onclick="syncOffice3DFromRealData(true)" class="px-2.5 py-1.5 rounded-lg bg-[#2D2521] hover:bg-[#3E332D] border border-[#5A4B41] text-[#EBDFD3] text-[11px] font-bold whitespace-nowrap transition" title="Đồng bộ phòng ban, nhân sự & công trình từ Tab 2/3/5">🔄 Đồng bộ DA</button>
+                </div>
+            </div>
+
+            <!-- 3D Viewport Container -->
+            <div id="office3DCanvasWrap" class="relative flex-1 min-h-0 w-full overflow-hidden select-none" style="touch-action: none; background: radial-gradient(circle at 50% 20%, #2B2420 0%, #14100E 100%);">
+                <canvas id="office3DCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+                <!-- Floating 3D Projected HTML Labels -->
+                <div id="office3DLabelsLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+                <!-- Top-Left Live HUD Stats -->
+                <div class="absolute top-2.5 left-2.5 z-20 flex flex-wrap gap-1.5 pointer-events-none">
+                    <div class="px-2.5 py-1 rounded-xl bg-[#181311]/85 backdrop-blur-md border border-[#473B33]/80 text-[#FAF6F0] text-[10px] font-bold flex items-center gap-2 shadow-lg">
+                        <span>🏢 <strong id="hud3DDeptCount" class="text-amber-300">0</strong> Phòng ban</span>
+                        <span class="text-[#5A4B41]">|</span>
+                        <span>👥 <strong id="hud3DStaffCount" class="text-sky-300">0</strong> Nhân sự</span>
+                        <span class="text-[#5A4B41]">|</span>
+                        <span>🏗️ <strong id="hud3DBuildCount" class="text-emerald-300">0</strong> Công trình</span>
+                        <span class="text-[#5A4B41]">|</span>
+                        <span>👷 <strong id="hud3DContractorCount" class="text-orange-300">0</strong> Nhà thầu</span>
+                    </div>
+                </div>
+
+                <!-- Bottom-Left Gesture Hint -->
+                <div class="hidden sm:flex absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-[#181311]/75 backdrop-blur-sm border border-[#382F2A] text-[#A69688] text-[10px] font-semibold pointer-events-none">
+                    🖱️ Kéo trái: Xoay 3D • Chuột phải / Shift+Kéo: Di chuyển • Cuộn: Phóng to/nhỏ • Click khối: Xem & chỉnh sửa
+                </div>
+
+                <!-- Right/Bottom Inspector Panel (when a 3D object is clicked) -->
+                <div id="office3DInspectorCard" class="hidden absolute bottom-3 right-3 left-3 sm:left-auto sm:w-80 z-30 bg-[#1D1815]/95 backdrop-blur-md border border-[#8C6239] rounded-2xl p-3.5 text-[#FAF6F0] shadow-2xl space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div id="insp3DTypeBadge" class="inline-block px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black uppercase">Phòng ban</div>
+                            <h4 id="insp3DTitle" class="text-sm font-black text-white mt-0.5 truncate">Tên khối 3D</h4>
+                            <p id="insp3DSubtitle" class="text-[11px] text-[#C5B6A8] font-medium mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="closeOffice3DInspector()" class="w-7 h-7 rounded-lg bg-[#2D2521] hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-black flex items-center justify-center flex-shrink-0">✕</button>
+                    </div>
+                    <div id="insp3DStatsBox" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+                    <div id="insp3DEditControls" class="space-y-2 pt-1 border-t border-[#382F2A]"></div>
+                </div>
+            </div>
+
+            <!-- Modal Xây Phòng Ban 3D / Xây Công Trình 3D -->
+            <div id="office3DBuilderModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-[9995] flex items-center justify-center p-4" onclick="closeOffice3DModal()">
+                <div class="bg-[#FAF6F0] border-2 border-[#211B18] rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-3 text-[#211B18]" onclick="event.stopPropagation()">
+                    <div class="flex items-center justify-between border-b border-[#D5C7B8] pb-2">
+                        <h3 id="office3DModalTitle" class="text-sm font-black uppercase">🏢 Xây Phòng Ban 3D Mới</h3>
+                        <button type="button" onclick="closeOffice3DModal()" class="text-slate-400 hover:text-slate-800 font-black">✕</button>
+                    </div>
+                    <input type="hidden" id="o3dModalKind" value="department">
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1">Tên phòng ban / Công trình *</label>
+                            <input type="text" id="o3dNameInput" placeholder="VD: Phòng Nội Thất / Biệt Thự Anh Nam..." class="w-full px-3 py-2 rounded-xl border border-[#D5C7B8] bg-white font-bold focus:outline-none focus:border-[#8C6239]">
+                        </div>
+                        <div id="o3dLinkProjectWrap" class="hidden">
+                            <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1">Hoặc liên kết dự án có sẵn (Tab 2 / Tab 5)</label>
+                            <select id="o3dLinkProjectSelect" onchange="onSelectOffice3DLinkedProject(this.value)" class="w-full px-3 py-2 rounded-xl border border-[#D5C7B8] bg-white font-semibold focus:outline-none focus:border-[#8C6239]">
+                                <option value="">— Tự nhập công trình mới —</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1" id="o3dStyleLabel">Kiểu kiến trúc</label>
+                                <select id="o3dStyleSelect" class="w-full px-2.5 py-2 rounded-xl border border-[#D5C7B8] bg-white font-bold focus:outline-none focus:border-[#8C6239]"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1" id="o3dSizeLabel">Số tầng / Kích cỡ</label>
+                                <input type="number" id="o3dFloorsInput" min="1" max="15" value="3" class="w-full px-3 py-2 rounded-xl border border-[#D5C7B8] bg-white font-bold focus:outline-none focus:border-[#8C6239]">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1">Màu chủ đạo</label>
+                                <input type="color" id="o3dColorInput" value="#C59B27" class="w-full h-9 rounded-xl border border-[#D5C7B8] bg-white cursor-pointer p-1">
+                            </div>
+                            <div id="o3dProgressWrap">
+                                <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1">Tiến độ thi công (%)</label>
+                                <input type="number" id="o3dProgressInput" min="0" max="100" value="45" class="w-full px-3 py-2 rounded-xl border border-[#D5C7B8] bg-white font-bold focus:outline-none focus:border-[#8C6239]">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-[#7E634F] mb-1">Phụ trách / Ghi chú</label>
+                            <input type="text" id="o3dLeadInput" placeholder="VD: ĐĐạt / Giám sát Dũng..." class="w-full px-3 py-2 rounded-xl border border-[#D5C7B8] bg-white font-semibold focus:outline-none focus:border-[#8C6239]">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeOffice3DModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs">Hủy</button>
+                        <button type="button" onclick="confirmAddOffice3DObject()" class="px-4 py-2 rounded-xl bg-[#211B18] hover:bg-[#382F2A] text-white font-black text-xs shadow">✨ Xây vào mô hình 3D</button>
                     </div>
                 </div>
             </div>
@@ -4499,6 +4633,12 @@
                                 if (Array.isArray(parsedRem)) appointmentsData = parsedRem;
                             } catch (e) {}
                         }
+                        if (typeof cloudData.office3DDataJson === 'string') {
+                            try {
+                                const parsedO3D = JSON.parse(cloudData.office3DDataJson);
+                                if (parsedO3D && typeof parsedO3D === 'object') office3DData = parsedO3D;
+                            } catch (e) {}
+                        }
 
                         if (Array.isArray(parsedProjects)) {
                             const remoteRev = Number(cloudData.revision || 0);
@@ -4692,6 +4832,7 @@
                     candidatesDataJson: JSON.stringify(candidatesData),
                     archiveDataJson: JSON.stringify(archiveData),
                     appointmentsDataJson: JSON.stringify(appointmentsData),
+                    office3DDataJson: JSON.stringify(typeof office3DData !== 'undefined' ? office3DData : {}),
                     senderId: clientSessionId,
                     revision: rev,
                     updatedAt: nowIso
@@ -4770,10 +4911,14 @@
 
         function applyMobileViewMode() {
             document.body.classList.toggle('mobile-view-mode', isMobileViewMode);
-            if (isMobileViewMode) {
+            if (isMobileViewMode || window.innerWidth < 768) {
                 const detailsTab = document.getElementById('tab-details');
-                if (detailsTab && !detailsTab.classList.contains('hidden')) {
+                if (isMobileViewMode && detailsTab && !detailsTab.classList.contains('hidden')) {
                     switchTab('progress');
+                }
+                const office3dTab = document.getElementById('tab-office3d');
+                if (office3dTab && !office3dTab.classList.contains('hidden')) {
+                    switchTab('reminders');
                 }
             }
             const btn = document.getElementById('btnMobileView');
@@ -7783,50 +7928,62 @@ Nhiệm vụ của bạn:
             if (tabArchive) tabArchive.classList.add('hidden');
             const tabReminders = document.getElementById('tab-reminders');
             if (tabReminders) tabReminders.classList.add('hidden');
+            const tabOffice3D = document.getElementById('tab-office3d');
+            if (tabOffice3D) tabOffice3D.classList.add('hidden');
 
-            document.getElementById('tabBtn-progress').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
-            document.getElementById('tabBtn-staff').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
-            document.getElementById('tabBtn-details').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
-            document.getElementById('tabBtn-recruitment').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
-            document.getElementById('tabBtn-construction').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
+            const tabIdleCls = 'px-2 py-1 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
+            const tabActCls = 'px-2 py-1 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+            document.getElementById('tabBtn-progress').className = tabIdleCls;
+            document.getElementById('tabBtn-staff').className = tabIdleCls;
+            document.getElementById('tabBtn-details').className = tabIdleCls;
+            document.getElementById('tabBtn-recruitment').className = tabIdleCls;
+            document.getElementById('tabBtn-construction').className = tabIdleCls;
             const tabBtnArchive = document.getElementById('tabBtn-archive');
-            if (tabBtnArchive) tabBtnArchive.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1 whitespace-nowrap';
+            if (tabBtnArchive) tabBtnArchive.className = tabIdleCls;
             const tabBtnReminders = document.getElementById('tabBtn-reminders');
-            if (tabBtnReminders) tabBtnReminders.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-[#A69688] hover:text-white flex items-center gap-1.5 whitespace-nowrap';
+            if (tabBtnReminders) tabBtnReminders.className = tabIdleCls;
+            const tabBtnOffice3D = document.getElementById('tabBtn-office3d');
+            if (tabBtnOffice3D) tabBtnOffice3D.className = tabIdleCls;
 
             if (tabName === 'progress') {
                 document.getElementById('tab-progress').classList.remove('hidden');
-                document.getElementById('tabBtn-progress').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+                document.getElementById('tabBtn-progress').className = tabActCls;
                 renderStatusFilters();
                 renderProgressTable();
             } else if (tabName === 'staff') {
                 document.getElementById('tab-staff').classList.remove('hidden');
-                document.getElementById('tabBtn-staff').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+                document.getElementById('tabBtn-staff').className = tabActCls;
                 renderStaffSection();
                 setTimeout(() => {
                     centerAllGanttToToday();
                 }, 60);
             } else if (tabName === 'details') {
                 document.getElementById('tab-details').classList.remove('hidden');
-                document.getElementById('tabBtn-details').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+                document.getElementById('tabBtn-details').className = tabActCls;
                 renderProjectSummary();
             } else if (tabName === 'recruitment') {
                 document.getElementById('tab-recruitment').classList.remove('hidden');
-                document.getElementById('tabBtn-recruitment').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+                document.getElementById('tabBtn-recruitment').className = tabActCls;
                 renderRecruitmentSection();
             } else if (tabName === 'construction') {
                 document.getElementById('tab-construction').classList.remove('hidden');
-                document.getElementById('tabBtn-construction').className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+                document.getElementById('tabBtn-construction').className = tabActCls;
                 renderConstructionSection();
             } else if (tabName === 'archive') {
                 if (tabArchive) tabArchive.classList.remove('hidden');
-                if (tabBtnArchive) tabBtnArchive.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1 whitespace-nowrap';
+                if (tabBtnArchive) tabBtnArchive.className = tabActCls;
                 renderArchiveSection();
             } else if (tabName === 'reminders') {
                 if (tabReminders) tabReminders.classList.remove('hidden');
-                if (tabBtnReminders) tabBtnReminders.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-[#211B18] text-white shadow border border-[#382F2A] flex items-center gap-1.5 whitespace-nowrap';
+                if (tabBtnReminders) tabBtnReminders.className = tabActCls;
                 renderRemindersSection();
+            } else if (tabName === 'office3d') {
+                if (tabOffice3D) tabOffice3D.classList.remove('hidden');
+                if (tabBtnOffice3D) tabBtnOffice3D.className = tabActCls;
+                if (typeof initOrRefreshOffice3D === 'function') setTimeout(() => initOrRefreshOffice3D(), 30);
             }
+            document.body.classList.toggle('office3d-active', tabName === 'office3d');
+            if (tabName !== 'office3d' && typeof pauseOffice3DLoop === 'function') pauseOffice3DLoop();
             if (typeof applyRoleBasedUIRestrictions === 'function') applyRoleBasedUIRestrictions();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -15548,6 +15705,2120 @@ Nhiệm vụ của bạn:
             }
             if (box) box.innerHTML = aiHtml;
             if (sendBtn) sendBtn.disabled = false;
+        }
+
+        // =========================================================================
+        // TAB 8: MÔ HÌNH VĂN PHÒNG 3D & CÔNG TRÌNH DỰ ÁN THI CÔNG (THREE.JS ENGINE)
+        // =========================================================================
+        let office3DData = (() => {
+            try {
+                const raw = localStorage.getItem('tiendotk_office3d_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.departments) && Array.isArray(parsed.buildings)) return parsed;
+                }
+            } catch (e) {}
+            return {
+                departments: [
+                    { id: 'dept_exec', name: 'Ban Giám Đốc', style: 'exec', x: -16, z: -10, w: 8, d: 6, color: '#C59B27', lead: 'Quản trị', custom: false },
+                    { id: 'dept_design', name: 'Phòng Thiết Kế 3D', style: 'design', x: -16, z: 0, w: 10, d: 8, color: '#3B82F6', lead: 'Chủ trì & 3D', custom: false },
+                    { id: 'dept_tech', name: 'Phòng Kỹ Thuật KTTC', style: 'tech', x: -16, z: 10, w: 10, d: 7, color: '#10B981', lead: 'Triển khai BV', custom: false },
+                    { id: 'dept_meeting', name: 'Phòng Họp & Chốt PA', style: 'meeting', x: -6, z: -9, w: 7, d: 7, color: '#8B5CF6', lead: 'Họp dự án', custom: false },
+                    { id: 'dept_cons', name: 'Phòng Thi Công & GS', style: 'site_office', x: -6, z: 2.5, w: 7, d: 7.5, color: '#F59E0B', lead: 'Giám sát CT', custom: false },
+                    { id: 'dept_lounge', name: 'Phòng Nghỉ Nhân Viên', style: 'lounge', x: -6, z: 12.2, w: 8.4, d: 8.2, color: '#14B8A6', lead: '8 Giường nghỉ ngơi', custom: false }
+                ],
+                buildings: []
+            };
+        })();
+
+        const office3DState = {
+            initialized: false,
+            scene: null,
+            camera: null,
+            renderer: null,
+            dynamicGroup: null,
+            cranes: [],
+            walkers: [],
+            pickables: [],
+            labels: [],
+            animId: null,
+            isNight: true,
+            sunLight: null,
+            hemiLight: null,
+            ambientLight: null,
+            lampLights: [],
+            selectedItem: null,
+            selectionRing: null,
+            cam: {
+                target: { x: 16, y: 1.0, z: 2 },
+                desiredTarget: { x: 16, y: 1.0, z: 2 },
+                theta: Math.PI * 0.16,
+                desiredTheta: Math.PI * 0.16,
+                phi: Math.PI * 0.28,
+                desiredPhi: Math.PI * 0.28,
+                radius: 82,
+                desiredRadius: 82
+            },
+            drag: { active: false, mode: 'orbit', startX: 0, startY: 0, moved: false, pinchDist: 0 }
+        };
+
+        function saveOffice3DData() {
+            try { localStorage.setItem('tiendotk_office3d_v1', JSON.stringify(office3DData)); } catch (e) {}
+            if (typeof saveToStorage === 'function') saveToStorage();
+        }
+
+        function computeProjectProgressPct(proj) {
+            if (!proj || !Array.isArray(proj.tasks) || proj.tasks.length === 0) return 25;
+            let done = 0;
+            proj.tasks.forEach(t => {
+                const hasActual = Array.isArray(t.runs) && t.runs.some(r => r.dateActual && String(r.dateActual).trim() !== '');
+                if (t.status === 'DA_CHOT' || t.status === 'GUI_HS' || t.status === 'HOAN_THANH' || hasActual) done++;
+            });
+            return Math.round((done / proj.tasks.length) * 100);
+        }
+
+        function computeProjectHasOverdue(proj) {
+            if (!proj || !Array.isArray(proj.tasks)) return false;
+            const todayIso = typeof getTodayLocalISO === 'function' ? getTodayLocalISO() : new Date().toISOString().slice(0, 10);
+            return proj.tasks.some(t => {
+                if (t.status === 'DA_CHOT' || t.status === 'GUI_HS' || t.status === 'HOAN_THANH') return false;
+                return (t.runs || []).some(r => {
+                    const pIso = typeof parseToISODate === 'function' ? parseToISODate(r.datePlan) : '';
+                    const aIso = typeof parseToISODate === 'function' ? parseToISODate(r.dateActual) : '';
+                    return pIso && !aIso && pIso < todayIso;
+                });
+            });
+        }
+
+        function inferBuildingArchetype(name) {
+            const l = (name || '').toLowerCase();
+            if (/nội thất|chung cư|căn hộ|phòng họp|shop|showroom|spa|quán|nhà hàng|cafe|văn phòng/.test(l)) {
+                return { style: 'interior', floors: 3, color: '#EC4899' };
+            }
+            if (/cao tầng|khách sạn|tòa nhà|bệnh viện/.test(l)) return { style: 'tower', floors: 6, color: '#38BDF8' };
+            if (/biệt thự|mái nhật|mái thái|villa|sân vườn|nhà vườn/.test(l)) return { style: 'villa', floors: 3, color: '#F59E0B' };
+            return { style: 'townhouse', floors: 3, color: '#10B981' };
+        }
+
+        function syncOffice3DFromRealData(showFeedback = false) {
+            if (!office3DData || !Array.isArray(office3DData.departments)) {
+                office3DData = { departments: [], buildings: [] };
+            }
+            const existingLounge = office3DData.departments.find(d => d.id === 'dept_lounge' || d.style === 'lounge');
+            if (!existingLounge) {
+                office3DData.departments.push({
+                    id: 'dept_lounge',
+                    name: 'Phòng Nghỉ Nhân Viên',
+                    style: 'lounge',
+                    x: -6,
+                    z: 12.2,
+                    w: 8.4,
+                    d: 8.2,
+                    color: '#14B8A6',
+                    lead: '8 Giường nghỉ ngơi',
+                    custom: false
+                });
+            } else if (!existingLounge.custom) {
+                existingLounge.w = 8.4;
+                existingLounge.d = 8.2;
+                existingLounge.z = 12.2;
+                existingLounge.lead = '8 Giường nghỉ ngơi';
+            }
+            const customBuildings = (office3DData.buildings || []).filter(b => b.custom);
+            const existingByKey = new Map((office3DData.buildings || []).map(b => [b.syncKey, b]));
+            const syncedBuildings = [];
+
+            const consList = Array.isArray(constructionProjectsData) ? constructionProjectsData : [];
+            const desList = Array.isArray(projectsData) ? projectsData : [];
+
+            const activeDesign = [];
+            const completedList = [];
+            const activeCons = [];
+
+            desList.forEach(p => {
+                const pct = computeProjectProgressPct(p);
+                if (pct >= 100) completedList.push({ src: 'design', p, pct });
+                else activeDesign.push({ src: 'design', p, pct });
+            });
+            consList.forEach(p => {
+                const pct = computeProjectProgressPct(p);
+                if (pct >= 100) completedList.push({ src: 'cons', p, pct });
+                else activeCons.push({ src: 'cons', p, pct });
+            });
+
+            // 1. Khu Dự án Đang Thiết Kế (pct < 100) đặt ở vùng giữa (x: 8.5..29.5)
+            activeDesign.forEach(({ p, pct }, idx) => {
+                const syncKey = `design_${p.id}`;
+                const prev = existingByKey.get(syncKey);
+                const col = idx % 3;
+                const row = Math.floor(idx / 3);
+                const defX = 8.5 + col * 10.2;
+                const defZ = -16 + row * 9.8;
+                const arch = inferBuildingArchetype(p.name);
+                const overdue = computeProjectHasOverdue(p);
+                syncedBuildings.push({
+                    id: prev ? prev.id : `b_${syncKey}`,
+                    syncKey,
+                    sourceType: 'design',
+                    linkedProjId: p.id,
+                    name: p.name || 'Dự án thiết kế',
+                    style: arch.style,
+                    floors: prev ? prev.floors : arch.floors,
+                    progress: pct,
+                    overdue,
+                    color: arch.color,
+                    lead: p.lead || 'Chưa giao',
+                    x: defX,
+                    z: defZ,
+                    custom: false
+                });
+            });
+
+            // 2. Khu Công Trình Đã Hoàn Thành 100% (chuyển toàn bộ dự án 100% sang khu riêng phía bắc)
+            completedList.forEach(({ src, p, pct }, idx) => {
+                const syncKey = `${src}_${p.id}`;
+                const prev = existingByKey.get(syncKey);
+                const col = idx % 3;
+                const row = Math.floor(idx / 3);
+                const defX = 8.5 + col * 10.2;
+                const defZ = -31 - row * 9.5;
+                const arch = inferBuildingArchetype(p.name);
+                syncedBuildings.push({
+                    id: prev ? prev.id : `b_${syncKey}`,
+                    syncKey,
+                    sourceType: src,
+                    linkedProjId: p.id,
+                    name: p.name || 'Công trình hoàn thành',
+                    style: src === 'cons' ? 'townhouse' : arch.style,
+                    floors: prev ? prev.floors : arch.floors,
+                    progress: 100,
+                    overdue: false,
+                    isCompletedZone: true,
+                    color: '#10B981',
+                    lead: p.lead || p.supervisor || 'Hoàn thành',
+                    x: defX,
+                    z: defZ,
+                    custom: false
+                });
+            });
+
+            // 3. Khu Công Trường Đang Thi Công (pct < 100) đặt ở khu đất xa riêng biệt (x: 48..60)
+            activeCons.forEach(({ p, pct }, idx) => {
+                const syncKey = `cons_${p.id}`;
+                const prev = existingByKey.get(syncKey);
+                const col = idx % 2;
+                const row = Math.floor(idx / 2);
+                const defX = 48 + col * 11;
+                const defZ = -11 + row * 11;
+                const overdue = computeProjectHasOverdue(p);
+                syncedBuildings.push({
+                    id: prev ? prev.id : `b_${syncKey}`,
+                    syncKey,
+                    sourceType: 'cons',
+                    linkedProjId: p.id,
+                    name: p.name || 'Công trình thi công',
+                    style: 'site',
+                    floors: prev ? prev.floors : 4,
+                    progress: pct,
+                    overdue,
+                    color: '#F97316',
+                    lead: p.supervisor || p.lead || 'Giám sát',
+                    x: defX,
+                    z: defZ,
+                    custom: false
+                });
+            });
+
+            office3DData.buildings = [...syncedBuildings, ...customBuildings];
+            saveOffice3DData();
+            if (office3DState.initialized) rebuildOffice3DScene();
+            if (showFeedback && typeof showToast === 'function') {
+                showToast(`🏙️ Đã đồng bộ ${office3DData.departments.length} phòng ban & ${office3DData.buildings.length} công trình vào mô hình 3D!`);
+            }
+        }
+
+        function initOrRefreshOffice3D() {
+            const wrap = document.getElementById('office3DCanvasWrap');
+            const canvas = document.getElementById('office3DCanvas');
+            if (!wrap || !canvas) return;
+            if (typeof THREE === 'undefined') {
+                if (typeof showToast === 'function') showToast('⏳ Đang tải thư viện đồ họa 3D Three.js...');
+                setTimeout(() => initOrRefreshOffice3D(), 400);
+                return;
+            }
+            if (!office3DData.departments || !office3DData.departments.some(d => d.id === 'dept_lounge' || d.style === 'lounge') || (office3DData.departments || []).some(d => (d.id === 'dept_lounge' || d.style === 'lounge') && (d.d || 0) < 8.0) || !office3DData.buildings || office3DData.buildings.length === 0 || (office3DData.buildings || []).some(b => b.progress >= 100 && b.z > -22) || (office3DData.buildings || []).some(b => b.sourceType === 'cons' && b.progress < 100 && b.x < 44)) {
+                syncOffice3DFromRealData(false);
+            } else {
+                // Tự động tách nếu có 2 công trình đang bị dính/chồng lên nhau
+                const blds = office3DData.buildings || [];
+                let hasOverlap = false;
+                for (let i = 0; i < blds.length && !hasOverlap; i++) {
+                    for (let j = i + 1; j < blds.length; j++) {
+                        if (Math.abs(blds[i].x - blds[j].x) < 8.6 && Math.abs(blds[i].z - blds[j].z) < 8.0) {
+                            hasOverlap = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasOverlap) syncOffice3DFromRealData(false);
+            }
+            if (!office3DState.initialized) {
+                setupOffice3DEngine(wrap, canvas);
+                office3DState.initialized = true;
+            }
+            resizeOffice3D();
+            if (!office3DState.hasAutoFittedOverview) {
+                office3DState.hasAutoFittedOverview = true;
+                setOffice3DCamera('overview');
+            }
+            rebuildOffice3DScene();
+            startOffice3DLoop();
+        }
+
+        function setupOffice3DEngine(wrap, canvas) {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x101422);
+            scene.fog = new THREE.FogExp2(0x101422, 0.0038);
+
+            const w = Math.max(320, wrap.clientWidth);
+            const h = Math.max(380, wrap.clientHeight);
+            const camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 260);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(w, h, false);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            const hemiLight = new THREE.HemisphereLight(0xFFF9EE, 0x6B5B4E, 0.34);
+            scene.add(hemiLight);
+
+            const ambientLight = new THREE.AmbientLight(0xFFF3E2, 0.3);
+            scene.add(ambientLight);
+
+            const sunLight = new THREE.DirectionalLight(0xFFF6E5, 0.28);
+            sunLight.position.set(28, 42, 24);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 1024;
+            sunLight.shadow.mapSize.height = 1024;
+            sunLight.shadow.camera.near = 5;
+            sunLight.shadow.camera.far = 130;
+            sunLight.shadow.camera.left = -45;
+            sunLight.shadow.camera.right = 45;
+            sunLight.shadow.camera.top = 45;
+            sunLight.shadow.camera.bottom = -45;
+            sunLight.shadow.bias = -0.0005;
+            scene.add(sunLight);
+
+            // Static Architectural Campus Ground
+            const groundGeo = new THREE.PlaneGeometry(360, 280);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0xBDD0B6, roughness: 0.92 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.set(18, -0.05, 0);
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Subtle architectural grid
+            const grid = new THREE.GridHelper(320, 120, 0x8C7A6B, 0xA8B9A0);
+            grid.position.set(18, 0.01, 0);
+            grid.material.opacity = 0.22;
+            grid.material.transparent = true;
+            scene.add(grid);
+
+            // Left Zone Podium: Khu Văn Phòng (Warm Stone Slab)
+            const officePad = new THREE.Mesh(
+                new THREE.BoxGeometry(24, 0.24, 34),
+                new THREE.MeshStandardMaterial({ color: 0xEAE0D3, roughness: 0.8 })
+            );
+            officePad.position.set(-12.5, 0.1, 0);
+            officePad.receiveShadow = true;
+            scene.add(officePad);
+
+            // Center Boulevard Road separating Office & Design Zone
+            const road = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 0.12, 74),
+                new THREE.MeshStandardMaterial({ color: 0x3A3634, roughness: 0.85 })
+            );
+            road.position.set(1.5, 0.05, -7);
+            road.receiveShadow = true;
+            scene.add(road);
+
+            // Road dashed markings
+            const stripeMat = new THREE.MeshBasicMaterial({ color: 0xF5EFE6 });
+            for (let z = -40; z <= 26; z += 3.5) {
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 1.5), stripeMat);
+                stripe.position.set(1.5, 0.12, z);
+                scene.add(stripe);
+            }
+
+            // Completed 100% Showcase Zone Pad (North of Design Zone)
+            const completedPad = new THREE.Mesh(
+                new THREE.BoxGeometry(32.5, 0.16, 20),
+                new THREE.MeshStandardMaterial({ color: 0xA7F3D0, roughness: 0.85 })
+            );
+            completedPad.position.set(19, 0.06, -34);
+            completedPad.receiveShadow = true;
+            scene.add(completedPad);
+
+            const completedBorder = new THREE.Mesh(
+                new THREE.BoxGeometry(32.9, 0.10, 20.4),
+                new THREE.MeshStandardMaterial({ color: 0x10B981, roughness: 0.6 })
+            );
+            completedBorder.position.set(19, 0.03, -34);
+            scene.add(completedBorder);
+
+            // Staff Leave / Garden Zone Pad (South of Office Zone)
+            const leavePad = new THREE.Mesh(
+                new THREE.BoxGeometry(24, 0.16, 10.5),
+                new THREE.MeshStandardMaterial({ color: 0xBAE6FD, roughness: 0.85 })
+            );
+            leavePad.position.set(-12.5, 0.07, 23.8);
+            leavePad.receiveShadow = true;
+            scene.add(leavePad);
+
+            const leaveBorder = new THREE.Mesh(
+                new THREE.BoxGeometry(24.3, 0.10, 10.8),
+                new THREE.MeshStandardMaterial({ color: 0x0EA5E9, roughness: 0.6 })
+            );
+            leaveBorder.position.set(-12.5, 0.03, 23.8);
+            scene.add(leaveBorder);
+
+            // Garden Umbrellas & Benches in Staff Leave Zone
+            [-19.5, -12.5, -5.5].forEach(ux => {
+                const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+                uPole.position.set(ux, 1.2, 23.8);
+                scene.add(uPole);
+                const uTop = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0x0284C7, roughness: 0.6 }));
+                uTop.position.set(ux, 2.35, 23.8);
+                uTop.castShadow = true;
+                scene.add(uTop);
+                const bench = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.25, 0.7), new THREE.MeshStandardMaterial({ color: 0x92400E }));
+                bench.position.set(ux, 0.35, 25.0);
+                scene.add(bench);
+            });
+
+            // Middle Zone Pad: Khu Dự Án Thiết Kế (Kiến Trúc & Nội Thất)
+            const sitePad = new THREE.Mesh(
+                new THREE.BoxGeometry(32.5, 0.14, 52),
+                new THREE.MeshStandardMaterial({ color: 0xCFE3C4, roughness: 0.9 })
+            );
+            sitePad.position.set(19, 0.05, 3);
+            sitePad.receiveShadow = true;
+            scene.add(sitePad);
+
+            // Outer Road leading to Remote Construction Zone
+            const outerRoad = new THREE.Mesh(
+                new THREE.BoxGeometry(4.5, 0.12, 46),
+                new THREE.MeshStandardMaterial({ color: 0x453F3B, roughness: 0.88 })
+            );
+            outerRoad.position.set(38.5, 0.05, 0);
+            outerRoad.receiveShadow = true;
+            scene.add(outerRoad);
+            for (let z = -20; z <= 20; z += 3.5) {
+                const stripe2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 1.5), stripeMat);
+                stripe2.position.set(38.5, 0.12, z);
+                scene.add(stripe2);
+            }
+
+            // Remote Zone Pad: Khu Đất Xa Công Trường Thi Công
+            const remoteConsPad = new THREE.Mesh(
+                new THREE.BoxGeometry(30, 0.16, 26),
+                new THREE.MeshStandardMaterial({ color: 0xD2C4AE, roughness: 0.95 })
+            );
+            remoteConsPad.position.set(55.5, 0.06, -9);
+            remoteConsPad.receiveShadow = true;
+            scene.add(remoteConsPad);
+
+            // Contractor Zone Pad: Khu Vực Nhà Thầu Thi Công (cạnh khu công trường)
+            const contractorPad = new THREE.Mesh(
+                new THREE.BoxGeometry(30, 0.18, 16),
+                new THREE.MeshStandardMaterial({ color: 0xE7D3BC, roughness: 0.88 })
+            );
+            contractorPad.position.set(55.5, 0.08, 15.5);
+            contractorPad.receiveShadow = true;
+            scene.add(contractorPad);
+
+            const contractorCurb = new THREE.Mesh(
+                new THREE.BoxGeometry(30.3, 0.12, 16.3),
+                new THREE.MeshStandardMaterial({ color: 0xEA580C, roughness: 0.7 })
+            );
+            contractorCurb.position.set(55.5, 0.04, 15.5);
+            scene.add(contractorCurb);
+
+            // Construction Gate Archway at entrance of Remote Construction Zone
+            const gateMat = new THREE.MeshStandardMaterial({ color: 0xEA580C, roughness: 0.5 });
+            const gateP1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.2, 0.45), gateMat);
+            gateP1.position.set(41.2, 2.1, -3.5);
+            scene.add(gateP1);
+            const gateP2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.2, 0.45), gateMat);
+            gateP2.position.set(41.2, 2.1, 3.5);
+            scene.add(gateP2);
+            const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 7.6), gateMat);
+            gateBeam.position.set(41.2, 4.3, 0);
+            scene.add(gateBeam);
+
+            // Streetlamps & Landscape Trees along Boulevard
+            const lampLights = [];
+            [-14, -4, 6, 16].forEach(zPos => {
+                // Lamp post
+                const pole = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.08, 0.11, 4.2, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x26211F, metalness: 0.5, roughness: 0.4 })
+                );
+                pole.position.set(-0.8, 2.1, zPos);
+                pole.castShadow = true;
+                scene.add(pole);
+
+                const bulb = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.24, 10, 10),
+                    new THREE.MeshStandardMaterial({ color: 0xFFE6A7, emissive: 0xF59E0B, emissiveIntensity: 1.8 })
+                );
+                bulb.position.set(-0.5, 4.15, zPos);
+                scene.add(bulb);
+                lampLights.push(bulb);
+
+                // Trees on both sides
+                [[-0.8, zPos + 2.4], [4.0, zPos - 2.0]].forEach(([tx, tz]) => {
+                    const trunk = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.14, 0.22, 1.4, 7),
+                        new THREE.MeshStandardMaterial({ color: 0x6B4A2E, roughness: 0.9 })
+                    );
+                    trunk.position.set(tx, 0.7, tz);
+                    trunk.castShadow = true;
+                    scene.add(trunk);
+
+                    const crown = new THREE.Mesh(
+                        new THREE.DodecahedronGeometry(1.05, 0),
+                        new THREE.MeshStandardMaterial({ color: 0x4E8A58, roughness: 0.8 })
+                    );
+                    crown.position.set(tx, 2.1, tz);
+                    crown.castShadow = true;
+                    scene.add(crown);
+                });
+            });
+
+            // Selection Highlight Ring
+            const ringGeo = new THREE.RingGeometry(1.1, 1.45, 32);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xF59E0B, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+            const selectionRing = new THREE.Mesh(ringGeo, ringMat);
+            selectionRing.rotation.x = -Math.PI / 2;
+            selectionRing.position.y = 0.28;
+            selectionRing.visible = false;
+            scene.add(selectionRing);
+
+            const dynamicGroup = new THREE.Group();
+            scene.add(dynamicGroup);
+
+            office3DState.scene = scene;
+            office3DState.camera = camera;
+            office3DState.renderer = renderer;
+            office3DState.dynamicGroup = dynamicGroup;
+            office3DState.sunLight = sunLight;
+            office3DState.hemiLight = hemiLight;
+            office3DState.ambientLight = ambientLight;
+            office3DState.lampLights = lampLights;
+            office3DState.selectionRing = selectionRing;
+
+            bindOffice3DControls(canvas);
+            window.addEventListener('resize', resizeOffice3D);
+        }
+
+        function resizeOffice3D() {
+            const wrap = document.getElementById('office3DCanvasWrap');
+            if (!wrap || !office3DState.renderer || !office3DState.camera) return;
+            const w = Math.max(300, wrap.clientWidth);
+            const h = Math.max(340, wrap.clientHeight);
+            office3DState.camera.aspect = w / h;
+            office3DState.camera.updateProjectionMatrix();
+            office3DState.renderer.setSize(w, h, false);
+        }
+
+        function bindOffice3DControls(canvas) {
+            const st = office3DState;
+            const onPointerDown = (x, y, mode) => {
+                st.drag.active = true;
+                st.drag.mode = mode;
+                st.drag.startX = x;
+                st.drag.startY = y;
+                st.drag.moved = false;
+            };
+            const onPointerMove = (x, y) => {
+                if (!st.drag.active) return;
+                const dx = x - st.drag.startX;
+                const dy = y - st.drag.startY;
+                if (Math.abs(dx) > 3 || Math.abs(dy) > 3) st.drag.moved = true;
+                st.drag.startX = x;
+                st.drag.startY = y;
+                if (st.drag.mode === 'orbit') {
+                    st.cam.desiredTheta -= dx * 0.0075;
+                    st.cam.desiredPhi = Math.max(0.18, Math.min(Math.PI * 0.47, st.cam.desiredPhi - dy * 0.0065));
+                } else {
+                    const panSpeed = st.cam.radius * 0.0018;
+                    const sinT = Math.sin(st.cam.theta);
+                    const cosT = Math.cos(st.cam.theta);
+                    st.cam.desiredTarget.x += (-dx * cosT - dy * sinT) * panSpeed;
+                    st.cam.desiredTarget.z += (dx * sinT - dy * cosT) * panSpeed;
+                }
+            };
+            const onPointerUp = (clientX, clientY) => {
+                const wasClick = st.drag.active && !st.drag.moved;
+                st.drag.active = false;
+                if (wasClick && typeof clientX === 'number') {
+                    pickOffice3DObject(clientX, clientY);
+                }
+            };
+
+            canvas.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                const mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+                onPointerDown(e.clientX, e.clientY, mode);
+            });
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+            window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', (e) => {
+                if (st.drag.active) onPointerUp(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                st.cam.desiredRadius = Math.max(14, Math.min(160, st.cam.desiredRadius + e.deltaY * 0.05));
+            }, { passive: false });
+
+            // Mobile Touch Support (1 finger orbit, 2 finger pinch zoom)
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    onPointerDown(e.touches[0].clientX, e.touches[0].clientY, 'orbit');
+                } else if (e.touches.length === 2) {
+                    st.drag.active = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    st.drag.pinchDist = Math.hypot(dx, dy);
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && st.drag.active) {
+                    onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    if (st.drag.pinchDist > 0) {
+                        st.cam.desiredRadius = Math.max(14, Math.min(95, st.cam.desiredRadius - (dist - st.drag.pinchDist) * 0.12));
+                    }
+                    st.drag.pinchDist = dist;
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchend', (e) => {
+                if (e.changedTouches.length === 1 && st.drag.active) {
+                    onPointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                }
+                st.drag.pinchDist = 0;
+            });
+        }
+
+        function hexToThreeColor(hexStr, fallback = 0xC59B27) {
+            try { return new THREE.Color(hexStr || fallback); } catch (e) { return new THREE.Color(fallback); }
+        }
+
+        function createStylizedPerson3D({ shirtColor, pantsColor = 0x1E293B, skinColor = 0xF7D3B5, hairColor = 0x261C17, isContractor = false, helmetColor = 0xFACC15, showHalo = true, haloColor = 0xF59E0B, userData = null, pickables = null }) {
+            const grp = new THREE.Group();
+            const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.48 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.7 });
+            const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.62 });
+            const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.5 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.75 });
+
+            // Chân có khớp hông (xoay tự nhiên khi bước đi) + Giày
+            const makeLeg = (xOff) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(xOff, 0.50, 0);
+                const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.072, 0.44, 10), pantsMat);
+                legMesh.position.y = -0.22;
+                legMesh.castShadow = true;
+                pivot.add(legMesh);
+                const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.22), shoeMat);
+                shoe.position.set(0, -0.45, 0.04);
+                shoe.castShadow = true;
+                pivot.add(shoe);
+                grp.add(pivot);
+                return pivot;
+            };
+            const leftLeg = makeLeg(-0.11);
+            const rightLeg = makeLeg(0.11);
+
+            // Thân áo + Thắt lưng + Cổ áo sơ mi
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.56, 14), shirtMat);
+            torso.position.y = 0.78;
+            torso.castShadow = true;
+            if (userData) torso.userData = userData;
+            grp.add(torso);
+            if (pickables) pickables.push(torso);
+
+            const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.07, 14), shoeMat);
+            belt.position.y = 0.53;
+            grp.add(belt);
+
+            const collar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.12, 0.16, 0.07, 12),
+                new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.5 })
+            );
+            collar.position.y = 1.07;
+            grp.add(collar);
+
+            if (isContractor) {
+                const stripeMat = new THREE.MeshStandardMaterial({ color: 0xFEF08A, emissive: 0xFACC15, emissiveIntensity: 0.25, roughness: 0.3 });
+                [-0.10, 0.10].forEach(sx => {
+                    const st = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.42), stripeMat);
+                    st.position.set(sx, 0.78, 0);
+                    grp.add(st);
+                });
+            }
+
+            // Tay có khớp vai + Bàn tay
+            const makeArm = (xOff) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(xOff, 1.01, 0);
+                const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.36, 10), shirtMat);
+                sleeve.position.y = -0.18;
+                sleeve.castShadow = true;
+                pivot.add(sleeve);
+                const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), skinMat);
+                hand.position.y = -0.38;
+                pivot.add(hand);
+                grp.add(pivot);
+                return pivot;
+            };
+            const leftArm = makeArm(-0.29);
+            const rightArm = makeArm(0.29);
+
+            // Cổ + Đầu + Mắt + Tóc (hoặc Mũ bảo hộ)
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.12, 10), skinMat);
+            neck.position.y = 1.12;
+            grp.add(neck);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 14), skinMat);
+            head.position.y = 1.33;
+            head.castShadow = true;
+            if (userData) head.userData = userData;
+            grp.add(head);
+            if (pickables) pickables.push(head);
+
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1E293B });
+            [-0.075, 0.075].forEach(ex => {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), eyeMat);
+                eye.position.set(ex, 1.34, 0.205);
+                grp.add(eye);
+            });
+
+            if (isContractor) {
+                const hMat = new THREE.MeshStandardMaterial({ color: helmetColor, roughness: 0.3, metalness: 0.15 });
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.54), hMat);
+                helmet.position.y = 1.37;
+                helmet.castShadow = true;
+                grp.add(helmet);
+                const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.035, 16), hMat);
+                brim.position.set(0, 1.37, 0.03);
+                grp.add(brim);
+            } else {
+                const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.245, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+                hairTop.position.set(0, 1.35, -0.02);
+                hairTop.rotation.x = -0.18;
+                grp.add(hairTop);
+            }
+
+            if (showHalo) {
+                const halo = new THREE.Mesh(
+                    new THREE.RingGeometry(0.38, 0.50, 24),
+                    new THREE.MeshBasicMaterial({ color: haloColor, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+                );
+                halo.rotation.x = -Math.PI / 2;
+                halo.position.y = 0.02;
+                grp.add(halo);
+            }
+
+            return { group: grp, leftLeg, rightLeg, leftArm, rightArm };
+        }
+
+        function createGardenStripTexture(title, sub) {
+            const cvs = document.createElement('canvas');
+            cvs.width = 768;
+            cvs.height = 112;
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#1B2E1E';
+            ctx.fillRect(0, 0, cvs.width, cvs.height);
+            ctx.fillStyle = '#FAF6F0';
+            ctx.font = 'bold 38px Inter, Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const line1 = (title || '').toUpperCase().slice(0, 26);
+            if (sub) {
+                ctx.fillText(line1, cvs.width / 2, 40);
+                ctx.fillStyle = '#FDE68A';
+                ctx.font = 'bold 26px Inter, Segoe UI, sans-serif';
+                ctx.fillText(sub.slice(0, 38), cvs.width / 2, 82);
+            } else {
+                ctx.fillText(line1, cvs.width / 2, cvs.height / 2);
+            }
+            const tex = new THREE.CanvasTexture(cvs);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createRoomSignTexture(title, sub, accentHex) {
+            const cvs = document.createElement('canvas');
+            cvs.width = 512;
+            cvs.height = 144;
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#1C1714';
+            ctx.fillRect(0, 0, cvs.width, cvs.height);
+            ctx.strokeStyle = accentHex || '#C59B27';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(4, 4, cvs.width - 8, cvs.height - 8);
+            ctx.fillStyle = accentHex || '#C59B27';
+            ctx.fillRect(16, 20, 10, cvs.height - 40);
+            ctx.fillStyle = '#FAF6F0';
+            ctx.font = 'bold 34px Inter, Segoe UI, sans-serif';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((title || '').toUpperCase().slice(0, 24), 40, sub ? 52 : 72);
+            if (sub) {
+                ctx.fillStyle = '#D9C4B0';
+                ctx.font = '600 22px Inter, Segoe UI, sans-serif';
+                ctx.fillText(sub.slice(0, 34), 40, 100);
+            }
+            const tex = new THREE.CanvasTexture(cvs);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function rebuildOffice3DScene() {
+            const st = office3DState;
+            if (!st.dynamicGroup) return;
+            while (st.dynamicGroup.children.length > 0) {
+                st.dynamicGroup.remove(st.dynamicGroup.children[0]);
+            }
+            st.cranes = [];
+            st.walkers = [];
+            st.pickables = [];
+            st.labels = [];
+
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0xFAF6F0, roughness: 0.72 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x7DD3FC, transparent: true, opacity: 0.34, roughness: 0.15, metalness: 0.25 });
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x8C6239, roughness: 0.65 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x26201D, roughness: 0.5 });
+
+            // 1. RENDER 3D DEPARTMENTS (PHÒNG BAN)
+            (office3DData.departments || []).forEach(dept => {
+                const grp = new THREE.Group();
+                grp.position.set(dept.x, 0.22, dept.z);
+                const w = dept.w || 8;
+                const d = dept.d || 6;
+                const wallH = 2.7;
+                const accent = hexToThreeColor(dept.color, 0xC59B27);
+
+                // Floor plate with subtle tinted border
+                const floorMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(w, 0.18, d),
+                    new THREE.MeshStandardMaterial({ color: 0xF5EFE7, roughness: 0.75 })
+                );
+                floorMesh.position.y = 0.09;
+                floorMesh.receiveShadow = true;
+                floorMesh.userData = { kind: 'department', ref: dept };
+                grp.add(floorMesh);
+                st.pickables.push(floorMesh);
+
+                // Accent perimeter strip
+                const trim = new THREE.Mesh(
+                    new THREE.BoxGeometry(w + 0.16, 0.14, d + 0.16),
+                    new THREE.MeshStandardMaterial({ color: accent, roughness: 0.45 })
+                );
+                trim.position.y = 0.07;
+                grp.add(trim);
+
+                // Back & Left architectural cutaway walls
+                const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, 0.22), wallMat);
+                backWall.position.set(0, wallH / 2 + 0.18, -d / 2 + 0.11);
+                backWall.castShadow = true;
+                backWall.receiveShadow = true;
+                backWall.userData = { kind: 'department', ref: dept };
+                grp.add(backWall);
+                st.pickables.push(backWall);
+
+                const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallH, d), wallMat);
+                sideWall.position.set(-w / 2 + 0.11, wallH / 2 + 0.18, 0);
+                sideWall.castShadow = true;
+                sideWall.receiveShadow = true;
+                sideWall.userData = { kind: 'department', ref: dept };
+                grp.add(sideWall);
+                st.pickables.push(sideWall);
+
+                // Glass front partition
+                const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(w - 1.6, wallH * 0.78, 0.08), glassMat);
+                frontGlass.position.set(0.4, wallH * 0.39 + 0.18, d / 2 - 0.08);
+                grp.add(frontGlass);
+
+                // Furniture by room style (Bàn ghế có chân chạm sàn thật, không lơ lửng)
+                const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.45, roughness: 0.45 });
+                const chairFabricMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.75 });
+                const buildOfficeChair = (cx, cz, faceZ = -1) => {
+                    const cGrp = new THREE.Group();
+                    cGrp.position.set(cx, 0.18, cz);
+                    if (faceZ > 0) cGrp.rotation.y = Math.PI;
+                    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.05, 10), steelMat);
+                    base.position.y = 0.025;
+                    cGrp.add(base);
+                    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.28, 8), steelMat);
+                    stem.position.y = 0.17;
+                    cGrp.add(stem);
+                    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.44), chairFabricMat);
+                    seat.position.y = 0.34;
+                    seat.castShadow = true;
+                    cGrp.add(seat);
+                    const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 0.08), chairFabricMat);
+                    back.position.set(0, 0.56, 0.19);
+                    back.castShadow = true;
+                    cGrp.add(back);
+                    grp.add(cGrp);
+                };
+
+                if (dept.style === 'meeting') {
+                    const tw = w * 0.54, td = d * 0.44;
+                    const mTable = new THREE.Mesh(new THREE.BoxGeometry(tw, 0.10, td), woodMat);
+                    mTable.position.set(0, 0.84, 0);
+                    mTable.castShadow = true;
+                    grp.add(mTable);
+                    [[-tw * 0.4, -td * 0.35], [tw * 0.4, -td * 0.35], [-tw * 0.4, td * 0.35], [tw * 0.4, td * 0.35]].forEach(([lx, lz]) => {
+                        const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.64, 8), steelMat);
+                        tLeg.position.set(lx, 0.50, lz);
+                        tLeg.castShadow = true;
+                        grp.add(tLeg);
+                    });
+                    [-tw * 0.3, 0, tw * 0.3].forEach(cx => {
+                        buildOfficeChair(cx, td * 0.5 + 0.35, -1);
+                        buildOfficeChair(cx, -td * 0.5 - 0.35, 1);
+                    });
+                } else if (dept.style === 'lounge') {
+                    // 8 giường nghỉ nhân viên êm ái (2 hàng x 4 giường: khung gỗ chạm sàn + nệm trắng + gối + chăn xanh ngọc)
+                    const mattressMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.8 });
+                    const blanketMat = new THREE.MeshStandardMaterial({ color: 0x0D9488, roughness: 0.75 });
+                    const pillowMat = new THREE.MeshStandardMaterial({ color: 0xFEF3C7, roughness: 0.7 });
+                    const bedXs = [-2.75, -0.92, 0.92, 2.75];
+                    const bedZs = [-1.7, 1.55];
+                    bedZs.forEach(bz => {
+                        bedXs.forEach(bx => {
+                            const frame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.24, 2.15), woodMat);
+                            frame.position.set(bx, 0.30, bz);
+                            frame.castShadow = true;
+                            grp.add(frame);
+                            const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.18, 2.02), mattressMat);
+                            mattress.position.set(bx, 0.48, bz);
+                            grp.add(mattress);
+                            const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 1.28), blanketMat);
+                            blanket.position.set(bx, 0.59, bz + 0.34);
+                            grp.add(blanket);
+                            const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.40), pillowMat);
+                            pillow.position.set(bx, 0.62, bz - 0.72);
+                            grp.add(pillow);
+                        });
+                    });
+                    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.40, 8), woodMat);
+                    pot.position.set(-w * 0.42, 0.38, 0);
+                    grp.add(pot);
+                    const plant = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({ color: 0x16A34A, roughness: 0.8 }));
+                    plant.position.set(-w * 0.42, 0.84, 0);
+                    grp.add(plant);
+                } else {
+                    const deskCount = dept.style === 'exec' ? 1 : (dept.style === 'design' ? 4 : 2);
+                    for (let i = 0; i < deskCount; i++) {
+                        const dx = deskCount === 1 ? 0 : ((i % 2 === 0 ? -1 : 1) * (w * 0.24));
+                        const dz = deskCount <= 2 ? -0.4 : (i < 2 ? -d * 0.2 : d * 0.18);
+                        const deskW = 2.05, deskD = 0.95;
+                        const desk = new THREE.Mesh(new THREE.BoxGeometry(deskW, 0.09, deskD), woodMat);
+                        desk.position.set(dx, 0.82, dz);
+                        desk.castShadow = true;
+                        grp.add(desk);
+                        // 4 chân bàn chạm sàn (y = 0.18 -> 0.80)
+                        [[-deskW * 0.44, -deskD * 0.4], [deskW * 0.44, -deskD * 0.4], [-deskW * 0.44, deskD * 0.4], [deskW * 0.44, deskD * 0.4]].forEach(([lx, lz]) => {
+                            const dLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 6), steelMat);
+                            dLeg.position.set(dx + lx, 0.49, dz + lz);
+                            dLeg.castShadow = true;
+                            grp.add(dLeg);
+                        });
+                        // Chân đế màn hình + Màn hình + Bàn phím
+                        const mBase = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.18), steelMat);
+                        mBase.position.set(dx, 0.88, dz - 0.22);
+                        grp.add(mBase);
+                        const mNeck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.05), steelMat);
+                        mNeck.position.set(dx, 0.96, dz - 0.24);
+                        grp.add(mNeck);
+                        const monitor = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.75, 0.46, 0.06),
+                            new THREE.MeshStandardMaterial({ color: 0x1E293B, emissive: 0x38BDF8, emissiveIntensity: 0.45 })
+                        );
+                        monitor.position.set(dx, 1.18, dz - 0.22);
+                        grp.add(monitor);
+                        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.16), steelMat);
+                        kb.position.set(dx, 0.88, dz + 0.08);
+                        grp.add(kb);
+
+                        // Ghế văn phòng ngồi phía sau bàn
+                        buildOfficeChair(dx, dz + 0.72, -1);
+                    }
+                }
+
+                // Biển tên phòng 3D gắn trực tiếp lên tường hậu (không lơ lửng giữa không trung)
+                const signTex = createRoomSignTexture(dept.name, dept.lead || '', dept.color || '#C59B27');
+                const signPlaque = new THREE.Mesh(
+                    new THREE.BoxGeometry(Math.min(w * 0.72, 5.4), 0.92, 0.09),
+                    [
+                        darkMat, darkMat, darkMat, darkMat,
+                        new THREE.MeshBasicMaterial({ map: signTex }),
+                        darkMat
+                    ]
+                );
+                signPlaque.position.set(0, wallH - 0.62, -d / 2 + 0.27);
+                signPlaque.userData = { kind: 'department', ref: dept };
+                grp.add(signPlaque);
+                st.pickables.push(signPlaque);
+
+                st.dynamicGroup.add(grp);
+            });
+
+            // 2. RENDER LIVE 3D STAFF AVATARS (THEO TAB 3: CÓ VIỆC Ở PHÒNG LÀM VIỆC, KHÔNG CÓ VIỆC SANG PHÒNG NGHỈ)
+            const activeStaff = (staffList || []).filter(s => s && s !== 'Chưa giao');
+            const designDept = (office3DData.departments || []).find(d => d.style === 'design') || (office3DData.departments || [])[0];
+            const techDept = (office3DData.departments || []).find(d => d.style === 'tech') || designDept;
+            const loungeDept = (office3DData.departments || []).find(d => d.style === 'lounge' || d.id === 'dept_lounge') || { x: -6, z: 11.5, w: 7.5, d: 6.5 };
+
+            const todayIso = typeof getTodayLocalISO === 'function' ? getTodayLocalISO() : '';
+            const staffStats = activeStaff.map(sName => {
+                let activeTasks = 0, overdueTasks = 0;
+                const sLower = sName.toLowerCase();
+                (projectsData || []).forEach(p => (p.tasks || []).forEach(t => {
+                    const isDone = t.status === 'DA_CHOT' || t.status === 'GUI_HS' || t.status === 'HOAN_THANH';
+                    (t.runs || []).forEach(r => {
+                        const rStaff = (r.staff || '').toLowerCase();
+                        const tokens = rStaff.split(/[+,/]/).map(x => x.trim()).filter(Boolean);
+                        const match = rStaff === sLower || tokens.includes(sLower);
+                        if (match && !isDone && !(r.dateActual && String(r.dateActual).trim())) {
+                            activeTasks++;
+                            const pIso = typeof parseToISODate === 'function' ? parseToISODate(r.datePlan) : '';
+                            if (pIso && pIso < todayIso) overdueTasks++;
+                        }
+                    });
+                }));
+                return { sName, activeTasks, overdueTasks };
+            });
+
+            const onLeaveSet = new Set((office3DData.onLeaveStaff || []).map(x => String(x).trim().toLowerCase()));
+            let workIdx = 0, loungeIdx = 0, leaveIdx = 0;
+            staffStats.forEach(({ sName, activeTasks, overdueTasks }) => {
+                const isOnLeave = onLeaveSet.has(sName.toLowerCase());
+                const isIdle = !isOnLeave && activeTasks === 0;
+                const bedXs = [-2.75, -0.92, 0.92, 2.75];
+                const bedZs = [-1.7, 1.55];
+                let hostDept, localIdx, sx, sz;
+                if (isOnLeave) {
+                    localIdx = leaveIdx++;
+                    sx = -20 + (localIdx % 6) * 3.0;
+                    sz = 23.2 + Math.floor(localIdx / 6) * 2.5;
+                } else if (isIdle) {
+                    hostDept = loungeDept;
+                    localIdx = loungeIdx++;
+                    const slot = localIdx % 8;
+                    const bx = bedXs[slot % 4];
+                    const bz = bedZs[Math.floor(slot / 4)];
+                    sx = hostDept.x + bx;
+                    sz = hostDept.z + bz + 0.68;
+                } else {
+                    hostDept = (workIdx % 2 === 0 ? designDept : techDept) || { x: -15, z: 0, w: 8, d: 6 };
+                    localIdx = Math.floor(workIdx / 2);
+                    workIdx++;
+                    const cols = 3;
+                    sx = hostDept.x - (hostDept.w * 0.28) + (localIdx % cols) * 2.1;
+                    sz = hostDept.z - (hostDept.d * 0.12) + Math.floor(localIdx / cols) * 2.1;
+                }
+
+                const statusColor = isOnLeave ? 0x0EA5E9 : (overdueTasks > 0 ? 0xEF4444 : (activeTasks > 0 ? 0xF59E0B : 0x14B8A6));
+                const badgeHex = isOnLeave ? '#0EA5E9' : (overdueTasks > 0 ? '#EF4444' : (activeTasks > 0 ? '#F59E0B' : '#14B8A6'));
+
+                const staffUserData = { kind: 'staff', ref: { name: sName, activeTasks, overdueTasks, isIdle, isOnLeave } };
+                const person = createStylizedPerson3D({
+                    shirtColor: statusColor,
+                    pantsColor: 0x1E293B,
+                    isContractor: false,
+                    showHalo: !isIdle,
+                    haloColor: statusColor,
+                    userData: staffUserData,
+                    pickables: st.pickables
+                });
+                const avatarGrp = person.group;
+                const { leftLeg, rightLeg, leftArm, rightArm } = person;
+                if (isIdle) {
+                    // Nằm ngang trên giường trong Phòng Nghỉ Nhân Viên
+                    avatarGrp.position.set(sx, 0.84, sz);
+                    avatarGrp.rotation.x = -Math.PI / 2;
+                } else {
+                    avatarGrp.position.set(sx, 0.25, sz);
+                }
+
+                // Tìm các công trình mà nhân sự này đang phụ trách / tham gia triển khai
+                const sLower = sName.toLowerCase();
+                const assignedTargets = [];
+                if (!isIdle && !isOnLeave) {
+                    (office3DData.buildings || []).forEach(b => {
+                        const bLead = (b.lead || '').toLowerCase();
+                        const bLeadMatch = bLead === sLower || bLead.split(/[+,/]/).map(x => x.trim()).includes(sLower);
+                        let taskMatch = false;
+                        if (b.linkedProjId) {
+                            const srcList = b.sourceType === 'cons' ? (constructionProjectsData || []) : (projectsData || []);
+                            const foundProj = srcList.find(p => String(p.id) === String(b.linkedProjId));
+                            if (foundProj && Array.isArray(foundProj.tasks)) {
+                                taskMatch = foundProj.tasks.some(t =>
+                                    t.status !== 'DA_CHOT' && t.status !== 'GUI_HS' && t.status !== 'HOAN_THANH' &&
+                                    (t.runs || []).some(r => {
+                                        const rs = (r.staff || '').toLowerCase();
+                                        return (rs === sLower || rs.split(/[+,/]/).map(x => x.trim()).includes(sLower)) && !(r.dateActual && String(r.dateActual).trim());
+                                    })
+                                );
+                            }
+                        }
+                        if (bLeadMatch || taskMatch) {
+                            assignedTargets.push({ bx: b.x, bz: b.z, name: b.name });
+                        }
+                    });
+                }
+
+                // Lộ trình chuẩn theo hành lang văn phòng -> trục đường chính -> lối đi giữa các lô (không đi xuyên qua phòng hay công trình)
+                const waypoints = [];
+                if (assignedTargets.length > 0) {
+                    assignedTargets.slice(0, 3).forEach(tgt => {
+                        const rx = 3.25, rz = 2.85;
+                        const aisleZ = tgt.bz + 4.55; // Lối đi thoáng nằm giữa các hàng công trình
+                        const officeCorridorX = sx < -10.3 ? -10.3 : -1.5;
+                        const officeDoorZ = sz < 6.4 ? 6.4 : 6.4;
+
+                        // 1. Ra khỏi phòng theo hành lang -> ra Đại lộ chính (x = 1.5)
+                        waypoints.push({ x: sx, z: sz, pause: 1.4, bName: '' });
+                        waypoints.push({ x: officeCorridorX, z: sz, pause: 0, bName: tgt.name });
+                        waypoints.push({ x: officeCorridorX, z: officeDoorZ, pause: 0, bName: tgt.name });
+                        waypoints.push({ x: 1.5, z: officeDoorZ, pause: 0, bName: tgt.name });
+
+                        if (tgt.bx > 40) {
+                            // Đi theo đường vòng phía nam (z = 26.8) -> Đường ngoài (x = 38.5) -> Cổng công trường
+                            waypoints.push({ x: 1.5, z: 26.8, pause: 0, bName: tgt.name });
+                            waypoints.push({ x: 38.5, z: 26.8, pause: 0, bName: tgt.name });
+                            waypoints.push({ x: 38.5, z: aisleZ, pause: 0, bName: tgt.name });
+                            waypoints.push({ x: tgt.bx - rx, z: aisleZ, pause: 0, bName: tgt.name });
+                        } else {
+                            // Đi dọc Đại lộ chính -> rẽ vào lối đi hàng ngang tới đúng công trình
+                            waypoints.push({ x: 1.5, z: aisleZ, pause: 0, bName: tgt.name });
+                            waypoints.push({ x: tgt.bx - rx, z: aisleZ, pause: 0, bName: tgt.name });
+                        }
+
+                        // 2. Đi 1 vòng quanh 4 góc mép ngoài của công trình phụ trách
+                        waypoints.push({ x: tgt.bx - rx, z: tgt.bz + rz, pause: 0.5, bName: tgt.name });
+                        waypoints.push({ x: tgt.bx + rx, z: tgt.bz + rz, pause: 0.5, bName: tgt.name });
+                        waypoints.push({ x: tgt.bx + rx, z: tgt.bz - rz, pause: 0.5, bName: tgt.name });
+                        waypoints.push({ x: tgt.bx - rx, z: tgt.bz - rz, pause: 0.5, bName: tgt.name });
+                        waypoints.push({ x: tgt.bx - rx, z: tgt.bz + rz, pause: 0.6, bName: tgt.name });
+
+                        // 3. Quay về đúng theo lối đi & trục đường
+                        waypoints.push({ x: tgt.bx - rx, z: aisleZ, pause: 0, bName: '' });
+                        if (tgt.bx > 40) {
+                            waypoints.push({ x: 38.5, z: aisleZ, pause: 0, bName: '' });
+                            waypoints.push({ x: 38.5, z: 26.8, pause: 0, bName: '' });
+                            waypoints.push({ x: 1.5, z: 26.8, pause: 0, bName: '' });
+                        } else {
+                            waypoints.push({ x: 1.5, z: aisleZ, pause: 0, bName: '' });
+                        }
+                        waypoints.push({ x: 1.5, z: officeDoorZ, pause: 0, bName: '' });
+                        waypoints.push({ x: officeCorridorX, z: officeDoorZ, pause: 0, bName: '' });
+                        waypoints.push({ x: officeCorridorX, z: sz, pause: 0, bName: '' });
+                    });
+                }
+
+                st.dynamicGroup.add(avatarGrp);
+                const defaultSub = isOnLeave ? '🌴 Đang xin nghỉ' : (isIdle ? '🛏️ Đang nằm nghỉ' : (assignedTargets.length > 0 ? `🚶 ${assignedTargets.length} CT • ${activeTasks} việc` : (overdueTasks > 0 ? `🔴 ${activeTasks} việc (${overdueTasks} trễ)` : `💼 ${activeTasks} việc`)));
+                const lblObj = {
+                    pos: new THREE.Vector3(sx, isIdle ? 1.55 : 2.05, isIdle ? (sz - 0.5) : sz),
+                    title: `👤 ${sName}`,
+                    sub: defaultSub,
+                    badgeColor: badgeHex,
+                    kind: 'staff',
+                    isStaff: true,
+                    ref: { name: sName, activeTasks, overdueTasks, isIdle, isOnLeave }
+                };
+                st.labels.push(lblObj);
+
+                if (waypoints.length >= 2) {
+                    st.walkers.push({
+                        name: sName,
+                        group: avatarGrp,
+                        leftLeg,
+                        rightLeg,
+                        leftArm,
+                        rightArm,
+                        labelObj: lblObj,
+                        defaultSub,
+                        lastSub: defaultSub,
+                        waypoints,
+                        wpIdx: 0,
+                        pauseTimer: (workIdx + loungeIdx) * 0.6,
+                        speed: isIdle ? 1.15 : 3.2,
+                        walkCycle: Math.random() * Math.PI * 2
+                    });
+                }
+            });
+
+            // 3. RENDER 3D CONSTRUCTION & PROJECT BUILDINGS (MỖI CÔNG TRÌNH NẰM TRONG 1 KHU ĐẤT XANH LÁ)
+            (office3DData.buildings || []).forEach(bld => {
+                const grp = new THREE.Group();
+                grp.position.set(bld.x, 0.14, bld.z);
+                const floors = Math.max(1, Math.min(15, Number(bld.floors) || 3));
+                const pct = Math.max(0, Math.min(100, Number(bld.progress) || 0));
+                const builtFloors = Math.max(1, Math.ceil((floors * Math.max(25, pct)) / 100));
+                const floorH = 1.28;
+                const totalH = builtFloors * floorH;
+                const baseColor = hexToThreeColor(bld.color, 0x10B981);
+
+                // Khu đất màu xanh lá riêng cho từng công trình (Grass Lawn + Curb Border)
+                const plotW = 7.4;
+                const plotD = 6.6;
+                const curb = new THREE.Mesh(
+                    new THREE.BoxGeometry(plotW + 0.35, 0.12, plotD + 0.35),
+                    new THREE.MeshStandardMaterial({ color: bld.overdue ? 0xE11D48 : 0x57534E, roughness: 0.85 })
+                );
+                curb.position.y = 0.06;
+                grp.add(curb);
+
+                const grassPlot = new THREE.Mesh(
+                    new THREE.BoxGeometry(plotW, 0.16, plotD),
+                    new THREE.MeshStandardMaterial({ color: 0x62A856, roughness: 0.92 })
+                );
+                grassPlot.position.y = 0.10;
+                grassPlot.receiveShadow = true;
+                grassPlot.userData = { kind: 'building', ref: bld };
+                grp.add(grassPlot);
+                st.pickables.push(grassPlot);
+
+                // Cây xanh góc khu đất
+                [[-plotW / 2 + 0.65, -plotD / 2 + 0.65], [plotW / 2 - 0.65, plotD / 2 - 0.65]].forEach(([tx, tz]) => {
+                    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.7, 6), woodMat);
+                    tr.position.set(tx, 0.5, tz);
+                    grp.add(tr);
+                    const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: 0x2F7D43, roughness: 0.8 }));
+                    cr.position.set(tx, 1.1, tz);
+                    cr.castShadow = true;
+                    grp.add(cr);
+                });
+
+                const bw = 4.4;
+                const bd = 3.8;
+
+                if (bld.style === 'site' || bld.sourceType === 'cons') {
+                    // === TẠO HÌNH CÔNG TRƯỜNG THI CÔNG THỰC TẾ ===
+                    const concMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, roughness: 0.88 });
+                    const rebarMat = new THREE.MeshStandardMaterial({ color: 0xEA580C, roughness: 0.5 });
+                    const fenceMat = new THREE.MeshStandardMaterial({ color: 0xF97316, roughness: 0.6 });
+
+                    // Hàng rào bảo hộ công trường 4 góc
+                    const fw = new THREE.Mesh(new THREE.BoxGeometry(plotW - 0.4, 0.35, 0.12), fenceMat);
+                    fw.position.set(0, 0.35, plotD / 2 - 0.25);
+                    grp.add(fw);
+
+                    // Hệ cột bê tông & sàn dầm lộ thiên từng tầng
+                    for (let f = 0; f < builtFloors; f++) {
+                        const fy = 0.18 + f * floorH;
+                        const slab = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.16, bd), concMat);
+                        slab.position.y = fy + floorH - 0.08;
+                        slab.castShadow = true;
+                        slab.userData = { kind: 'building', ref: bld };
+                        grp.add(slab);
+                        st.pickables.push(slab);
+
+                        [[-bw/2+0.18, -bd/2+0.18], [bw/2-0.18, -bd/2+0.18], [-bw/2+0.18, bd/2-0.18], [bw/2-0.18, bd/2-0.18]].forEach(([cx, cz]) => {
+                            const col = new THREE.Mesh(new THREE.BoxGeometry(0.26, floorH, 0.26), concMat);
+                            col.position.set(cx, fy + floorH / 2, cz);
+                            col.castShadow = true;
+                            col.userData = { kind: 'building', ref: bld };
+                            grp.add(col);
+                            st.pickables.push(col);
+                        });
+                    }
+
+                    // Vật tư gạch & thép chờ trên sân công trường
+                    const brickPile = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.8), new THREE.MeshStandardMaterial({ color: 0xB45309, roughness: 0.9 }));
+                    brickPile.position.set(-plotW / 2 + 1.0, 0.45, plotD / 2 - 1.1);
+                    brickPile.castShadow = true;
+                    grp.add(brickPile);
+
+                    // Máy xúc / xe công trình cam mini
+                    const excBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.75), rebarMat);
+                    excBody.position.set(plotW / 2 - 1.1, 0.52, plotD / 2 - 1.2);
+                    excBody.castShadow = true;
+                    grp.add(excBody);
+                    const excCab = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.6), new THREE.MeshStandardMaterial({ color: 0x1E293B }));
+                    excCab.position.set(plotW / 2 - 1.2, 0.95, plotD / 2 - 1.2);
+                    grp.add(excCab);
+
+                    // Cần trục tháp quay + cáp móc
+                    const craneMat = new THREE.MeshStandardMaterial({ color: 0xEAB308, roughness: 0.45, metalness: 0.3 });
+                    const mastH = totalH + 2.8;
+                    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.26, mastH, 0.26), craneMat);
+                    mast.position.set(bw / 2 + 0.65, mastH / 2 + 0.18, -bd / 2);
+                    mast.castShadow = true;
+                    grp.add(mast);
+
+                    const jibPivot = new THREE.Group();
+                    jibPivot.position.set(bw / 2 + 0.65, mastH + 0.18, -bd / 2);
+                    const boom = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.24, 0.24), craneMat);
+                    boom.position.set(-1.5, 0, 0);
+                    jibPivot.add(boom);
+                    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.8, 6), darkMat);
+                    cable.position.set(-3.2, -0.9, 0);
+                    jibPivot.add(cable);
+                    const counter = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.48, 0.48), darkMat);
+                    counter.position.set(1.0, 0.05, 0);
+                    jibPivot.add(counter);
+                    jibPivot.rotation.y = Math.random() * Math.PI * 2;
+                    grp.add(jibPivot);
+                    st.cranes.push(jibPivot);
+                } else if (bld.style === 'interior') {
+                    // === TẠO HÌNH CÔNG TRÌNH NỘI THẤT (MẶT CẮT MỞ LỘ NỘI THẤT BÊN TRONG) ===
+                    const intFloorMat = new THREE.MeshStandardMaterial({ color: 0xD4A373, roughness: 0.7 });
+                    const intWallMat = new THREE.MeshStandardMaterial({ color: 0xFAF5EE, roughness: 0.65 });
+                    const sofaMat = new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.6 });
+                    const warmGlowMat = new THREE.MeshStandardMaterial({ color: 0xFDE68A, emissive: 0xF59E0B, emissiveIntensity: st.isNight ? 1.2 : 0.45 });
+
+                    for (let f = 0; f < builtFloors; f++) {
+                        const fy = 0.18 + f * floorH;
+                        // Sàn gỗ nội thất từng tầng
+                        const fl = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.14, bd), intFloorMat);
+                        fl.position.y = fy + 0.07;
+                        fl.receiveShadow = true;
+                        fl.userData = { kind: 'building', ref: bld };
+                        grp.add(fl);
+                        st.pickables.push(fl);
+
+                        // Vách chữ L mở mặt trước & mặt phải để nhìn thấu nội thất
+                        const bWall = new THREE.Mesh(new THREE.BoxGeometry(bw, floorH - 0.14, 0.16), intWallMat);
+                        bWall.position.set(0, fy + floorH / 2, -bd / 2 + 0.08);
+                        bWall.castShadow = true;
+                        bWall.userData = { kind: 'building', ref: bld };
+                        grp.add(bWall);
+                        st.pickables.push(bWall);
+
+                        const lWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, floorH - 0.14, bd), intWallMat);
+                        lWall.position.set(-bw / 2 + 0.08, fy + floorH / 2, 0);
+                        lWall.castShadow = true;
+                        grp.add(lWall);
+
+                        // Bộ sofa + bàn trà + đèn thả ấm bên trong mỗi tầng nội thất
+                        const sofa = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.38, 0.75), sofaMat);
+                        sofa.position.set(-0.4, fy + 0.32, -bd / 2 + 0.75);
+                        grp.add(sofa);
+                        const table = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 0.55), woodMat);
+                        table.position.set(0.3, fy + 0.25, 0.45);
+                        grp.add(table);
+                        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), warmGlowMat);
+                        lamp.position.set(0.2, fy + floorH - 0.25, 0.1);
+                        grp.add(lamp);
+                    }
+                    // Viền mái hở (skylight mở) để nhìn thẳng từ trên xuống vẫn thấy rõ nội thất bên trong
+                    const rimMat = new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.4 });
+                    const rimY = 0.18 + totalH + 0.08;
+                    const rBack = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.2, 0.16, 0.24), rimMat);
+                    rBack.position.set(0, rimY, -bd / 2);
+                    grp.add(rBack);
+                    const rLeft = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, bd + 0.2), rimMat);
+                    rLeft.position.set(-bw / 2, rimY, 0);
+                    grp.add(rLeft);
+                    const rFront = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.2, 0.12, 0.14), rimMat);
+                    rFront.position.set(0, rimY, bd / 2);
+                    grp.add(rFront);
+                    const rRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, bd + 0.2), rimMat);
+                    rRight.position.set(bw / 2, rimY, 0);
+                    grp.add(rRight);
+                } else {
+                    // === TẠO HÌNH CÔNG TRÌNH KIẾN TRÚC (BIỆT THỰ / NHÀ PHỐ / TÒA NHÀ) ===
+                    const mainBody = new THREE.Mesh(
+                        new THREE.BoxGeometry(bw, totalH, bd),
+                        new THREE.MeshStandardMaterial({ color: 0xFAF6F0, roughness: 0.55 })
+                    );
+                    mainBody.position.y = totalH / 2 + 0.18;
+                    mainBody.castShadow = true;
+                    mainBody.receiveShadow = true;
+                    mainBody.userData = { kind: 'building', ref: bld };
+                    grp.add(mainBody);
+                    st.pickables.push(mainBody);
+
+                    // Ban công + ô cửa sổ kính phát sáng từng tầng
+                    for (let f = 0; f < builtFloors; f++) {
+                        const fy = 0.18 + f * floorH;
+                        const slab = new THREE.Mesh(
+                            new THREE.BoxGeometry(bw + 0.36, 0.14, bd + 0.36),
+                            new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.45 })
+                        );
+                        slab.position.y = fy + floorH - 0.07;
+                        slab.castShadow = true;
+                        grp.add(slab);
+
+                        const winBand = new THREE.Mesh(
+                            new THREE.BoxGeometry(bw + 0.06, floorH * 0.52, bd + 0.06),
+                            new THREE.MeshStandardMaterial({
+                                color: 0x38BDF8,
+                                emissive: st.isNight ? 0xFBBF24 : 0x0EA5E9,
+                                emissiveIntensity: st.isNight ? 0.75 : 0.2,
+                                roughness: 0.2,
+                                metalness: 0.35
+                            })
+                        );
+                        winBand.position.y = fy + floorH * 0.45;
+                        grp.add(winBand);
+                    }
+
+                    // Mái chóp Nhật/Thái cho Villa/Nhà phố hoặc Tum mái cho Cao tầng
+                    if (bld.style === 'villa' || bld.style === 'townhouse') {
+                        const roof = new THREE.Mesh(
+                            new THREE.ConeGeometry(Math.max(bw, bd) * 0.78, 1.85, 4),
+                            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 })
+                        );
+                        roof.rotation.y = Math.PI / 4;
+                        roof.position.y = totalH + 1.08;
+                        roof.castShadow = true;
+                        grp.add(roof);
+                    } else {
+                        const crown = new THREE.Mesh(
+                            new THREE.BoxGeometry(bw * 0.65, 0.75, bd * 0.65),
+                            new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.4 })
+                        );
+                        crown.position.y = totalH + 0.55;
+                        grp.add(crown);
+                    }
+                }
+
+                // Bỏ biển trên nóc; viết tên công trình vào dải nền liền mạch 4 cạnh xung quanh sân vườn (không viền bo)
+                const typeText = bld.style === 'site' || bld.sourceType === 'cons' ? 'Thi công' : (bld.style === 'interior' ? 'Nội thất' : 'Kiến trúc');
+                const gardenTex = createGardenStripTexture(bld.name, `${typeText} • ${pct}% • ${bld.lead || ''}`);
+                const gardenMat = new THREE.MeshBasicMaterial({ map: gardenTex });
+                if (!st._gardenBandMat) {
+                    const bCvs = document.createElement('canvas');
+                    bCvs.width = 16; bCvs.height = 16;
+                    const bCtx = bCvs.getContext('2d');
+                    bCtx.fillStyle = '#1B2E1E';
+                    bCtx.fillRect(0, 0, 16, 16);
+                    st._gardenBandMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bCvs) });
+                }
+                const bandMat = st._gardenBandMat;
+                const bandW = 1.04;
+
+                // Khung nền liền mạch 4 cạnh (nối kín ở 4 góc)
+                const frameSpecs = [
+                    { w: plotW, d: bandW, x: 0, z: plotD / 2 - bandW / 2 },
+                    { w: plotW, d: bandW, x: 0, z: -plotD / 2 + bandW / 2 },
+                    { w: bandW, d: plotD - bandW * 2, x: plotW / 2 - bandW / 2, z: 0 },
+                    { w: bandW, d: plotD - bandW * 2, x: -plotW / 2 + bandW / 2, z: 0 }
+                ];
+                frameSpecs.forEach(fp => {
+                    const fMesh = new THREE.Mesh(new THREE.PlaneGeometry(fp.w, fp.d), bandMat);
+                    fMesh.rotation.x = -Math.PI / 2;
+                    fMesh.position.set(fp.x, 0.19, fp.z);
+                    fMesh.userData = { kind: 'building', ref: bld };
+                    grp.add(fMesh);
+                    st.pickables.push(fMesh);
+                });
+
+                const stripSpecs = [
+                    { w: plotW - bandW * 2, d: bandW, x: 0, z: plotD / 2 - bandW / 2, rz: 0 },
+                    { w: plotW - bandW * 2, d: bandW, x: 0, z: -plotD / 2 + bandW / 2, rz: Math.PI },
+                    { w: plotD - bandW * 2, d: bandW, x: plotW / 2 - bandW / 2, z: 0, rz: Math.PI / 2 },
+                    { w: plotD - bandW * 2, d: bandW, x: -plotW / 2 + bandW / 2, z: 0, rz: -Math.PI / 2 }
+                ];
+                stripSpecs.forEach(sp => {
+                    const strip = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, sp.d), gardenMat);
+                    strip.rotation.x = -Math.PI / 2;
+                    strip.rotation.z = sp.rz;
+                    strip.position.set(sp.x, 0.20, sp.z);
+                    strip.userData = { kind: 'building', ref: bld };
+                    grp.add(strip);
+                    st.pickables.push(strip);
+                });
+
+                st.dynamicGroup.add(grp);
+            });
+
+            const completedZoneCount = (office3DData.buildings || []).filter(b => b.progress >= 100).length;
+            st.labels.push({
+                pos: new THREE.Vector3(19, 4.5, -24.5),
+                title: '🏆 KHU CÔNG TRÌNH HOÀN THÀNH 100%',
+                sub: `${completedZoneCount} công trình đã xong`,
+                badgeColor: '#10B981',
+                kind: 'completed_zone',
+                ref: null
+            });
+            st.labels.push({
+                pos: new THREE.Vector3(-12.5, 3.6, 19.2),
+                title: '🌴 KHU NHÂN SỰ XIN NGHỈ',
+                sub: `${leaveIdx} nhân sự đang nghỉ`,
+                badgeColor: '#0EA5E9',
+                kind: 'leave_zone',
+                ref: null
+            });
+
+            // 4. RENDER KHU VỰC NHÀ THẦU THI CÔNG (LẤY TỪ TAB 5: constructionProjectsData)
+            const contractorMap = new Map();
+            (constructionProjectsData || []).forEach(cp => {
+                (cp.items || []).forEach(it => {
+                    const runs = (Array.isArray(it.runs) && it.runs.length > 0)
+                        ? it.runs
+                        : [{ contractor: it.contractor || '', status: it.status || '', subTask: it.subTask || it.phase || '' }];
+                    runs.forEach(r => {
+                        const cName = (r.contractor || '').trim();
+                        if (!cName || cName.toLowerCase() === 'đội thi công' || cName.toLowerCase() === 'chưa giao') return;
+                        const key = cName.toLowerCase();
+                        if (!contractorMap.has(key)) {
+                            contractorMap.set(key, { name: cName, totalTasks: 0, activeTasks: 0, projectIds: new Set(), projectNames: new Set() });
+                        }
+                        const rec = contractorMap.get(key);
+                        rec.totalTasks++;
+                        const isDone = r.status === 'DA_NGHIEM_THU' || r.status === 'HOAN_THANH' || Boolean(r.dateActual);
+                        if (!isDone) rec.activeTasks++;
+                        rec.projectIds.add(cp.id);
+                        rec.projectNames.add(cp.name || 'Công trình');
+                    });
+                });
+            });
+            const contractorsList = Array.from(contractorMap.values());
+
+            // Nhãn khu vực Nhà Thầu Thi Công
+            st.labels.push({
+                pos: new THREE.Vector3(55.5, 4.2, 10.0),
+                title: '👷 KHU NHÀ THẦU THI CÔNG',
+                sub: `${contractorsList.length} nhà thầu từ Tab 5`,
+                badgeColor: '#EA580C',
+                kind: 'contractor_zone',
+                ref: null
+            });
+
+            const boothColors = [0xEA580C, 0x0284C7, 0x059669, 0xD97706, 0x7C3AED];
+            contractorsList.forEach((ct, idx) => {
+                const col = idx % 4;
+                const row = Math.floor(idx / 4);
+                const cx = 45.5 + col * 6.6;
+                const cz = 13.5 + row * 5.8;
+                const boothColor = boothColors[idx % boothColors.length];
+
+                // Lán trại / Container xưởng của nhà thầu
+                const boothGrp = new THREE.Group();
+                boothGrp.position.set(cx, 0.16, cz - 1.6);
+                const cabin = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.2, 1.8, 2.3),
+                    new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.65 })
+                );
+                cabin.position.y = 0.9;
+                cabin.castShadow = true;
+                cabin.userData = { kind: 'contractor', ref: ct };
+                boothGrp.add(cabin);
+                st.pickables.push(cabin);
+
+                const roofStrip = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.4, 0.24, 2.5),
+                    new THREE.MeshStandardMaterial({ color: boothColor, roughness: 0.45 })
+                );
+                roofStrip.position.y = 1.92;
+                boothGrp.add(roofStrip);
+                st.dynamicGroup.add(boothGrp);
+
+                // Nhân vật Nhà thầu 3D đội mũ bảo hộ vàng cam
+                const cPerson = createStylizedPerson3D({
+                    shirtColor: boothColor,
+                    pantsColor: 0x1E293B,
+                    isContractor: true,
+                    helmetColor: 0xFACC15,
+                    showHalo: true,
+                    haloColor: 0xF97316,
+                    userData: { kind: 'contractor', ref: ct },
+                    pickables: st.pickables
+                });
+                const avGrp = cPerson.group;
+                const { leftLeg, rightLeg, leftArm, rightArm } = cPerson;
+                avGrp.position.set(cx, 0.25, cz + 0.5);
+
+                st.dynamicGroup.add(avGrp);
+                const defaultSub = `🔨 ${ct.totalTasks} hạng mục • ${Array.from(ct.projectNames)[0] || ''}`;
+                const lblObj = {
+                    pos: new THREE.Vector3(cx, 2.2, cz + 0.5),
+                    title: `👷 ${ct.name}`,
+                    sub: defaultSub,
+                    badgeColor: '#F97316',
+                    kind: 'contractor',
+                    isStaff: true,
+                    ref: ct
+                };
+                st.labels.push(lblObj);
+
+                // Nhà thầu đi từ Khu Nhà Thầu sang vòng quanh công trình thi công mình nhận thầu
+                const ctTargets = (office3DData.buildings || []).filter(b =>
+                    (b.sourceType === 'cons' || b.style === 'site') && ct.projectIds.has(b.linkedProjId)
+                );
+                if (ctTargets.length > 0 && ct.activeTasks > 0) {
+                    const wps = [];
+                    ctTargets.slice(0, 2).forEach(tgt => {
+                        const rx = 3.25, rz = 2.85;
+                        const aisleZ = tgt.z + 4.55;
+                        const laneZ = 9.2; // Hành lang thoáng giữa Khu Nhà Thầu và Khu Công Trường
+                        wps.push({ x: cx, z: cz + 0.5, pause: 1.5, bName: '' });
+                        wps.push({ x: cx, z: laneZ, pause: 0, bName: tgt.name });
+                        wps.push({ x: 38.5, z: laneZ, pause: 0, bName: tgt.name });
+                        wps.push({ x: 38.5, z: aisleZ, pause: 0, bName: tgt.name });
+                        wps.push({ x: tgt.x - rx, z: aisleZ, pause: 0, bName: tgt.name });
+                        wps.push({ x: tgt.x - rx, z: tgt.z + rz, pause: 0.5, bName: tgt.name });
+                        wps.push({ x: tgt.x + rx, z: tgt.z + rz, pause: 0.5, bName: tgt.name });
+                        wps.push({ x: tgt.x + rx, z: tgt.z - rz, pause: 0.5, bName: tgt.name });
+                        wps.push({ x: tgt.x - rx, z: tgt.z - rz, pause: 0.5, bName: tgt.name });
+                        wps.push({ x: tgt.x - rx, z: tgt.z + rz, pause: 0.6, bName: tgt.name });
+                        wps.push({ x: tgt.x - rx, z: aisleZ, pause: 0, bName: '' });
+                        wps.push({ x: 38.5, z: aisleZ, pause: 0, bName: '' });
+                        wps.push({ x: 38.5, z: laneZ, pause: 0, bName: '' });
+                        wps.push({ x: cx, z: laneZ, pause: 0, bName: '' });
+                    });
+                    st.walkers.push({
+                        name: `ct_${ct.name}`,
+                        group: avGrp,
+                        leftLeg,
+                        rightLeg,
+                        leftArm,
+                        rightArm,
+                        labelObj: lblObj,
+                        defaultSub,
+                        lastSub: defaultSub,
+                        waypoints: wps,
+                        wpIdx: 0,
+                        pauseTimer: idx * 0.8,
+                        speed: 3.0,
+                        walkCycle: Math.random() * Math.PI * 2
+                    });
+                }
+            });
+
+            // Update HUD counters
+            const hudD = document.getElementById('hud3DDeptCount');
+            const hudS = document.getElementById('hud3DStaffCount');
+            const hudB = document.getElementById('hud3DBuildCount');
+            const hudC = document.getElementById('hud3DContractorCount');
+            if (hudD) hudD.innerText = String((office3DData.departments || []).length);
+            if (hudS) hudS.innerText = String(activeStaff.length);
+            if (hudB) hudB.innerText = String((office3DData.buildings || []).length);
+            if (hudC) hudC.innerText = String(contractorsList.length);
+
+            renderOffice3DLabelNodes();
+        }
+
+        function renderOffice3DLabelNodes() {
+            const layer = document.getElementById('office3DLabelsLayer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            office3DState.labels.forEach((lbl, idx) => {
+                const el = document.createElement('div');
+                el.className = 'absolute -translate-x-1/2 -translate-y-full px-1.5 py-0.5 rounded-md bg-[#181311]/90 backdrop-blur-xs border text-white text-[9px] font-extrabold whitespace-nowrap shadow-md transition-opacity';
+                el.style.borderColor = lbl.badgeColor || '#C59B27';
+                el.innerHTML = `<span class="block leading-tight max-w-[116px] truncate">${lbl.title}</span>${lbl.sub ? `<span class="block text-[8px] font-bold text-[#D9C4B0] leading-tight">${lbl.sub}</span>` : ''}`;
+                layer.appendChild(el);
+                lbl.el = el;
+            });
+        }
+
+        function updateOffice3DLabelsProjection() {
+            const st = office3DState;
+            const wrap = document.getElementById('office3DCanvasWrap');
+            if (!wrap || !st.camera) return;
+            const w = wrap.clientWidth;
+            const h = wrap.clientHeight;
+            st.labels.forEach(lbl => {
+                if (!lbl.el) return;
+                const v = lbl.pos.clone().project(st.camera);
+                if (v.z > 1 || v.z < -1) {
+                    lbl.el.style.opacity = '0';
+                    return;
+                }
+                const x = (v.x * 0.5 + 0.5) * w;
+                const y = (-v.y * 0.5 + 0.5) * h;
+                if (x < -80 || x > w + 80 || y < -40 || y > h + 40) {
+                    lbl.el.style.opacity = '0';
+                    return;
+                }
+                lbl.el.style.opacity = '1';
+                lbl.el.style.left = `${x}px`;
+                lbl.el.style.top = `${y}px`;
+            });
+        }
+
+        function startOffice3DLoop() {
+            const st = office3DState;
+            if (st.animId) cancelAnimationFrame(st.animId);
+            let lastTime = performance.now();
+            const animate = (now = performance.now()) => {
+                const tabEl = document.getElementById('tab-office3d');
+                if (!tabEl || tabEl.classList.contains('hidden')) {
+                    st.animId = null;
+                    return;
+                }
+                st.animId = requestAnimationFrame(animate);
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
+
+                const c = st.cam;
+                c.theta += (c.desiredTheta - c.theta) * 0.12;
+                c.phi += (c.desiredPhi - c.phi) * 0.12;
+                c.radius += (c.desiredRadius - c.radius) * 0.12;
+                c.target.x += (c.desiredTarget.x - c.target.x) * 0.12;
+                c.target.y += (c.desiredTarget.y - c.target.y) * 0.12;
+                c.target.z += (c.desiredTarget.z - c.target.z) * 0.12;
+
+                st.camera.position.set(
+                    c.target.x + c.radius * Math.sin(c.phi) * Math.sin(c.theta),
+                    c.target.y + c.radius * Math.cos(c.phi),
+                    c.target.z + c.radius * Math.sin(c.phi) * Math.cos(c.theta)
+                );
+                st.camera.lookAt(c.target.x, c.target.y, c.target.z);
+
+                st.cranes.forEach((crane, i) => {
+                    crane.rotation.y += (i % 2 === 0 ? 0.0045 : -0.0038);
+                });
+
+                // Di chuyển hoạt ảnh nhân sự giữa bàn làm việc <-> công trình phụ trách
+                (st.walkers || []).forEach(w => {
+                    if (w.pauseTimer > 0) {
+                        w.pauseTimer -= dt;
+                        w.leftLeg.rotation.x *= 0.82;
+                        w.rightLeg.rotation.x *= 0.82;
+                        w.leftArm.rotation.x *= 0.82;
+                        w.rightArm.rotation.x *= 0.82;
+                        return;
+                    }
+                    const nextIdx = (w.wpIdx + 1) % w.waypoints.length;
+                    const targetWp = w.waypoints[nextIdx];
+                    const pos = w.group.position;
+                    const dx = targetWp.x - pos.x;
+                    const dz = targetWp.z - pos.z;
+                    const dist = Math.hypot(dx, dz);
+                    const step = w.speed * dt;
+
+                    if (dist <= step + 0.05) {
+                        pos.x = targetWp.x;
+                        pos.z = targetWp.z;
+                        w.wpIdx = nextIdx;
+                        w.pauseTimer = targetWp.pause || 0;
+                        const nextSub = targetWp.bName ? `🔍 ${targetWp.bName}` : (w.defaultSub || '');
+                        if (nextSub && nextSub !== w.lastSub && w.labelObj?.el) {
+                            w.lastSub = nextSub;
+                            const subSpan = w.labelObj.el.querySelectorAll('span')[1];
+                            if (subSpan) subSpan.textContent = nextSub;
+                        }
+                    } else {
+                        pos.x += (dx / dist) * step;
+                        pos.z += (dz / dist) * step;
+                        const targetYaw = Math.atan2(dx, dz);
+                        w.group.rotation.y = targetYaw;
+                        w.walkCycle += dt * (w.speed * 2.8);
+                        const swing = Math.sin(w.walkCycle) * 0.52;
+                        w.leftLeg.rotation.x = swing;
+                        w.rightLeg.rotation.x = -swing;
+                        w.leftArm.rotation.x = -swing * 0.8;
+                        w.rightArm.rotation.x = swing * 0.8;
+                    }
+
+                    if (w.labelObj && w.labelObj.pos) {
+                        w.labelObj.pos.set(pos.x, 2.05, pos.z);
+                    }
+                    if (((st.selectedItem?.kind === 'staff' && st.selectedItem?.ref?.name === w.name) || (st.selectedItem?.kind === 'contractor' && `ct_${st.selectedItem?.ref?.name}` === w.name)) && st.selectionRing) {
+                        st.selectionRing.position.set(pos.x, 0.29, pos.z);
+                    }
+                });
+
+                st.renderer.render(st.scene, st.camera);
+                updateOffice3DLabelsProjection();
+            };
+            animate();
+        }
+
+        function pauseOffice3DLoop() {
+            if (office3DState.animId) {
+                cancelAnimationFrame(office3DState.animId);
+                office3DState.animId = null;
+            }
+        }
+
+        function setOffice3DCamera(preset) {
+            const c = office3DState.cam;
+            const wrap = document.getElementById('office3DCanvasWrap');
+            const aspect = (wrap && wrap.clientHeight > 0) ? (wrap.clientWidth / wrap.clientHeight) : 1.6;
+            if (preset === 'office') {
+                c.desiredTarget = { x: -12, y: 1.2, z: 1 };
+                c.desiredTheta = Math.PI * 0.22;
+                c.desiredPhi = Math.PI * 0.30;
+                c.desiredRadius = aspect < 1.1 ? 42 : 30;
+            } else if (preset === 'design') {
+                c.desiredTarget = { x: 19, y: 1.5, z: 2 };
+                c.desiredTheta = Math.PI * 0.18;
+                c.desiredPhi = Math.PI * 0.29;
+                c.desiredRadius = aspect < 1.1 ? 56 : 42;
+            } else if (preset === 'completed') {
+                c.desiredTarget = { x: 19, y: 1.5, z: -33 };
+                c.desiredTheta = Math.PI * 0.16;
+                c.desiredPhi = Math.PI * 0.29;
+                c.desiredRadius = aspect < 1.1 ? 48 : 34;
+            } else if (preset === 'leave') {
+                c.desiredTarget = { x: -12.5, y: 1.2, z: 23.5 };
+                c.desiredTheta = Math.PI * 0.16;
+                c.desiredPhi = Math.PI * 0.29;
+                c.desiredRadius = aspect < 1.1 ? 36 : 26;
+            } else if (preset === 'site') {
+                c.desiredTarget = { x: 54, y: 2.0, z: -7 };
+                c.desiredTheta = -Math.PI * 0.20;
+                c.desiredPhi = Math.PI * 0.30;
+                c.desiredRadius = aspect < 1.1 ? 46 : 34;
+            } else if (preset === 'contractors') {
+                c.desiredTarget = { x: 54, y: 1.5, z: 14 };
+                c.desiredTheta = -Math.PI * 0.16;
+                c.desiredPhi = Math.PI * 0.29;
+                c.desiredRadius = aspect < 1.1 ? 40 : 28;
+            } else if (preset === 'top') {
+                c.desiredTarget = { x: 17, y: 0, z: 2 };
+                c.desiredTheta = 0.01;
+                c.desiredPhi = 0.19;
+                c.desiredRadius = aspect < 1.1 ? 128 : 88;
+            } else {
+                c.desiredTarget = { x: 15, y: 1.0, z: -4 };
+                c.desiredTheta = Math.PI * 0.16;
+                c.desiredPhi = Math.PI * 0.28;
+                c.desiredRadius = aspect < 1.1 ? Math.max(106, Math.round(115 / Math.max(0.55, aspect))) : 94;
+            }
+        }
+
+        function toggleOffice3DLighting() {
+            const st = office3DState;
+            st.isNight = !st.isNight;
+            const btn = document.getElementById('btnOffice3DLighting');
+            if (btn) btn.innerText = st.isNight ? '☀️ Chế độ Ngày' : '🌙 Chế độ Đêm';
+            if (st.scene) {
+                const bg = st.isNight ? 0x101422 : 0xD8E4EE;
+                st.scene.background = new THREE.Color(bg);
+                st.scene.fog = new THREE.FogExp2(bg, 0.0072);
+            }
+            if (st.sunLight) st.sunLight.intensity = st.isNight ? 0.28 : 1.05;
+            if (st.hemiLight) st.hemiLight.intensity = st.isNight ? 0.32 : 0.72;
+            (st.lampLights || []).forEach(b => {
+                if (b.material) b.material.emissiveIntensity = st.isNight ? 1.8 : 0.35;
+            });
+            rebuildOffice3DScene();
+        }
+
+        function pickOffice3DObject(clientX, clientY) {
+            const st = office3DState;
+            const canvas = document.getElementById('office3DCanvas');
+            if (!canvas || !st.camera) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouse = new THREE.Vector2(
+                ((clientX - rect.left) / rect.width) * 2 - 1,
+                -((clientY - rect.top) / rect.height) * 2 + 1
+            );
+            const raycaster = new THREE.Raycaster();
+            raycaster.setFromCamera(mouse, st.camera);
+            const hits = raycaster.intersectObjects(st.pickables, false);
+            if (hits.length === 0) {
+                closeOffice3DInspector();
+                return;
+            }
+            const ud = hits[0].object.userData;
+            if (!ud || !ud.ref) return;
+            st.selectedItem = ud;
+            if (st.selectionRing) {
+                const wp = new THREE.Vector3();
+                hits[0].object.getWorldPosition(wp);
+                st.selectionRing.position.set(wp.x, 0.29, wp.z);
+                const sc = (ud.kind === 'staff' || ud.kind === 'contractor') ? 0.75 : 2.8;
+                st.selectionRing.scale.set(sc, sc, 1);
+                st.selectionRing.visible = true;
+            }
+            openOffice3DInspector(ud);
+        }
+
+        function openOffice3DInspector(ud) {
+            const card = document.getElementById('office3DInspectorCard');
+            const badge = document.getElementById('insp3DTypeBadge');
+            const title = document.getElementById('insp3DTitle');
+            const sub = document.getElementById('insp3DSubtitle');
+            const stats = document.getElementById('insp3DStatsBox');
+            const controls = document.getElementById('insp3DEditControls');
+            if (!card) return;
+            card.classList.remove('hidden');
+
+            const isAdmin = typeof getCurrentUserAccessContext === 'function' ? getCurrentUserAccessContext().isAdmin : true;
+            if (ud.kind === 'staff') {
+                const s = ud.ref;
+                badge.innerText = '👤 Nhân sự trong văn phòng';
+                title.innerText = s.name;
+                sub.innerText = s.overdueTasks > 0 ? '🔴 Có đầu việc quá hạn cần hỗ trợ' : (s.activeTasks > 0 ? '🟡 Đang triển khai dự án' : '🟢 Đang rảnh / hoàn thành tốt');
+                stats.innerHTML = `
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Đang triển khai</div><div class="text-sm font-black text-amber-300">${s.activeTasks} việc</div></div>
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Quá hạn</div><div class="text-sm font-black text-rose-400">${s.overdueTasks} việc</div></div>
+                `;
+                controls.innerHTML = `
+                    <button type="button" onclick="selectedStaffForGantt='${s.name.replace(/'/g, "\\'")}';switchTab('staff');" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">📊 Mở lịch Gantt của ${s.name}</button>
+                    <button type="button" onclick="toggleStaffOnLeave3D('${s.name.replace(/'/g, "\\'")}')" class="w-full py-1.5 rounded-xl ${s.isOnLeave ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-sky-600 hover:bg-sky-500'} text-white font-black text-[11px]">${s.isOnLeave ? '💼 Quay lại làm việc' : '🌴 Chuyển sang Khu Xin Nghỉ'}</button>
+                `;
+            } else if (ud.kind === 'contractor') {
+                const ct = ud.ref;
+                badge.innerText = '👷 Nhà thầu thi công (Tab 5)';
+                title.innerText = ct.name;
+                sub.innerText = `Công trình: ${Array.from(ct.projectNames || []).join(', ') || '—'}`;
+                stats.innerHTML = `
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Hạng mục nhận</div><div class="text-sm font-black text-orange-300">${ct.totalTasks} mục</div></div>
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Đang thi công</div><div class="text-sm font-black text-amber-300">${ct.activeTasks} mục</div></div>
+                `;
+                controls.innerHTML = `<button type="button" onclick="switchTab('construction')" class="w-full py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs">🏗️ Mở Tiến Độ Thi Công (Tab 5)</button>`;
+            } else if (ud.kind === 'department') {
+                const d = ud.ref;
+                badge.innerText = '🏢 Phòng ban 3D';
+                title.innerText = d.name;
+                sub.innerText = `Phụ trách: ${d.lead || '—'} • Vị trí (${d.x}, ${d.z})`;
+                stats.innerHTML = `
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Kích thước</div><div class="text-xs font-black text-white">${d.w}m × ${d.d}m</div></div>
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Loại phòng</div><div class="text-xs font-black text-amber-300 uppercase">${d.style}</div></div>
+                `;
+                controls.innerHTML = isAdmin ? `
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-bold text-[#A69688]">Di chuyển vị trí:</span>
+                        <div class="flex gap-1">
+                            <button type="button" onclick="nudgeSelectedOffice3D(-2,0)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">←</button>
+                            <button type="button" onclick="nudgeSelectedOffice3D(2,0)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">→</button>
+                            <button type="button" onclick="nudgeSelectedOffice3D(0,-2)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">↑</button>
+                            <button type="button" onclick="nudgeSelectedOffice3D(0,2)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">↓</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteSelectedOffice3D()" class="w-full py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-[11px]">🗑️ Xóa phòng ban này</button>
+                ` : `<div class="text-[10px] text-[#A69688]">Chỉ Quản trị mới có quyền di chuyển/xóa khối 3D.</div>`;
+            } else if (ud.kind === 'building') {
+                const b = ud.ref;
+                badge.innerText = b.sourceType === 'cons' ? '🏗️ Công trình thi công' : '🏠 Dự án thiết kế 3D';
+                title.innerText = b.name;
+                sub.innerText = `Phụ trách: ${b.lead || '—'} • ${b.floors} tầng`;
+                stats.innerHTML = `
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Tiến độ</div><div class="text-sm font-black ${b.overdue ? 'text-rose-400' : 'text-emerald-400'}">${b.progress}%</div></div>
+                    <div class="p-2 rounded-xl bg-[#2A221E] border border-[#3E332D]"><div class="text-[10px] text-[#A69688]">Trạng thái</div><div class="text-xs font-black text-amber-300">${b.progress >= 100 ? 'Hoàn thành' : (b.overdue ? 'Quá hạn' : 'Đang xây')}</div></div>
+                `;
+                const jumpBtn = b.linkedProjId
+                    ? `<button type="button" onclick="switchTab('${b.sourceType === 'cons' ? 'construction' : 'details'}')" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px]">📂 Mở hồ sơ dự án (${b.sourceType === 'cons' ? 'Tab 5' : 'Tab 4'})</button>`
+                    : '';
+                controls.innerHTML = `${jumpBtn}${isAdmin ? `
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-bold text-[#A69688]">Vị trí / Số tầng:</span>
+                        <div class="flex gap-1">
+                            <button type="button" onclick="nudgeSelectedOffice3D(-2,0)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">←</button>
+                            <button type="button" onclick="nudgeSelectedOffice3D(2,0)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">→</button>
+                            <button type="button" onclick="nudgeSelectedOffice3D(0,-2)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">↑</button>
+                            <button type="button" onclick="nudgeSelectedOffice3D(0,2)" class="px-2 py-1 rounded bg-[#2D2521] hover:bg-[#473B33] text-xs font-black">↓</button>
+                            <button type="button" onclick="adjustSelectedBuildingFloors(1)" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-xs font-black">+Tầng</button>
+                            <button type="button" onclick="adjustSelectedBuildingFloors(-1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-black">-Tầng</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteSelectedOffice3D()" class="w-full py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-[11px]">🗑️ Xóa công trình khỏi 3D</button>
+                ` : ''}`;
+            }
+        }
+
+        function closeOffice3DInspector() {
+            document.getElementById('office3DInspectorCard')?.classList.add('hidden');
+            if (office3DState.selectionRing) office3DState.selectionRing.visible = false;
+            office3DState.selectedItem = null;
+        }
+
+        function toggleStaffOnLeave3D(staffName) {
+            if (!staffName) return;
+            if (!Array.isArray(office3DData.onLeaveStaff)) office3DData.onLeaveStaff = [];
+            const target = staffName.trim().toLowerCase();
+            const idx = office3DData.onLeaveStaff.findIndex(x => String(x).trim().toLowerCase() === target);
+            const nowOnLeave = idx === -1;
+            if (nowOnLeave) {
+                office3DData.onLeaveStaff.push(staffName.trim());
+            } else {
+                office3DData.onLeaveStaff.splice(idx, 1);
+            }
+            saveOffice3DData();
+            closeOffice3DInspector();
+            rebuildOffice3DScene();
+            if (nowOnLeave) setOffice3DCamera('leave');
+            if (typeof showToast === 'function') {
+                showToast(nowOnLeave ? `🌴 Đã chuyển ${staffName} sang Khu Xin Nghỉ!` : `💼 ${staffName} đã quay lại làm việc!`);
+            }
+        }
+
+        function nudgeSelectedOffice3D(dx, dz) {
+            const sel = office3DState.selectedItem;
+            if (!sel || !sel.ref) return;
+            sel.ref.x = Number(sel.ref.x || 0) + dx;
+            sel.ref.z = Number(sel.ref.z || 0) + dz;
+            saveOffice3DData();
+            rebuildOffice3DScene();
+            if (office3DState.selectionRing) {
+                office3DState.selectionRing.position.set(sel.ref.x, 0.29, sel.ref.z);
+            }
+            openOffice3DInspector(sel);
+        }
+
+        function adjustSelectedBuildingFloors(delta) {
+            const sel = office3DState.selectedItem;
+            if (!sel || sel.kind !== 'building' || !sel.ref) return;
+            sel.ref.floors = Math.max(1, Math.min(15, Number(sel.ref.floors || 3) + delta));
+            saveOffice3DData();
+            rebuildOffice3DScene();
+            openOffice3DInspector(sel);
+        }
+
+        function deleteSelectedOffice3D() {
+            const sel = office3DState.selectedItem;
+            if (!sel || !sel.ref) return;
+            if (sel.kind === 'department') {
+                office3DData.departments = (office3DData.departments || []).filter(d => d.id !== sel.ref.id);
+            } else if (sel.kind === 'building') {
+                office3DData.buildings = (office3DData.buildings || []).filter(b => b.id !== sel.ref.id);
+            }
+            saveOffice3DData();
+            closeOffice3DInspector();
+            rebuildOffice3DScene();
+            if (typeof showToast === 'function') showToast('🗑️ Đã xóa khối khỏi mô hình 3D!');
+        }
+
+        function openOffice3DModal(kind) {
+            if (typeof getCurrentUserAccessContext === 'function' && !getCurrentUserAccessContext().isAdmin) {
+                showToast('⛔ Chỉ Quản trị viên mới có quyền xây thêm phòng ban/công trình 3D!');
+                return;
+            }
+            const modal = document.getElementById('office3DBuilderModal');
+            if (!modal) return;
+            document.getElementById('o3dModalKind').value = kind;
+            document.getElementById('o3dNameInput').value = '';
+            document.getElementById('o3dLeadInput').value = '';
+            const styleSel = document.getElementById('o3dStyleSelect');
+            const linkWrap = document.getElementById('o3dLinkProjectWrap');
+            const progWrap = document.getElementById('o3dProgressWrap');
+            const sizeLabel = document.getElementById('o3dSizeLabel');
+
+            if (kind === 'department') {
+                document.getElementById('office3DModalTitle').innerText = '🏢 Xây Phòng Ban 3D Mới';
+                styleSel.innerHTML = `
+                    <option value="design">Phòng Thiết Kế / 3D</option>
+                    <option value="tech">Phòng Kỹ Thuật KTTC</option>
+                    <option value="meeting">Phòng Họp / Trình Bày</option>
+                    <option value="exec">Ban Giám Đốc</option>
+                    <option value="site_office">Phòng Thi Công / GS</option>
+                    <option value="lounge">Phòng Nghỉ Nhân Viên</option>
+                `;
+                sizeLabel.innerText = 'Chiều rộng phòng (m)';
+                document.getElementById('o3dFloorsInput').value = 8;
+                document.getElementById('o3dColorInput').value = '#C59B27';
+                linkWrap.classList.add('hidden');
+                progWrap.classList.add('hidden');
+            } else {
+                document.getElementById('office3DModalTitle').innerText = '🏗️ Xây Công Trình / Dự Án 3D Mới';
+                styleSel.innerHTML = `
+                    <option value="site">🏗️ Công trình đang thi công (có cẩu tháp & máy xúc)</option>
+                    <option value="interior">🛋️ Công trình Nội thất (mặt cắt lộ nội thất)</option>
+                    <option value="villa">🏡 Biệt thự / Nhà vườn (Kiến trúc)</option>
+                    <option value="townhouse">🏘️ Nhà phố / Showroom</option>
+                    <option value="tower">🏢 Chung cư / Cao tầng</option>
+                `;
+                sizeLabel.innerText = 'Số tầng công trình';
+                document.getElementById('o3dFloorsInput').value = 4;
+                document.getElementById('o3dProgressInput').value = 45;
+                document.getElementById('o3dColorInput').value = '#10B981';
+                linkWrap.classList.remove('hidden');
+                progWrap.classList.remove('hidden');
+
+                const linkSel = document.getElementById('o3dLinkProjectSelect');
+                const opts = [
+                    ...(constructionProjectsData || []).map(p => `<option value="cons:${p.id}">[Thi Công] ${p.name}</option>`),
+                    ...(projectsData || []).map(p => `<option value="design:${p.id}">[Thiết Kế] ${p.name}</option>`)
+                ];
+                linkSel.innerHTML = `<option value="">— Tự nhập công trình mới —</option>` + opts.join('');
+            }
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('o3dNameInput')?.focus(), 50);
+        }
+
+        function onSelectOffice3DLinkedProject(val) {
+            if (!val) return;
+            const [src, idStr] = val.split(':');
+            const list = src === 'cons' ? (constructionProjectsData || []) : (projectsData || []);
+            const found = list.find(p => String(p.id) === String(idStr));
+            if (found) {
+                document.getElementById('o3dNameInput').value = found.name || '';
+                document.getElementById('o3dLeadInput').value = found.lead || found.supervisor || '';
+                document.getElementById('o3dProgressInput').value = computeProjectProgressPct(found);
+            }
+        }
+
+        function closeOffice3DModal() {
+            document.getElementById('office3DBuilderModal')?.classList.add('hidden');
+        }
+
+        function confirmAddOffice3DObject() {
+            const kind = document.getElementById('o3dModalKind').value;
+            const name = (document.getElementById('o3dNameInput').value || '').trim();
+            if (!name) {
+                showToast('⚠ Vui lòng nhập tên phòng ban hoặc công trình!');
+                return;
+            }
+            const style = document.getElementById('o3dStyleSelect').value;
+            const numVal = Number(document.getElementById('o3dFloorsInput').value) || 3;
+            const color = document.getElementById('o3dColorInput').value || '#C59B27';
+            const lead = (document.getElementById('o3dLeadInput').value || '').trim();
+
+            if (kind === 'department') {
+                const idx = (office3DData.departments || []).length;
+                const w = Math.max(5, Math.min(14, numVal));
+                office3DData.departments.push({
+                    id: 'dept_' + Date.now(),
+                    name,
+                    style,
+                    x: -6 - (idx % 2) * 10,
+                    z: 12 + Math.floor(idx / 2) * 7.5 - 12,
+                    w,
+                    d: 6.5,
+                    color,
+                    lead: lead || 'Phòng ban mới',
+                    custom: true
+                });
+                setOffice3DCamera('office');
+            } else {
+                const idx = (office3DData.buildings || []).length;
+                const prog = Math.max(0, Math.min(100, Number(document.getElementById('o3dProgressInput').value) || 0));
+                const linkVal = document.getElementById('o3dLinkProjectSelect')?.value || '';
+                const [src, idStr] = linkVal ? linkVal.split(':') : ['cons', ''];
+                office3DData.buildings.push({
+                    id: 'bld_' + Date.now(),
+                    syncKey: '',
+                    sourceType: src || 'cons',
+                    linkedProjId: idStr ? Number(idStr) : null,
+                    name,
+                    style,
+                    floors: Math.max(1, Math.min(15, numVal)),
+                    progress: prog,
+                    overdue: false,
+                    color,
+                    lead: lead || 'Giám sát',
+                    x: 8 + (idx % 3) * 10,
+                    z: -13 + Math.floor(idx / 3) * 9.5,
+                    custom: true
+                });
+                setOffice3DCamera('site');
+            }
+
+            saveOffice3DData();
+            closeOffice3DModal();
+            rebuildOffice3DScene();
+            if (typeof showToast === 'function') showToast(`✨ Đã xây "${name}" vào mô hình 3D!`);
         }
 
         function initAppUI() {
