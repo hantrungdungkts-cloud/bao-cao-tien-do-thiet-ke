@@ -76,8 +76,8 @@ jobs:
                   applicationId "com.donggia.tiendotk"
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName "1.2"
+                  versionCode 4
+                  versionName "1.3"
               }
               buildTypes {
                   release {
@@ -102,6 +102,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <application
                   android:allowBackup="true"
                   android:icon="@mipmap/ic_launcher"
@@ -123,13 +124,21 @@ jobs:
           cat <<'EOF' > android-app/app/src/main/java/com/donggia/tiendotk/MainActivity.java
           package com.donggia.tiendotk;
 
+          import android.Manifest;
           import android.app.Activity;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
           import android.content.Intent;
+          import android.content.pm.PackageManager;
           import android.graphics.Color;
           import android.net.Uri;
+          import android.os.Build;
           import android.os.Bundle;
           import android.view.Window;
           import android.webkit.CookieManager;
+          import android.webkit.JavascriptInterface;
           import android.webkit.WebChromeClient;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
@@ -138,6 +147,8 @@ jobs:
 
           public class MainActivity extends Activity {
               private static final String APP_URL = "https://hantrungdungkts-cloud.github.io/bao-cao-tien-do-thiet-ke/";
+              private static final String CHANNEL_ID = "tiendotk_reminders";
+              private static final int REQ_POST_NOTIF = 1001;
               private WebView webView;
 
               @Override
@@ -145,6 +156,9 @@ jobs:
                   super.onCreate(savedInstanceState);
                   requestWindowFeature(Window.FEATURE_NO_TITLE);
                   getWindow().setStatusBarColor(Color.parseColor("#211B18"));
+
+                  createNotificationChannel();
+                  requestNotifPermissionIfNeeded();
 
                   webView = new WebView(this);
                   setContentView(webView);
@@ -163,6 +177,7 @@ jobs:
                   String ua = settings.getUserAgentString();
                   settings.setUserAgentString((ua != null ? ua : "") + " TienDoTKApp");
 
+                  webView.addJavascriptInterface(new AndroidNotificationBridge(), "AndroidNotif");
                   webView.setWebChromeClient(new WebChromeClient());
                   webView.setWebViewClient(new WebViewClient() {
                       @Override
@@ -182,10 +197,120 @@ jobs:
                       public void onPageFinished(WebView view, String url) {
                           super.onPageFinished(view, url);
                           CookieManager.getInstance().flush();
+                          String notifShim =
+                              "(function(){" +
+                              "if(!window.AndroidNotif||window.__androidNotifPatched)return;" +
+                              "window.__androidNotifPatched=true;" +
+                              "var pendingResolvers=[];" +
+                              "window.__onAndroidNotifPermResult=function(p){" +
+                              "  while(pendingResolvers.length){var r=pendingResolvers.shift();try{r(p);}catch(e){}}" +
+                              "};" +
+                              "function AppNotif(title,opts){" +
+                              "  var body=(opts&&opts.body)?String(opts.body):'';" +
+                              "  try{window.AndroidNotif.showNotification(String(title||'Tiến Độ TK'),body);}catch(e){}" +
+                              "}" +
+                              "Object.defineProperty(AppNotif,'permission',{get:function(){try{return window.AndroidNotif.isGranted()?'granted':'default';}catch(e){return 'default';}},configurable:true});" +
+                              "AppNotif.requestPermission=function(cb){" +
+                              "  return new Promise(function(resolve){" +
+                              "    if(window.AndroidNotif.isGranted()){if(cb)cb('granted');resolve('granted');return;}" +
+                              "    pendingResolvers.push(function(p){if(cb)cb(p);resolve(p);});" +
+                              "    window.AndroidNotif.requestPermission();" +
+                              "  });" +
+                              "};" +
+                              "window.Notification=AppNotif;" +
+                              "})();";
+                          view.evaluateJavascript(notifShim, null);
                       }
                   });
 
                   webView.loadUrl(APP_URL);
+              }
+
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel channel = new NotificationChannel(
+                          CHANNEL_ID,
+                          "Nhắc lịch & Tiến độ công việc",
+                          NotificationManager.IMPORTANCE_HIGH
+                      );
+                      channel.setDescription("Thông báo nhắc lịch và cập nhật tiến độ công việc");
+                      channel.enableVibration(true);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) {
+                          nm.createNotificationChannel(channel);
+                      }
+                  }
+              }
+
+              private boolean isNotifGranted() {
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                  }
+                  return true;
+              }
+
+              private void requestNotifPermissionIfNeeded() {
+                  if (Build.VERSION.SDK_INT >= 33 && !isNotifGranted()) {
+                      requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_POST_NOTIF);
+                  }
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  if (requestCode == REQ_POST_NOTIF && webView != null) {
+                      boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                      final String perm = granted ? "granted" : "denied";
+                      webView.post(() -> webView.evaluateJavascript(
+                          "if(window.__onAndroidNotifPermResult){window.__onAndroidNotifPermResult('" + perm + "');}", null
+                      ));
+                  }
+              }
+
+              public class AndroidNotificationBridge {
+                  @JavascriptInterface
+                  public boolean isGranted() {
+                      return isNotifGranted();
+                  }
+
+                  @JavascriptInterface
+                  public void requestPermission() {
+                      runOnUiThread(() -> {
+                          if (isNotifGranted()) {
+                              if (webView != null) {
+                                  webView.evaluateJavascript(
+                                      "if(window.__onAndroidNotifPermResult){window.__onAndroidNotifPermResult('granted');}", null
+                                  );
+                              }
+                          } else {
+                              requestNotifPermissionIfNeeded();
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void showNotification(String title, String body) {
+                      if (!isNotifGranted()) return;
+                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                      if (nm == null) return;
+                      Intent intent = new Intent(MainActivity.this, MainActivity.class);
+                      intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          piFlags |= PendingIntent.FLAG_IMMUTABLE;
+                      }
+                      PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, intent, piFlags);
+                      Notification.Builder builder = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                          ? new Notification.Builder(MainActivity.this, CHANNEL_ID)
+                          : new Notification.Builder(MainActivity.this);
+                      builder.setSmallIcon(R.mipmap.ic_launcher)
+                          .setContentTitle(title != null && !title.isEmpty() ? title : "Tiến Độ TK")
+                          .setContentText(body != null ? body : "")
+                          .setStyle(new Notification.BigTextStyle().bigText(body != null ? body : ""))
+                          .setAutoCancel(true)
+                          .setContentIntent(pi);
+                      nm.notify((int) (System.currentTimeMillis() & 0x7fffffff), builder.build());
+                  }
               }
 
               @Override
