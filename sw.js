@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tien-do-tk-v3';
+const CACHE_NAME = 'tien-do-tk-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

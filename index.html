@@ -565,6 +565,10 @@
         body.mobile-view-mode #remComposerWrap:not(.mobile-open),
         body.mobile-view-mode #remAIAssistantCard:not(.mobile-open) { display: none !important; }
         body.mobile-view-mode #remFilterSearchCard { padding: 6px 8px !important; border-radius: 12px !important; gap: 5px !important; flex-direction: column !important; align-items: stretch !important; }
+        body.mobile-view-mode #remDualColGrid { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+        body.mobile-view-mode #remNotifCol { order: 1 !important; width: 100% !important; }
+        body.mobile-view-mode #remNotifCol[data-empty="true"] { display: none !important; }
+        body.mobile-view-mode #remWorkCol { order: 2 !important; width: 100% !important; }
         body.mobile-view-mode #remindersListContainer .rem-agenda-card { padding: 8px 9px !important; border-radius: 12px !important; gap: 7px !important; }
         @media (max-width: 767px) {
             #topNavHeader { padding: 4px 8px !important; gap: 4px !important; }
@@ -607,6 +611,33 @@
         }
         body.office3d-active #floatingActionCluster {
             display: none !important;
+        }
+        /* Tab 2 Desktop Fixed Toolbar & Table Header */
+        @media (min-width: 1024px) {
+            body.progress-tab-active:not(.mobile-view-mode) {
+                height: 100vh !important;
+                max-height: 100vh !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+            }
+            body.progress-tab-active:not(.mobile-view-mode) > main {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+            }
+            body.progress-tab-active:not(.mobile-view-mode) #tab-progress {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                height: 100% !important;
+                overflow: hidden !important;
+            }
+            body.progress-tab-active:not(.mobile-view-mode) #progressTableContainer {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                height: auto !important;
+                overflow-y: auto !important;
+                overflow-x: auto !important;
+            }
         }
 </style>
 </head>
@@ -694,16 +725,30 @@
                         🤖
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-sm font-black uppercase tracking-wider text-[#F0CAA0]">TRỢ LÝ AI TỔNG QUAN & ĐIỀU PHỐI ĐỘI NGŨ</h3>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-bold">Đồng bộ 5 Tab</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-sm font-black uppercase tracking-wider text-[#F0CAA0]">AI QUẢN LÝ & PHÂN BỔ CÔNG VIỆC</h3>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-bold">Gemini 3.8 Flash</span>
+                            <span id="globalAIRulesCountBadge" class="px-2 py-0.5 rounded-full bg-[#382F2A] text-[#F0CAA0] border border-[#8C6239]/60 text-[10px] font-bold">0 quy tắc</span>
                         </div>
-                        <p class="text-[11px] text-[#D9C4B0] mt-0.5">Phân tích toàn diện tiến độ dự án, tải nhân sự Gantt, điểm nghẽn chi tiết & thi công</p>
+                        <p class="text-[11px] text-[#D9C4B0] mt-0.5">Tổng hợp báo cáo Tab 1–8 • Học quy tắc bạn trao đổi & tự động phân bổ công việc</p>
                     </div>
                 </div>
-                <button onclick="toggleGlobalAIAssistant()" class="px-2.5 py-1 rounded-lg bg-[#382F2A] hover:bg-[#473B33] text-[#D9C4B0] hover:text-white text-xs font-bold transition">
-                    ✕ Đóng
-                </button>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button id="btnToggleGeminiKeyBar" onclick="toggleGeminiKeyBar()" class="px-2.5 py-1 rounded-lg bg-[#382F2A] hover:bg-[#473B33] border border-[#8C6239]/70 text-[#F0CAA0] text-[11px] font-bold transition" title="Cài đặt Gemini API Key để kích hoạt Gemini 3.8 Flash">
+                        🔑 Gemini 3.8
+                    </button>
+                    <button onclick="toggleGlobalAIAssistant()" class="px-2.5 py-1 rounded-lg bg-[#382F2A] hover:bg-[#473B33] text-[#D9C4B0] hover:text-white text-xs font-bold transition">
+                        ✕ Đóng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh cài đặt Gemini 3.8 Flash API Key -->
+            <div id="geminiApiKeyConfigBar" class="hidden px-4 py-2 bg-[#2A221E] border-b border-[#473B33] flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-[11px] font-extrabold text-[#F0CAA0] whitespace-nowrap">🔑 API Key (Gemini 3.8 Flash):</span>
+                <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (AIza...) vào đây..." class="flex-1 min-w-[220px] px-2.5 py-1 rounded-lg bg-[#14100E] border border-[#5A4B41] text-[#FAF6F0] text-[11px] font-semibold focus:outline-none focus:border-[#C59B27]">
+                <button onclick="saveGeminiApiKeyFromUI()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] transition">Lưu Key</button>
+                <button onclick="clearGeminiApiKeyFromUI()" class="px-2.5 py-1 rounded-lg bg-[#382F2A] hover:bg-rose-700 text-[#D9C4B0] hover:text-white font-bold text-[11px] transition">Xóa</button>
             </div>
 
             <!-- Live Dashboard KPI Summary Bar inside AI Assistant -->
@@ -730,13 +775,13 @@
                 </div>
             </div>
 
-            <!-- Quick Prompt Suggestions -->
+            <!-- Quick Prompt Suggestions & Direct Allocation Actions -->
             <div class="px-4 py-2 bg-[#F4EFEA] border-b border-[#D5C7B8] flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
-                <span class="text-[10px] font-extrabold text-[#7E634F] uppercase mr-1">Gợi ý phân tích:</span>
+                <span class="text-[10px] font-extrabold text-[#7E634F] uppercase mr-1">Thao tác AI:</span>
+                <button onclick="executeAIAutoAllocateUnassigned()" class="px-2.5 py-1 rounded-lg bg-[#8C6239] hover:bg-[#734F2E] text-white text-[11px] font-extrabold transition shadow-2xs">⚡ Tự động phân bổ việc chưa giao</button>
+                <button onclick="sendGlobalAIPrompt('Báo cáo tổng hợp công việc trên tất cả các tab')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE6DC] text-[#211B18] border border-[#D5C7B8] text-[11px] font-bold transition shadow-2xs">📊 Báo cáo tất cả Tab</button>
+                <button onclick="sendGlobalAIPrompt('Đánh giá tải nhân sự theo chuyên môn và gợi ý cân bằng tải')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE6DC] text-[#211B18] border border-[#D5C7B8] text-[11px] font-bold transition shadow-2xs">⚖️ Cân bằng tải & Chuyên môn</button>
                 <button onclick="sendGlobalAIPrompt('Báo cáo chi tiết công việc của tất cả nhân sự trong ngày hôm nay')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE6DC] text-[#211B18] border border-[#D5C7B8] text-[11px] font-bold transition shadow-2xs">📅 Việc tất cả NS hôm nay</button>
-                <button onclick="sendGlobalAIPrompt('Báo cáo tổng quan sức khỏe toàn bộ dự án và các việc đang quá hạn')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE6DC] text-[#211B18] border border-[#D5C7B8] text-[11px] font-bold transition shadow-2xs">📊 Tổng quan toàn bộ DA</button>
-                <button onclick="sendGlobalAIPrompt('Đánh giá tổng quan đội ngũ nhân sự: ai đang quá tải, ai đang rảnh để giao việc mới?')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE6DC] text-[#211B18] border border-[#D5C7B8] text-[11px] font-bold transition shadow-2xs">👥 Đánh giá tải Đội ngũ</button>
-                <button onclick="sendGlobalAIPrompt('Gợi ý phương án điều phối các đầu việc chưa phân công và việc đang vướng điều chỉnh YC-KH')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE6DC] text-[#211B18] border border-[#D5C7B8] text-[11px] font-bold transition shadow-2xs">⚡ Điều phối & Phá băng</button>
             </div>
 
             <!-- Chat Messages Area -->
@@ -749,7 +794,7 @@
                 <div class="flex items-center gap-2">
                     <input type="text" id="globalAIChatInput"
                         onkeydown="if(event.key==='Enter'){event.preventDefault(); handleGlobalAISend();}"
-                        placeholder="Hỏi bất kỳ điều gì về Dự án, Nhân sự, Tiến độ hoặc dạy quy tắc mới cho AI..."
+                        placeholder="Ra lệnh quản lý (VD: 'Giao việc 3D nhà chú Khải cho Hoàng', 'Tự động phân bổ') hoặc hỏi báo cáo..."
                         class="flex-1 px-3.5 py-2.5 text-xs bg-[#FAF6F0] border border-[#D5C7B8] rounded-xl focus:outline-none focus:border-[#8C6239] font-medium text-[#211B18]">
                     <button onclick="handleGlobalAISend()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#211B18] to-[#382F2A] hover:from-[#382F2A] hover:to-[#473B33] text-white font-extrabold text-xs shadow-md transition whitespace-nowrap">
                         Gửi AI ➔
@@ -768,42 +813,39 @@
 
         <!-- TAB 1: BẢNG TIẾN ĐỘ -->
         <section id="tab-progress" class="hidden bg-[#F4EFEA] shadow-sm border-b border-[#D5C7B8] overflow-hidden flex flex-col relative w-full flex-1">
-            <!-- Thanh lọc trạng thái & nút chức năng Tiến độ Thiết Kế (Chuẩn Tab 4) -->
-            <div id="statusFilterBar" class="px-3.5 py-2 bg-[#FAF6F0] border-b border-[#D5C7B8] flex flex-col gap-1.5 w-full flex-shrink-0 sticky top-0 z-50 shadow-xs">
-                <!-- Hàng 1: Thanh Công Cụ Tác Vụ & Xuất Báo Cáo (Cân đối 2 bên) -->
-                <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-                    <!-- Nhóm Trái: Tìm kiếm & Xuất Báo Cáo -->
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <div class="flex items-center bg-white border border-[#D5C7B8] rounded-xl px-2.5 py-1 shadow-2xs gap-1.5">
-                            <span class="text-xs text-[#7E634F]">🔍</span>
-                            <input id="searchInput" oninput="renderProgressTable()" type="text" placeholder="Tìm dự án, việc, NS..." class="text-xs font-semibold text-[#211B18] bg-transparent focus:outline-none w-36 sm:w-44">
-                        </div>
-                        <button onclick="exportDesignBriefToPDF('ALL')" class="mobile-hide px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1 whitespace-nowrap active:scale-95" title="Xuất Báo Cáo Tiến Độ Thiết Kế ra file PDF">
-                            <span>📄 Xuất PDF</span>
-                        </button>
-                        <button onclick="openGoogleSheetExportModal()" class="mobile-hide px-3 py-1.5 rounded-xl bg-[#107C41] hover:bg-[#0D6535] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 whitespace-nowrap border border-emerald-700 active:scale-95" title="Xuất bảng tiến độ & Đồng bộ sang Google Sheet BÁO CÁO TIẾN ĐỘ-THEO DÕI CÔNG VIỆC THIẾT KẾ.xlsx">
-                            <span>📊 Xuất Google Sheet</span>
-                        </button>
+            <!-- Thanh lọc trạng thái & nút chức năng Tiến độ Thiết Kế (1 hàng gọn trên máy tính) -->
+            <div id="statusFilterBar" class="px-3.5 py-2 bg-[#FAF6F0] border-b border-[#D5C7B8] flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 lg:gap-2 w-full flex-shrink-0 sticky top-0 z-50 shadow-xs">
+                <!-- Nhóm Trái: Tìm kiếm & Xuất Báo Cáo -->
+                <div class="order-1 flex items-center gap-1.5 flex-shrink-0">
+                    <div class="flex items-center bg-white border border-[#D5C7B8] rounded-xl px-2.5 py-1 shadow-2xs gap-1.5">
+                        <span class="text-xs text-[#7E634F]">🔍</span>
+                        <input id="searchInput" oninput="renderProgressTable()" type="text" placeholder="Tìm dự án, việc, NS..." class="text-xs font-semibold text-[#211B18] bg-transparent focus:outline-none w-36 sm:w-40">
                     </div>
+                    <button onclick="exportDesignBriefToPDF('ALL')" class="mobile-hide px-2.5 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1 whitespace-nowrap active:scale-95" title="Xuất Báo Cáo Tiến Độ Thiết Kế ra file PDF">
+                        <span>📄 Xuất PDF</span>
+                    </button>
+                    <button onclick="openGoogleSheetExportModal()" class="mobile-hide px-2.5 py-1.5 rounded-xl bg-[#107C41] hover:bg-[#0D6535] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 whitespace-nowrap border border-emerald-700 active:scale-95" title="Xuất bảng tiến độ & Đồng bộ sang Google Sheet BÁO CÁO TIẾN ĐỘ-THEO DÕI CÔNG VIỆC THIẾT KẾ.xlsx">
+                        <span>📊 Xuất Google Sheet</span>
+                    </button>
+                </div>
 
-                    <!-- Nhóm Phải: Ưu tiên & Thêm Dự Án -->
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button id="btnSortActive" onclick="toggleSortActiveTasks()" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-300 text-indigo-700 font-extrabold text-xs hover:bg-indigo-100 transition flex items-center gap-1 whitespace-nowrap active:scale-95" title="Ưu tiên hiển thị các đầu việc đang triển khai lên trên">
-                            <span>⚡ Đang Làm</span>
-                        </button>
-                        <button onclick="openAddProjectModal()" class="px-3.5 py-1.5 rounded-xl bg-[#211B18] hover:bg-[#382F2A] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1 whitespace-nowrap border border-[#382F2A] active:scale-95">
-                            <span class="text-sm leading-none font-black">+</span>
-                            <span>Thêm Dự Án</span>
-                        </button>
+                <!-- Giữa (Desktop) / Hàng 2 (Mobile): Dải Chip Lọc Trạng Thái -->
+                <div class="order-3 lg:order-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 w-full lg:w-auto lg:flex-1 lg:min-w-0">
+                    <span class="text-[10px] font-extrabold uppercase text-[#7E634F] mr-1 flex-shrink-0 lg:hidden">Bộ lọc:</span>
+                    <div id="progressSummaryBadges" class="flex items-center gap-1 flex-nowrap">
+                        <!-- Rendered by JS -->
                     </div>
                 </div>
 
-                <!-- Hàng 2: Dải Chip Lọc Trạng Thái Nằm Ngang Tinh Gọn (1 hàng duy nhất) -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 w-full">
-                    <span class="text-[10px] font-extrabold uppercase text-[#7E634F] mr-1 flex-shrink-0">Bộ lọc:</span>
-                    <div id="progressSummaryBadges" class="flex items-center gap-1.5 flex-nowrap">
-                        <!-- Rendered by JS -->
-                    </div>
+                <!-- Nhóm Phải: Ưu tiên & Thêm Dự Án -->
+                <div class="order-2 lg:order-3 flex items-center gap-1.5 flex-shrink-0">
+                    <button id="btnSortActive" onclick="toggleSortActiveTasks()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-300 text-indigo-700 font-extrabold text-xs hover:bg-indigo-100 transition flex items-center gap-1 whitespace-nowrap active:scale-95" title="Ưu tiên hiển thị các đầu việc đang triển khai lên trên">
+                        <span>⚡ Đang Làm</span>
+                    </button>
+                    <button onclick="openAddProjectModal()" class="px-3 py-1.5 rounded-xl bg-[#211B18] hover:bg-[#382F2A] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1 whitespace-nowrap border border-[#382F2A] active:scale-95">
+                        <span class="text-sm leading-none font-black">+</span>
+                        <span>Thêm Dự Án</span>
+                    </button>
                 </div>
             </div>
 
@@ -812,16 +854,15 @@
                 <table class="progress-table text-left border-collapse w-full table-fixed">
                     <thead>
                         <tr>
-                            <th class="w-10 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">STT</th>
-                            <th class="w-44 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">DỰ ÁN & CHỦ TRÌ</th>
-                            <th class="w-52 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">NỘI DUNG CÔNG VIỆC</th>
-                            <th class="w-[115px] text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">NHÂN SỰ</th>
-                            <th class="w-24 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">📅 TIẾP NHẬN</th>
-                            <th class="w-24 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">DỰ KIẾN</th>
-                            <th class="w-24 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">✓ HOÀN THÀNH</th>
-                            <th class="w-44 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">TÌNH TRẠNG</th>
-                            <th class="w-48 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">GHI CHÚ - VƯỚNG MẮC</th>
-                            <th class="w-12 text-center sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">XÓA</th>
+                            <th class="w-12 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">STT</th>
+                            <th class="w-52 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">DỰ ÁN & CHỦ TRÌ</th>
+                            <th class="w-[22%] text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">NỘI DUNG CÔNG VIỆC</th>
+                            <th class="w-36 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">NHÂN SỰ</th>
+                            <th class="w-28 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">📅 TIẾP NHẬN</th>
+                            <th class="w-28 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">DỰ KIẾN</th>
+                            <th class="w-28 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">✓ HOÀN THÀNH</th>
+                            <th class="w-48 text-center border-r border-[#382F2A] sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">TÌNH TRẠNG</th>
+                            <th class="text-center sticky top-0 z-40 bg-[#211B18] text-[#FAF6F0]">GHI CHÚ - VƯỚNG MẮC</th>
                         </tr>
                     </thead>
                     <tbody id="progressTableBody" class="text-sm">
@@ -834,84 +875,84 @@
             </div>
         </section>
 
-        <!-- TAB 2: NHÂN SỰ & BIỂU ĐỒ GANTT -->
-        <section id="tab-staff" class="hidden bg-[#F4EFEA] shadow-sm border-b border-[#D5C7B8] overflow-hidden flex flex-col relative w-full flex-1">
-            <!-- Thanh lọc & tác vụ Nhân sự (Chuẩn Tab 4) -->
-            <div class="mobile-hide px-3.5 py-2 bg-[#FAF6F0] border-b border-[#D5C7B8] flex flex-col gap-1.5 w-full flex-shrink-0 sticky top-0 z-50 shadow-xs">
-                <!-- Hàng 1: Tiêu đề, Chế độ xem & Thêm NS (Cân đối 2 bên) -->
-                <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+        <!-- TAB 3: NHÂN SỰ & BIỂU ĐỒ GANTT (MODERN DASHBOARD LAYOUT) -->
+        <section id="tab-staff" class="hidden bg-[#F4F6FA] overflow-hidden flex flex-col lg:flex-row relative w-full flex-1 min-h-0">
+            <!-- LEFT SIDEBAR: CHỈ HIỂN THỊ PHÒNG BAN & ĐỘI NGŨ NHÂN SỰ (GỌN, RỘNG RÃI) -->
+            <aside class="mobile-hide w-full lg:w-[240px] xl:w-[255px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200/90 flex flex-col flex-shrink-0 lg:overflow-y-auto p-3 space-y-2">
+                <div class="text-[10px] font-black uppercase tracking-wider text-slate-400 px-1.5">ĐỘI NGŨ NHÂN SỰ</div>
+                <div id="staffCardsGrid" class="flex flex-col gap-1 flex-1 min-h-0">
+                    <!-- Rendered by JS -->
+                </div>
+            </aside>
+
+            <!-- MAIN RIGHT WORKSPACE -->
+            <div class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+                <!-- HÀNG 1: 4 THẺ KPI MÀU NỔI BẬT CÓ VÒNG TRÒN TIẾN ĐỘ -->
+                <div id="staffDashboardKpis" class="mobile-hide grid grid-cols-2 xl:grid-cols-4 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- HÀNG 2: THANH HỒ SƠ NHÂN SỰ GỌN 1 HÀNG -->
+                <div id="staffRightProfileAndTasks" class="mobile-hide w-full">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- HÀNG 3: THANH QUẢN LÝ & AI PHÍA TRÊN BIỂU ĐỒ -->
+                <div class="mobile-hide bg-white rounded-2xl border border-slate-200/80 shadow-xs px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-black uppercase text-[#211B18] tracking-wider flex items-center gap-1.5">
-                            <span>👥</span>
-                            <span>Bảng Nhân Sự & Tiến Độ Gantt</span>
-                        </span>
-                        <div class="flex items-center gap-1 bg-[#EAE3DC] p-0.5 rounded-none border border-[#D5C7B8]">
-                            <button onclick="centerAllGanttToToday()" class="px-2.5 py-1 rounded-none text-xs font-extrabold transition bg-[#8C6239] hover:bg-[#734F2E] text-white" title="Cuộn tới ngày hôm nay">
-                                🎯 Hôm nay
-                            </button>
-                            <button id="btnGanttMode60" onclick="setGanttMode('60days')" class="px-2.5 py-1 rounded-none text-xs font-extrabold transition bg-[#211B18] text-white">
-                                📅 Đầy đủ
-                            </button>
-                            <button id="btnGanttModeActive" onclick="setGanttMode('activeOnly')" class="px-2.5 py-1 rounded-none text-xs font-bold transition text-[#615449] hover:text-[#211B18]">
-                                🎯 Có việc
-                            </button>
+                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">QUẢN LÝ & AI</span>
+                        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 gap-1.5">
+                            <input type="text" id="newStaffInput" placeholder="Tên NS mới..." class="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none w-36 sm:w-44">
+                            <button onclick="addStaffMember()" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-black rounded-lg transition active:scale-95 flex-shrink-0">+ NS</button>
                         </div>
                     </div>
-
-                    <div class="mobile-hide flex items-center gap-1.5 flex-wrap">
-                        <button onclick="toggleAITrainingChatPanel()" class="px-3 py-1.5 rounded-none text-xs font-extrabold transition bg-[#6E5B4B] hover:bg-[#524336] text-white flex items-center gap-1 active:scale-95" title="Mở studio đào tạo và hỏi đáp trợ lý AI">
-                            <span>🤖 Đào Tạo AI</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button onclick="toggleStaffAIAnalysis()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 flex items-center gap-1.5">
+                            <span>✨</span><span>AI Đánh Giá NS</span>
                         </button>
-                        <button onclick="toggleStaffAIAnalysis()" class="px-3 py-1.5 rounded-none text-xs font-extrabold transition bg-[#8C6239] hover:bg-[#734F2E] text-white flex items-center gap-1 active:scale-95" title="AI đánh giá khối lượng và hiệu suất nhân sự">
-                            <span>✨ AI Đánh Giá</span>
+                        <button onclick="toggleAITrainingChatPanel()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200/80 flex items-center gap-1.5">
+                            <span>🤖</span><span>Đào Tạo AI</span>
                         </button>
-                        <div class="flex items-center bg-white border border-[#D1C7BC] rounded-none px-2 py-0.5 gap-1">
-                            <input type="text" id="newStaffInput" placeholder="Tên NS mới..." class="text-xs font-medium text-[#211B18] bg-transparent focus:outline-none w-28">
-                            <button onclick="addStaffMember()" class="px-2.5 py-1 bg-[#211B18] hover:bg-[#382F2A] text-white text-xs font-black rounded-none transition active:scale-95">+ NS</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Nội dung Tab 2: Danh sách thẻ NS & Biểu đồ Gantt -->
-            <div class="p-0 space-y-0 overflow-y-auto flex-1 flex flex-col min-h-0">
-                <div class="mobile-hide bg-[#FAF6F0] rounded-none p-1.5 border-b border-[#D5C7B8] w-full flex-shrink-0">
-                    <div id="staffCardsGrid" class="flex flex-wrap items-stretch gap-1.5 py-0.5 w-full">
-                        <!-- Rendered by JS -->
+                        <button onclick="archiveCurrentStaff()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200/80 flex items-center gap-1.5">
+                            <span>📦</span><span>Lưu Kho NS Đang Chọn</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Gantt Chart Container -->
-                <div id="staffGanttSection" class="bg-white rounded-none border-0 overflow-hidden w-full flex-1 flex flex-col min-h-0">
-                    <div class="mobile-hide bg-gradient-to-r from-[#211B18] via-[#2E231E] to-[#211B18] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#3D2C22] flex-shrink-0">
-                        <div class="flex items-center gap-3">
-                            <div id="ganttStaffBadge" class="w-8 h-8 rounded-none bg-gradient-to-br from-[#C59B27] to-[#8C6239] text-[#1F1713] font-black flex items-center justify-center text-sm flex-shrink-0 ring-1 ring-white/30">
+                <!-- HÀNG 4: BIỂU ĐỒ GANTT TRÀN 100% CHIỀU RỘNG (ĐIỀU KHIỂN LỊCH NẰM TRONG BIỂU ĐỒ) -->
+                <div id="staffGanttSection" class="w-full min-w-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
+                    <div class="mobile-hide px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-white flex-shrink-0">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="ganttStaffBadge" class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white font-black flex items-center justify-center text-sm flex-shrink-0 shadow-xs">
                                 ĐĐ
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 id="ganttStaffTitle" class="text-sm sm:text-base font-extrabold text-white tracking-tight">Biểu Đồ Gantt Tiến Độ: ĐĐạt</h3>
+                                    <h3 id="ganttStaffTitle" class="text-sm sm:text-base font-black text-slate-900 tracking-tight truncate">Biểu Đồ Gantt Tiến Độ: ĐĐạt</h3>
                                     <div id="ganttStaffStats" class="flex flex-wrap items-center gap-1.5"></div>
                                 </div>
-                                <p id="ganttStaffSubtitle" class="text-[11px] text-[#D9C4B0] font-medium">Click thanh Gantt để sửa • Kéo chuột trái để lập lịch • Click phải để xóa</p>
+                                <p id="ganttStaffSubtitle" class="text-[11px] text-slate-400 font-semibold truncate">Click thanh Gantt để sửa • Kéo chuột trái để lập lịch • Chuột phải để mở menu tùy chọn</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="centerAllGanttToToday()" class="px-2.5 py-1.5 rounded-none bg-[#8C6239] hover:bg-[#734F2E] text-white font-extrabold text-xs transition flex items-center gap-1 border border-[#8C6239] active:scale-95" title="Cuộn timeline biểu đồ Gantt về ngày hôm nay">
-                                <span>📍 Về hôm nay</span>
+                        <div class="flex items-center gap-1.5 flex-wrap flex-shrink-0">
+                            <button onclick="centerAllGanttToToday()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 flex items-center gap-1" title="Cuộn tới ngày hôm nay">
+                                <span>🎯</span><span>Về hôm nay</span>
                             </button>
-                            <button onclick="archiveCurrentStaff()" class="mobile-hide px-2.5 py-1.5 rounded-none bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white font-extrabold text-xs transition flex items-center gap-1 border border-amber-500/30 active:scale-95" title="Chuyển nhân sự đang chọn vào Kho Lưu Trữ (Tab 6)">
-                                <span>📦 Lưu Kho Nhân Sự</span>
+                            <button id="btnGanttMode60" onclick="setGanttMode('60days')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-[#2563EB] text-white shadow-xs flex items-center gap-1">
+                                <span>📅</span><span>Lịch đầy đủ</span>
+                            </button>
+                            <button id="btnGanttModeActive" onclick="setGanttMode('activeOnly')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1">
+                                <span>⚡</span><span>Chỉ ngày có việc</span>
                             </button>
                         </div>
                     </div>
 
-                    <div id="ganttChartViewport" class="overflow-auto flex-1 min-h-[calc(100vh-215px)] bg-white border-b border-[#D5C7B8] rounded-none">
+                    <div id="ganttChartViewport" class="overflow-auto max-h-[calc(100vh-355px)] min-h-[420px] bg-white">
                         <!-- Rendered by JS -->
                     </div>
 
-                    <div id="staffAIAnalysisPanel" class="p-3 border-t border-[#D5C7B8] empty:hidden"></div>
-                    <div id="staffAITrainingStudioPanel" class="p-3 border-t border-[#D5C7B8] empty:hidden"></div>
+                    <div id="staffAIAnalysisPanel" class="p-3 border-t border-slate-100 empty:hidden"></div>
+                    <div id="staffAITrainingStudioPanel" class="p-3 border-t border-slate-100 empty:hidden"></div>
                 </div>
             </div>
         </section>
@@ -960,8 +1001,8 @@
                     <!-- Rendered by JS -->
                 </div>
 
-                <div id="projectGridSummaryWrapper" class="bg-[#FAF6F0] rounded-none p-2 border-b border-[#D5C7B8] w-full">
-                    <div id="projectGridList" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-2 py-0.5 w-full">
+                <div id="projectGridSummaryWrapper" class="bg-[#FAF6F0] rounded-none px-2.5 py-1.5 border-b border-[#D5C7B8] w-full">
+                    <div id="projectGridList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-1.5 max-h-[96px] overflow-y-auto py-0.5 w-full">
                         <!-- Rendered by JS -->
                     </div>
                 </div>
@@ -1069,9 +1110,9 @@
                     <table class="progress-table text-left border-collapse w-full">
                         <thead>
                             <tr>
-                                <th class="w-[46%] text-left px-4">1. HỒ SƠ ỨNG VIÊN • CHUYÊN MÔN & BẰNG CẤP</th>
-                                <th class="w-[34%] text-left px-4">2. ĐÁNH GIÁ NĂNG LỰC & CHẤM ĐIỂM</th>
-                                <th class="w-[20%] text-center px-3">3. TRẠNG THÁI & THAO TÁC</th>
+                                <th class="w-[48%] text-left px-4">1. HỒ SƠ ỨNG VIÊN • CHUYÊN MÔN & BẰNG CẤP</th>
+                                <th class="w-[36%] text-left px-4">2. ĐÁNH GIÁ NĂNG LỰC & CHẤM ĐIỂM</th>
+                                <th class="w-[16%] text-center px-3">3. TRẠNG THÁI</th>
                             </tr>
                         </thead>
                         <tbody id="recruitmentTableBody" class="divide-y divide-slate-200 text-xs">
@@ -1127,36 +1168,23 @@
 
         <!-- TAB 7: ĐẶT HẸN & NHẮC LỊCH CÁ NHÂN (EXECUTIVE PLANNER UI) -->
         <section id="tab-reminders" class="bg-gradient-to-br from-slate-100 via-[#F8F6F2] to-slate-100 overflow-y-auto flex flex-col relative w-full flex-1">
-            <div id="remOuterWrap" class="max-w-[1440px] w-full mx-auto p-3 sm:p-5 space-y-4">
-                <!-- 1. Hero Header + 4 Glassmorphic KPI Cards -->
-                <div id="remHeroCard" class="bg-gradient-to-r from-slate-900 via-[#1E2533] to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-700/60">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div class="flex items-center justify-between gap-2.5 min-w-0">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div id="remHeroIcon" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-md flex-shrink-0">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h2 class="text-sm sm:text-lg font-black tracking-tight text-white">Lịch Hẹn & Nhắc Việc</h2>
-                                        <span class="hidden sm:inline px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-extrabold uppercase tracking-wider">Personal Planner</span>
-                                    </div>
-                                    <p id="remHeroSubtitle" class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5 truncate">Đồng bộ riêng tư theo Gmail • Tự động nhắc hạn Tab 1</p>
-                                </div>
+            <div id="remOuterWrap" class="w-full px-2.5 sm:px-4 py-2.5 space-y-2.5">
+                <!-- 1. Compact Header Bar (Gọn gàng, bỏ KPI & nút trùng lặp) -->
+                <div id="remHeroCard" class="bg-gradient-to-r from-slate-900 via-[#1E2533] to-slate-900 text-white rounded-xl px-3.5 py-2.5 shadow-sm border border-slate-700/60">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div id="remHeroIcon" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-sm flex-shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                             </div>
-                            <button onclick="requestBrowserNotificationPermission()" id="btnReminderNotifPerm" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white font-extrabold text-[10px] whitespace-nowrap flex-shrink-0">
-                                🔔 Nhắc
-                            </button>
+                            <div class="min-w-0">
+                                <h2 class="text-sm sm:text-base font-black tracking-tight text-white leading-tight">Lịch Hẹn & Nhắc Việc</h2>
+                                <p id="remHeroSubtitle" class="text-[11px] text-slate-300 font-medium truncate">Đồng bộ riêng tư theo Gmail • Tự động nhắc hạn</p>
+                            </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div id="remHeroKpis" class="grid grid-cols-4 gap-2 w-full sm:w-auto">
-                                <!-- Rendered by JS -->
-                            </div>
-                            <button onclick="requestBrowserNotificationPermission()" class="hidden sm:flex px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs transition items-center gap-1.5 backdrop-blur-md whitespace-nowrap">
-                                <span>🔔 Bật Thông Báo</span>
-                            </button>
-                        </div>
+                        <button onclick="requestBrowserNotificationPermission()" id="btnReminderNotifPerm" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-[11px] sm:text-xs transition flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
+                            <span>🔔 Bật Thông Báo</span>
+                        </button>
                     </div>
                 </div>
 
@@ -1173,46 +1201,34 @@
                     </button>
                 </div>
 
-                <!-- AI Trợ Lý Nhắc Việc Cá Nhân (Tối ưu cả Desktop & Mobile 1 chạm) -->
-                <div id="remAIAssistantCard" class="bg-white rounded-2xl border border-amber-200/90 shadow-sm p-3 sm:p-3.5 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-sm shadow-2xs flex-shrink-0">✨</span>
-                            <div class="min-w-0">
-                                <div class="text-xs font-black text-slate-900 truncate">Trợ Lý AI Nhắc Việc Thông Minh</div>
-                                <div class="text-[10px] font-semibold text-slate-500 truncate">Gõ tự nhiên để đặt hẹn (VD: "Mai 9h gặp anh Phúc") hoặc hỏi lịch hôm nay</div>
-                            </div>
+                <!-- AI Trợ Lý Nhắc Việc Gọn (1 hàng trên máy tính, lược bỏ nút trùng lặp) -->
+                <div id="remAIAssistantCard" class="bg-white rounded-xl border border-amber-200/90 shadow-xs px-3 py-2 space-y-2">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-2">
+                        <form onsubmit="event.preventDefault(); runTab7AIReminderAction();" class="flex items-center gap-1.5 flex-1 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xs shadow-2xs flex-shrink-0" title="AI Đặt hẹn & Nhắc việc nhanh">✨</span>
+                            <input type="text" id="remAIInput" placeholder="AI đặt lịch nhanh (VD: Mai 9h gặp anh Phúc chốt 3D...)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 text-xs font-semibold text-slate-900 focus:outline-none transition">
+                            <button type="submit" id="remAISendBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs whitespace-nowrap flex items-center gap-1 transition active:scale-95 flex-shrink-0">
+                                <span>✨ Gửi</span>
+                            </button>
+                        </form>
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0">
+                            <button type="button" onclick="runTab7AIReminderAction('Tóm tắt lịch hôm nay và việc cần ưu tiên')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">⚡ Tóm tắt hôm nay</button>
+                            <button type="button" onclick="runTab7AIReminderAction('Kiểm tra các việc quá hạn và gợi ý xử lý')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">🔥 Việc quá hạn</button>
+                            <button type="button" onclick="document.getElementById('remAIResponseBox')?.classList.add('hidden'); this.classList.add('hidden');" id="remAICloseBtn" class="hidden text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5">✕</button>
                         </div>
-                        <button type="button" onclick="document.getElementById('remAIResponseBox')?.classList.add('hidden')" id="remAICloseBtn" class="hidden text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5">✕</button>
                     </div>
 
-                    <!-- Chip 1 chạm tối ưu cho điện thoại -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        <button type="button" onclick="runTab7AIReminderAction('Tóm tắt lịch hôm nay và việc cần ưu tiên')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">⚡ Tóm tắt hôm nay</button>
-                        <button type="button" onclick="runTab7AIReminderAction('Kiểm tra các việc quá hạn và gợi ý xử lý')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">🔥 Việc quá hạn</button>
-                        <button type="button" onclick="runTab7AIReminderAction('Quét hạn Tab 1 và cập nhật lịch nhắc')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">📅 Quét hạn Tab 1</button>
-                        <button type="button" onclick="runTab7AIReminderAction('Thông báo cho cả phòng mai 8h30 họp giao ban đầu tuần')" class="px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">📢 Họp cả phòng</button>
-                        <button type="button" onclick="runTab7AIReminderAction('Nhắc mai 9h sáng kiểm tra tiến độ công việc')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 transition">➕ Mai 9h kiểm tra</button>
-                    </div>
-
-                    <form onsubmit="event.preventDefault(); runTab7AIReminderAction();" class="flex items-center gap-1.5">
-                        <input type="text" id="remAIInput" placeholder="VD: Chiều nay 14h30 họp chốt 3D nhà chú Khải khẩn cấp..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 text-xs font-semibold text-slate-900 focus:outline-none transition">
-                        <button type="submit" id="remAISendBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs whitespace-nowrap flex items-center gap-1 transition active:scale-95 flex-shrink-0">
-                            <span>✨ Gửi AI</span>
-                        </button>
-                    </form>
-
-                    <div id="remAIResponseBox" class="hidden rounded-xl bg-gradient-to-br from-amber-50/80 to-slate-50 border border-amber-200/80 p-3 text-xs text-slate-800 leading-relaxed space-y-1">
+                    <div id="remAIResponseBox" class="hidden rounded-xl bg-gradient-to-br from-amber-50/80 to-slate-50 border border-amber-200/80 p-2.5 text-xs text-slate-800 leading-relaxed space-y-1">
                     </div>
                 </div>
 
-                <!-- 2. Main 2-Column Split Workspace -->
-                <div id="remMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+                <!-- 2. Main 2-Column Split Workspace (Full Width) -->
+                <div id="remMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
                     <!-- Left Column: Mini Calendar + Quick Composer -->
-                    <div id="remLeftCol" class="lg:col-span-4 min-w-0 space-y-3 sm:space-y-4">
+                    <div id="remLeftCol" class="lg:col-span-4 xl:col-span-3 min-w-0 space-y-3 lg:sticky lg:top-[58px]">
                         <!-- Mini Interactive Monthly Calendar -->
                         <div id="remCalendarWrap">
-                            <div id="remMiniCalendar" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4">
+                            <div id="remMiniCalendar" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-2.5 sm:p-3">
                                 <!-- Rendered by JS -->
                             </div>
                         </div>
@@ -1304,7 +1320,7 @@
                     </div>
 
                     <!-- Right Column: Filters + Grouped Agenda Feed -->
-                    <div id="remRightCol" class="lg:col-span-8 min-w-0 space-y-3">
+                    <div id="remRightCol" class="lg:col-span-8 xl:col-span-9 min-w-0 space-y-3">
                         <div id="remFilterSearchCard" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                             <div id="reminderFilterBadges" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                                 <!-- Rendered by JS -->
@@ -2140,11 +2156,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 15l7-7 7 7"></path>
             </svg>
         </button>
-        <button onclick="toggleGlobalAIAssistant()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#211B18] via-[#382F2A] to-[#8C6239] hover:brightness-110 text-white shadow-lg flex items-center gap-1.5 transition-all duration-200 hover:scale-105 active:scale-95 border border-[#F0CAA0]/70" title="Mở Trợ Lý AI Tổng Quan">
+        <button onclick="toggleGlobalAIAssistant()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#211B18] via-[#382F2A] to-[#8C6239] hover:brightness-110 text-white shadow-lg flex items-center gap-1.5 transition-all duration-200 hover:scale-105 active:scale-95 border border-[#F0CAA0]/70" title="Mở AI Quản Lý & Phân Bổ Công Việc">
             <span class="text-sm leading-none">🤖</span>
-            <span class="text-[11px] font-extrabold tracking-tight">AI Tổng Quan</span>
+            <span class="text-[11px] font-extrabold tracking-tight">AI Quản Lý & Phân Bổ</span>
         </button>
     </div>
+
+    <!-- DESKTOP RIGHT-CLICK CONTEXT MENU (CHUỘT PHẢI ĐA TÙY CHỌN) -->
+    <div id="desktopContextMenu" class="hidden fixed z-[9999] bg-white border border-[#D5C7B8] rounded-xl shadow-2xl py-1.5 w-[265px] text-xs text-[#211B18] select-none" onclick="event.stopPropagation()"></div>
 
     <!-- GOOGLE AUTHENTICATION GATE OVERLAY (BẮT BUỘC ĐĂNG NHẬP GMAIL ĐƯỢC CẤP QUYỀN) -->
     <div id="googleAuthGateModal" class="fixed inset-0 z-[99999] bg-[#211B18] flex items-center justify-center p-4">
@@ -2260,7 +2279,19 @@
 // ===========================================================================
 
 // --- DANH SÁCH NHÂN SỰ & CHẾ ĐỘ XEM ---
-        let staffList = ['ĐĐạt', 'Hoàng', 'TĐạt', 'Hiếu', 'Dũng', 'CTV', 'TTS', 'Chưa giao'];
+        let staffList = ['ĐĐạt', 'Hoàng', 'TĐạt', 'Hiếu', 'Dũng', 'CTV', 'TTS', 'Ngọc', 'Tân', 'Tuấn', 'Hương', 'Chưa giao'];
+        let staffMetaData = {
+            'Hương': { dept: 'Marketing', specialty: '', roleTitle: 'Trưởng phòng' },
+            'ĐĐạt': { dept: 'Thiết kế', specialty: '3D+2D', roleTitle: 'Trưởng phòng' },
+            'Hoàng': { dept: 'Thiết kế', specialty: '', roleTitle: 'Nhân viên' },
+            'TĐạt': { dept: 'Thiết kế', specialty: '', roleTitle: 'Nhân viên' },
+            'Hiếu': { dept: 'Thiết kế', specialty: '', roleTitle: 'Nhân viên' },
+            'Ngọc': { dept: 'Dự toán', specialty: '', roleTitle: 'Nhân viên' },
+            'Tân': { dept: 'Dự toán', specialty: '', roleTitle: 'Trưởng phòng' },
+            'Tuấn': { dept: 'Thi công', specialty: '', roleTitle: 'Nhân viên' },
+            'CTV': { dept: 'Đội ngũ CTV', specialty: '', roleTitle: '' },
+            'TTS': { dept: 'Đội ngũ CTV', specialty: '', roleTitle: '' }
+        };
         let detailViewMode = 'individual'; // 'individual' hoặc 'grouped'
 
 // --- CẤU HÌNH TRẠNG THÁI TIẾN ĐỘ THIẾT KẾ (TAB 1 & TAB 3) ---
@@ -2384,16 +2415,16 @@
 
 // --- BẢNG MÀU GIAO DIỆN & TIMELINE ---
         const PROJECT_COLOR_THEMES = [
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#8C6239] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#5B6352] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#435969] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#6B4369] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#695033] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#336359] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#633333] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#4B3363] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#335063] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
-            { sttBg: 'bg-[#211B18] text-white', badgeBg: 'bg-[#635933] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' }
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#8C6239] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#5B6352] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#435969] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#6B4369] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#695033] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#336359] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#633333] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#4B3363] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#335063] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' },
+            { sttBg: 'bg-[#FAF6F0] text-[#5C4636]', badgeBg: 'bg-[#635933] text-white', cardBg: 'from-[#FAF6F0] to-white', borderCol: 'border-[#D5C7B8]', tagBg: 'bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]' }
         ];
 
         // --- DỮ LIỆU MẪU CHUẨN ---
@@ -3284,7 +3315,7 @@
             {
                 role: 'assistant',
                 time: 'Hệ thống',
-                text: 'Xin chào! Tôi là **Trợ Lý AI Tổng Quan & Điều Phối Thiết Kế**. Tôi nắm giữ toàn bộ dữ liệu trực tiếp từ cả 3 Tab:\n• **Tab 1 (Bảng Tiến Độ):** Trạng thái, hạn định và ghi chú vướng mắc của tất cả dự án.\n• **Tab 2 (Nhân Sự Gantt):** Khối lượng công việc, lịch trùng lặp và điểm hiệu suất của từng thành viên.\n• **Tab 3 (Chi Tiết Dự Án):** Yêu cầu triển khai, số ngày công và lịch sử chỉnh sửa L1, L2+.\n\nBạn muốn tôi phân tích tổng quan đội ngũ, rà soát các việc có nguy cơ trễ hạn hay gợi ý phân bổ công việc ngay bây giờ?'
+                text: 'Xin chào! Tôi là **AI Quản Lý & Phân Bổ Công Việc**. Tôi tổng hợp báo cáo trực tiếp từ **tất cả các Tab** (Tab 1 Lịch hẹn, Tab 2 Bảng tiến độ, Tab 3 Nhân sự/Phòng ban/Chuyên môn/Gantt, Tab 4 Chi tiết DA, Tab 5 Thi công, Tab 6 Tuyển dụng) và có thể **thực thi phân bổ công việc trực tiếp**.\n\nBạn có thể bấm **⚡ Tự động phân bổ việc chưa giao** hoặc gõ lệnh trực tiếp như:\n• *"Giao việc [tên việc] cho [tên nhân sự]"*\n• *"Tự động phân bổ các việc chưa giao"*\n• *"Báo cáo tổng hợp tất cả các tab"*'
             }
         ];
 
@@ -4255,6 +4286,74 @@
             return found ? found.email : '';
         }
 
+        function getStaffMeta(staffName) {
+            const key = (staffName || '').trim();
+            return (staffMetaData && staffMetaData[key]) ? staffMetaData[key] : { dept: '', specialty: '', roleTitle: '' };
+        }
+
+        const DEFAULT_STAFF_DEPARTMENTS = [
+            'Marketing',
+            'Hành chính - Kế toán',
+            'Kinh doanh',
+            'Thiết kế',
+            'Dự toán',
+            'Thi công',
+            'Đội ngũ CTV',
+            'Tổ đội thầu phụ'
+        ];
+        let draggingStaffForDept = null;
+
+        function handleStaffDeptDragStart(event, staffName) {
+            draggingStaffForDept = staffName;
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', staffName);
+            }
+            if (event.currentTarget) event.currentTarget.style.opacity = '0.5';
+        }
+
+        function handleStaffDeptDragEnd(event) {
+            draggingStaffForDept = null;
+            if (event.currentTarget) event.currentTarget.style.opacity = '';
+            document.querySelectorAll('[data-staff-dept-zone]').forEach(el => {
+                el.classList.remove('ring-2', 'ring-[#2563EB]', 'bg-blue-50/70');
+            });
+        }
+
+        function handleStaffDeptDragOver(event, zoneEl) {
+            event.preventDefault();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+            if (zoneEl) zoneEl.classList.add('ring-2', 'ring-[#2563EB]', 'bg-blue-50/70');
+        }
+
+        function handleStaffDeptDragLeave(event, zoneEl) {
+            if (zoneEl && !zoneEl.contains(event.relatedTarget)) {
+                zoneEl.classList.remove('ring-2', 'ring-[#2563EB]', 'bg-blue-50/70');
+            }
+        }
+
+        function handleStaffDeptDrop(event, targetDept, zoneEl) {
+            event.preventDefault();
+            if (zoneEl) zoneEl.classList.remove('ring-2', 'ring-[#2563EB]', 'bg-blue-50/70');
+            const staffName = draggingStaffForDept || (event.dataTransfer ? event.dataTransfer.getData('text/plain') : '');
+            draggingStaffForDept = null;
+            if (!staffName) return;
+            const nextDept = targetDept === 'Chưa phân phòng ban' ? '' : targetDept;
+            setStaffMetaField(staffName, 'dept', nextDept);
+            showToast(nextDept ? `🏢 Đã chuyển ${staffName} vào phòng ${nextDept}` : `🔓 Đã bỏ phòng ban của ${staffName}`);
+        }
+
+        function setStaffMetaField(staffName, field, value) {
+            const key = (staffName || '').trim();
+            if (!key) return;
+            if (!staffMetaData || typeof staffMetaData !== 'object') staffMetaData = {};
+            if (!staffMetaData[key]) staffMetaData[key] = { dept: '', specialty: '', roleTitle: '' };
+            staffMetaData[key][field] = (value || '').trim();
+            saveToStorage();
+            if (field === 'dept' || field === 'roleTitle') renderStaffSection();
+            showToast(`✅ Đã cập nhật thông tin cho ${key}`);
+        }
+
         function getStaffBoundRole(staffName) {
             const target = (staffName || '').trim().toLowerCase();
             const found = allowedGoogleUsers.find(u => (u.staffName || '').trim().toLowerCase() === target);
@@ -4633,6 +4732,12 @@
                                 if (Array.isArray(parsedRem)) appointmentsData = parsedRem;
                             } catch (e) {}
                         }
+                        if (typeof cloudData.staffMetaDataJson === 'string') {
+                            try {
+                                const parsedMeta = JSON.parse(cloudData.staffMetaDataJson);
+                                if (parsedMeta && typeof parsedMeta === 'object') staffMetaData = parsedMeta;
+                            } catch (e) {}
+                        }
                         if (typeof cloudData.office3DDataJson === 'string') {
                             try {
                                 const parsedO3D = JSON.parse(cloudData.office3DDataJson);
@@ -4758,6 +4863,9 @@
                     if (parsed && Array.isArray(parsed.appointmentsData)) {
                         appointmentsData = parsed.appointmentsData;
                     }
+                    if (parsed && parsed.staffMetaData && typeof parsed.staffMetaData === 'object') {
+                        staffMetaData = parsed.staffMetaData;
+                    }
                 }
             } catch (e) {
                 console.warn('Không thể tải dữ liệu từ bộ nhớ trình duyệt:', e);
@@ -4769,6 +4877,7 @@
                 const payload = {
                     projectsData,
                     staffList,
+                    staffMetaData,
                     candidatesData,
                     constructionProjectsData,
                     archiveData,
@@ -4828,6 +4937,7 @@
                 await window.setDoc(docRef, {
                     projectsDataJson: JSON.stringify(projectsData),
                     staffListJson: JSON.stringify(staffList),
+                    staffMetaDataJson: JSON.stringify(staffMetaData || {}),
                     constructionProjectsDataJson: JSON.stringify(constructionProjectsData),
                     candidatesDataJson: JSON.stringify(candidatesData),
                     archiveDataJson: JSON.stringify(archiveData),
@@ -5007,6 +5117,75 @@
         loadAITrainingFromStorage();
 
         // --- TRỢ LÝ AI TỔNG QUAN TOÀN BỘ 3 TAB (GLOBAL AI ASSISTANT) ---
+        const GEMINI_API_KEY_STORAGE = 'tiendotk_gemini_api_key';
+        function getGeminiApiKey() {
+            try { return (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+        }
+        function toggleGeminiKeyBar() {
+            const bar = document.getElementById('geminiApiKeyConfigBar');
+            if (!bar) return;
+            bar.classList.toggle('hidden');
+            if (!bar.classList.contains('hidden')) {
+                const inp = document.getElementById('geminiApiKeyInput');
+                if (inp) { inp.value = getGeminiApiKey(); inp.focus(); }
+            }
+        }
+        function saveGeminiApiKeyFromUI() {
+            const inp = document.getElementById('geminiApiKeyInput');
+            const val = (inp?.value || '').trim();
+            try {
+                if (val) localStorage.setItem(GEMINI_API_KEY_STORAGE, val);
+                else localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+            } catch (e) {}
+            document.getElementById('geminiApiKeyConfigBar')?.classList.add('hidden');
+            refreshGeminiKeyStatusUI();
+            showToast(val ? '✅ Đã lưu Gemini API Key (kích hoạt Gemini 3.8 Flash)!' : 'ℹ Đã xóa API Key, dùng chế độ AI nội bộ.');
+        }
+        function clearGeminiApiKeyFromUI() {
+            const inp = document.getElementById('geminiApiKeyInput');
+            if (inp) inp.value = '';
+            try { localStorage.removeItem(GEMINI_API_KEY_STORAGE); } catch (e) {}
+            refreshGeminiKeyStatusUI();
+            showToast('🔓 Đã xóa Gemini API Key.');
+        }
+        function refreshGeminiKeyStatusUI() {
+            const btn = document.getElementById('btnToggleGeminiKeyBar');
+            const rulesBadge = document.getElementById('globalAIRulesCountBadge');
+            const hasKey = Boolean(getGeminiApiKey());
+            if (btn) {
+                btn.innerHTML = hasKey ? '🟢 Gemini 3.8 Flash' : '🔑 Cài Key Gemini 3.8';
+            }
+            if (rulesBadge && typeof aiTrainingConfig !== 'undefined') {
+                const totalRules = (aiTrainingConfig.customRules || []).length;
+                rulesBadge.textContent = `${totalRules} quy tắc đang áp dụng`;
+            }
+        }
+        async function callGemini38Flash(userMsg, systemPrompt) {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) return null;
+            const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+            for (const modelName of models) {
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const resp = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userMsg }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] }
+                        })
+                    });
+                    if (resp && resp.ok) {
+                        const data = await resp.json();
+                        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (txt) return txt;
+                    }
+                    if (resp && resp.status !== 404 && resp.status !== 400) break;
+                } catch (e) {}
+            }
+            return null;
+        }
+
         function toggleGlobalAIAssistant() {
             if (typeof getCurrentUserAccessContext === 'function' && getCurrentUserAccessContext().isMember) {
                 showToast('⛔ Tài khoản Nhân sự không được phép sử dụng chế độ AI.');
@@ -5048,6 +5227,7 @@
             let adjustingTasks = 0; // Điều chỉnh theo YC-KH
             let waitingInfoTasks = 0; // Chờ TT triển khai (Chưa bắt đầu do phụ thuộc KH)
             let unassignedTasks = [];
+            let unassignedTaskObjects = [];
             let overdueList = [];
             let projectSummaries = [];
 
@@ -5065,6 +5245,7 @@
                     const tClean = t.name.replace(/^[\.\s]+/, '');
                     if (t.status === 'CHUA_PC' || t.runs.every(r => !r.staff || r.staff === 'Chưa giao')) {
                         unassignedTasks.push(`${p.name} - ${tClean}`);
+                        unassignedTaskObjects.push({ projId: p.id, projName: p.name, projType: p.type || '', taskId: t.id, taskName: tClean, status: t.status });
                     }
                     // Chỉ kiểm tra quá hạn đối với việc đang triển khai thực sự (DANG_TK, DIEU_CHINH)
                     // Không tính quá hạn cho DA_CHOT, GUI_HS (xong hẳn), GUI_KH (xong tạm thời), CHO_TT (chưa bắt đầu do chờ KH), TAM_DUNG
@@ -5086,15 +5267,41 @@
 
             const staffEvaluations = staffList.filter(s => s !== 'Chưa giao').map(s => {
                 const stEv = evaluateStaffAI(s);
+                const meta = (typeof getStaffMeta === 'function') ? getStaffMeta(s) : { dept: '', specialty: '', roleTitle: '' };
                 return {
                     name: s,
+                    meta,
                     ...stEv
                 };
             });
 
             const staffSummaryLines = staffEvaluations.map(st => {
-                return `- Nhân sự ${st.name}: Điểm AI ${st.score}/100 (${st.ratingBadge.label}), Tổng ${st.totalTasks} việc (${st.doneTasks} xong thiết kế, ${st.tempDoneTasks} xong tạm thời chờ KH, ${st.activeTasks} đang triển khai/điều chỉnh, ${st.waitingInfoTasks} chờ TT từ KH chưa bắt đầu, ${st.overdueNow} quá hạn, ${st.overlapDays} ngày trùng lịch). Việc ưu tiên tiếp theo: ${st.recommendedPrioritySteps[0] ? st.recommendedPrioritySteps[0].replace(/<[^>]*>/g, '') : 'Đang trống lịch'}`;
+                const metaParts = [st.meta?.dept, st.meta?.specialty, st.meta?.roleTitle].filter(Boolean).join(' • ');
+                return `- Nhân sự ${st.name}${metaParts ? ` [${metaParts}]` : ''}: Điểm AI ${st.score}/100 (${st.ratingBadge.label}), Tổng ${st.totalTasks} việc (${st.doneTasks} xong thiết kế, ${st.tempDoneTasks} xong tạm thời chờ KH, ${st.activeTasks} đang triển khai/điều chỉnh, ${st.waitingInfoTasks} chờ TT từ KH chưa bắt đầu, ${st.overdueNow} quá hạn, ${st.overlapDays} ngày trùng lịch). Việc ưu tiên tiếp theo: ${st.recommendedPrioritySteps[0] ? st.recommendedPrioritySteps[0].replace(/<[^>]*>/g, '') : 'Đang trống lịch'}`;
             });
+
+            // Tổng hợp thêm Tab 1 (Lịch hẹn), Tab 5 (Thi công), Tab 6 (Tuyển dụng)
+            const activeReminders = (typeof appointmentsData !== 'undefined' && Array.isArray(appointmentsData))
+                ? appointmentsData.filter(r => !r.done) : [];
+            const overdueReminders = activeReminders.filter(r => r.date && r.date < todayIso);
+            const todayMeetings = activeReminders.filter(r => r.date === todayIso);
+
+            const consProjects = (typeof constructionProjectsData !== 'undefined' && Array.isArray(constructionProjectsData))
+                ? constructionProjectsData : [];
+            let consTotalRuns = 0, consActiveRuns = 0, consOverdueRuns = 0;
+            consProjects.forEach(cp => {
+                (cp.tasks || []).forEach(ct => {
+                    (ct.runs || []).forEach(cr => {
+                        consTotalRuns++;
+                        if (cr.status === 'DANG_THI_CONG' || cr.status === 'TRIEN_KHAI') consActiveRuns++;
+                        const plan = parseToISODate(cr.datePlan);
+                        const act = parseToISODate(cr.dateActual);
+                        if (plan && !act && plan < todayIso && cr.status !== 'HOAN_THANH') consOverdueRuns++;
+                    });
+                });
+            });
+
+            const candList = (typeof candidatesData !== 'undefined' && Array.isArray(candidatesData)) ? candidatesData : [];
 
             return {
                 todayIso,
@@ -5107,10 +5314,14 @@
                 activeTasks,
                 adjustingTasks,
                 unassignedTasks,
+                unassignedTaskObjects,
                 overdueList,
                 projectSummaries,
                 staffEvaluations,
-                staffSummaryLines
+                staffSummaryLines,
+                tab1Summary: { activeCount: activeReminders.length, overdueCount: overdueReminders.length, todayCount: todayMeetings.length },
+                tab5Summary: { projectCount: consProjects.length, totalRuns: consTotalRuns, activeRuns: consActiveRuns, overdueRuns: consOverdueRuns },
+                tab6Summary: { candidateCount: candList.length }
             };
         }
 
@@ -5374,6 +5585,167 @@
             sendGlobalAIPrompt(promptText);
         }
 
+        function pickBestStaffForTask(taskObj, staffEvals) {
+            const rules = (aiTrainingConfig && Array.isArray(aiTrainingConfig.customRules)) ? aiTrainingConfig.customRules : [];
+            const rulesLower = rules.map(r => String(r || '').toLowerCase());
+            const taskHay = `${taskObj.projName || ''} ${taskObj.projType || ''} ${taskObj.taskName || ''}`.toLowerCase();
+
+            // Kiểm tra quy tắc loại trừ nhân sự (VD: "không giao cho CTV", "tránh giao cho TTS")
+            const allowedEvals = staffEvals.filter(s => {
+                const sn = s.name.toLowerCase();
+                return !rulesLower.some(r => (r.includes('không giao') || r.includes('tránh giao') || r.includes('không phân bổ')) && r.includes(sn));
+            });
+            const basePool = allowedEvals.length > 0 ? allowedEvals : staffEvals;
+            const coreStaff = basePool.filter(s => !/^(ctv|tts)$/i.test(s.name));
+            const pool = coreStaff.length > 0 ? coreStaff : basePool;
+            if (pool.length === 0) return null;
+
+            const scored = pool.map(s => {
+                const sn = s.name.toLowerCase();
+                const specHay = `${s.meta?.dept || ''} ${s.meta?.specialty || ''} ${s.meta?.roleTitle || ''}`.toLowerCase();
+                let specBonus = 0;
+                if (specHay) {
+                    if (taskHay.includes('nội thất') && specHay.includes('nội thất')) specBonus += 2;
+                    if ((taskHay.includes('kiến trúc') || taskHay.includes('mặt bằng') || taskHay.includes('3d')) && (specHay.includes('kiến trúc') || specHay.includes('3d'))) specBonus += 2;
+                    if (taskHay.includes('cad') && specHay.includes('cad')) specBonus += 2;
+                }
+                // Áp dụng quy tắc ưu tiên người dùng đã trao đổi (VD: "Ưu tiên giao nội thất cho Hoàng")
+                rulesLower.forEach(r => {
+                    if (!r.includes(sn)) return;
+                    if (r.includes('ưu tiên') || r.includes('giao') || r.includes('phụ trách')) {
+                        const kwHit = taskHay.split(/\s+/).some(w => w.length >= 2 && r.includes(w));
+                        specBonus += kwHit ? 10 : 3;
+                    }
+                });
+                return { s, specBonus };
+            });
+            scored.sort((a, b) => {
+                if (a.specBonus >= 10 || b.specBonus >= 10) {
+                    if (a.specBonus !== b.specBonus) return b.specBonus - a.specBonus;
+                }
+                if (a.s.activeTasks !== b.s.activeTasks) return a.s.activeTasks - b.s.activeTasks;
+                if (a.specBonus !== b.specBonus) return b.specBonus - a.specBonus;
+                if (a.s.totalTasks !== b.s.totalTasks) return a.s.totalTasks - b.s.totalTasks;
+                return b.s.score - a.s.score;
+            });
+            return scored[0].s;
+        }
+
+        function executeAIAutoAllocateUnassigned(fromChat = false) {
+            const ctx = buildComprehensiveWorkspaceContext();
+            const unassigned = ctx.unassignedTaskObjects || [];
+            if (unassigned.length === 0) {
+                const msg = '✅ Hiện không có đầu việc nào chưa phân công! Tất cả đầu việc trên hệ thống đều đã có nhân sự phụ trách.';
+                if (!fromChat) {
+                    globalAIChatHistory.push({ role: 'assistant', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), text: msg });
+                    renderGlobalAIAssistant();
+                }
+                return msg;
+            }
+
+            const workingEvals = ctx.staffEvaluations.map(s => ({ ...s }));
+            const assignedLogs = [];
+
+            unassigned.forEach(item => {
+                const chosen = pickBestStaffForTask(item, workingEvals);
+                if (!chosen) return;
+                const proj = projectsData.find(p => String(p.id) === String(item.projId));
+                const task = proj ? (proj.tasks || []).find(t => String(t.id) === String(item.taskId)) : null;
+                if (!task) return;
+                (task.runs || []).forEach(r => {
+                    if (!r.staff || r.staff === 'Chưa giao') r.staff = chosen.name;
+                });
+                if (task.status === 'CHUA_PC') task.status = 'DANG_TK';
+                chosen.activeTasks += 1;
+                chosen.totalTasks += 1;
+                assignedLogs.push(`• **${item.projName} — ${item.taskName}** → Giao cho **${chosen.name}**${chosen.meta?.specialty ? ` (${chosen.meta.specialty})` : ''}`);
+            });
+
+            if (assignedLogs.length > 0) {
+                saveToStorage();
+                refreshAllViews();
+            }
+
+            const reply = `⚡ **ĐÃ TỰ ĐỘNG PHÂN BỔ ${assignedLogs.length} ĐẦU VIỆC CHƯA GIAO (CÂN BẰNG TẢI & CHUYÊN MÔN):**\n\n` +
+                assignedLogs.join('\n') +
+                `\n\n✅ *Đã lưu dữ liệu và đồng bộ lên tất cả các Tab (Tab 1, 2, 3, 4, 8).*`;
+
+            if (!fromChat) {
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                globalAIChatHistory.push({ role: 'user', time: nowTime, text: '⚡ Tự động phân bổ việc chưa giao' });
+                globalAIChatHistory.push({ role: 'assistant', time: nowTime, text: reply });
+                saveAITrainingToStorage();
+                renderGlobalAIAssistant();
+                showToast(`⚡ Đã phân bổ tự động ${assignedLogs.length} đầu việc!`);
+            }
+            return reply;
+        }
+
+        function tryExecuteGlobalAICommand(userMsg, ctx) {
+            const text = (userMsg || '').trim();
+            const lower = text.toLowerCase();
+
+            // 1. Lệnh tự động phân bổ việc chưa giao
+            if (/(tự động phân bổ|phân bổ tự động|giao hết việc chưa|tự phân bổ)/.test(lower)) {
+                return executeAIAutoAllocateUnassigned(true);
+            }
+
+            // 2. Lệnh giao / chuyển việc cụ thể cho 1 nhân sự: "Giao [việc/DA] cho [NS]"
+            const assignMatch = text.match(/(?:giao|phân bổ|phân công|chuyển)(?:\s+việc)?\s+(.+?)\s+(?:cho|sang)\s+([^\n,.;]+)$/i);
+            if (assignMatch) {
+                const kw = assignMatch[1].trim().toLowerCase();
+                const targetStaffRaw = assignMatch[2].trim().toLowerCase();
+                const staffMatch = staffList.filter(s => s !== 'Chưa giao').find(s => s.toLowerCase() === targetStaffRaw || s.toLowerCase().includes(targetStaffRaw));
+                if (!staffMatch) {
+                    return `⚠ Không tìm thấy nhân sự "${assignMatch[2].trim()}" trong danh sách (${staffList.filter(s => s !== 'Chưa giao').join(', ')}).`;
+                }
+                const tokens = kw.split(/\s+/).filter(w => w.length >= 2);
+                let bestScore = 0, bestProj = null, bestTask = null;
+                projectsData.forEach(p => {
+                    (p.tasks || []).forEach(t => {
+                        const hay = `${p.name} ${t.name}`.toLowerCase();
+                        const score = tokens.reduce((acc, tk) => acc + (hay.includes(tk) ? 1 : 0), 0);
+                        if (score > bestScore) { bestScore = score; bestProj = p; bestTask = t; }
+                    });
+                });
+                if (!bestTask || bestScore === 0) {
+                    return `⚠ Không tìm thấy đầu việc nào khớp với "${assignMatch[1].trim()}". Bạn hãy nêu rõ hơn tên dự án hoặc tên đầu việc.`;
+                }
+                (bestTask.runs || []).forEach(r => { r.staff = staffMatch; });
+                if (bestTask.status === 'CHUA_PC') bestTask.status = 'DANG_TK';
+                saveToStorage();
+                refreshAllViews();
+                return `✅ **ĐÃ PHÂN BỔ CÔNG VIỆC THÀNH CÔNG:**\n• Dự án: **${bestProj.name}**\n• Đầu việc: **${bestTask.name.replace(/^[\.\s]+/, '')}**\n• Giao cho: **${staffMatch}** (Trạng thái: ⚡ ĐANG TRIỂN KHAI)\n\n*Đã cập nhật đồng bộ trên tất cả các Tab.*`;
+            }
+
+            // 3. Lệnh chốt / hoàn thành nhanh đầu việc
+            const doneMatch = text.match(/^(?:chốt|hoàn thành)\s+(?:việc\s+)?(.+)$/i);
+            if (doneMatch) {
+                const kw = doneMatch[1].trim().toLowerCase();
+                const tokens = kw.split(/\s+/).filter(w => w.length >= 2);
+                let bestScore = 0, bestProj = null, bestTask = null;
+                projectsData.forEach(p => {
+                    (p.tasks || []).forEach(t => {
+                        const hay = `${p.name} ${t.name}`.toLowerCase();
+                        const score = tokens.reduce((acc, tk) => acc + (hay.includes(tk) ? 1 : 0), 0);
+                        if (score > bestScore) { bestScore = score; bestProj = p; bestTask = t; }
+                    });
+                });
+                if (bestTask && bestScore > 0) {
+                    bestTask.status = 'DA_CHOT';
+                    (bestTask.runs || []).forEach(r => {
+                        r.progress = 100;
+                        if (!r.dateActual) r.dateActual = ctx.todayIso;
+                    });
+                    saveToStorage();
+                    refreshAllViews();
+                    return `✅ **ĐÃ CHỐT HOÀN THÀNH:** **${bestProj.name} — ${bestTask.name.replace(/^[\.\s]+/, '')}** (100%).\n*Đã đồng bộ lên toàn bộ hệ thống.*`;
+                }
+            }
+
+            return null;
+        }
+
         function generateSmartLocalGlobalReply(userMsg, ctx) {
             const lower = userMsg.toLowerCase();
             const effectiveDoneCount = ctx.doneTasks + ctx.tempDoneWaitingKhTasks;
@@ -5390,36 +5762,36 @@
             const freeStaff = [...ctx.staffEvaluations].sort((a, b) => a.activeTasks - b.activeTasks || a.totalTasks - b.totalTasks);
             const busyStaff = [...ctx.staffEvaluations].sort((a, b) => b.activeTasks - a.activeTasks || b.overlapDays - a.overlapDays);
 
-            if (lower.includes('đội ngũ') || lower.includes('nhân sự') || lower.includes('ai đang') || lower.includes('quá tải') || lower.includes('rảnh')) {
-                return `👥 **PHÂN TÍCH TỔNG QUAN ĐỘI NGŨ NHÂN SỰ (${ctx.staffEvaluations.length} thành viên):**\n` +
-                    `*(Áp dụng chuẩn: "Gửi KH chờ phản hồi" = Đã xong tạm thời; "Điều chỉnh YC-KH" = Đang triển khai tiếp; "Chờ TT triển khai" = Chưa bắt đầu do phụ thuộc KH; "Đã gửi HS thi công" = Đã xong việc thiết kế)*\n\n` +
-                    `• **Nhóm đang triển khai nhiều việc nhất:** ${busyStaff.slice(0, 3).map(s => `**${s.name}** (${s.activeTasks} việc đang làm/điều chỉnh, ${s.tempDoneTasks} việc xong tạm thời chờ KH, Điểm: ${s.score})`).join('; ')}.\n` +
-                    `• **Nhóm đang rảnh / Sẵn sàng nhận việc mới:** ${freeStaff.slice(0, 3).map(s => `**${s.name}** (chỉ ${s.activeTasks} việc đang làm thực tế, đã xong/xong tạm thời ${s.doneTasks + s.tempDoneTasks}/${s.totalTasks} việc)`).join('; ')}.\n\n` +
-                    `**Chi tiết từng nhân sự & Việc ưu tiên số 1:**\n` +
-                    ctx.staffEvaluations.map(s => `• **${s.name}** (${s.score}đ): Đang triển khai **${s.activeTasks}** việc | Xong hẳn **${s.doneTasks}** | Xong tạm thời (Chờ KH) **${s.tempDoneTasks}** | Chờ TT từ KH **${s.waitingInfoTasks}** — *${s.recommendedPrioritySteps[0] ? s.recommendedPrioritySteps[0].replace(/<[^>]*>/g, '') : 'Sẵn sàng nhận việc'}*`).join('\n');
+            if (lower.includes('đội ngũ') || lower.includes('nhân sự') || lower.includes('ai đang') || lower.includes('quá tải') || lower.includes('rảnh') || lower.includes('cân bằng') || lower.includes('chuyên môn')) {
+                return `⚖️ **PHÂN TÍCH TẢI & CHUYÊN MÔN ĐỘI NGŨ (${ctx.staffEvaluations.length} nhân sự):**\n\n` +
+                    `• **Nhóm đang nhiều việc nhất:** ${busyStaff.slice(0, 3).map(s => `**${s.name}** (${s.activeTasks} việc đang làm, ${s.tempDoneTasks} xong tạm thời)`).join('; ')}.\n` +
+                    `• **Nhóm trống tải / Sẵn sàng nhận việc:** ${freeStaff.slice(0, 3).map(s => `**${s.name}**${s.meta?.specialty ? ` [${s.meta.specialty}]` : ''} (${s.activeTasks} việc đang làm)`).join('; ')}.\n\n` +
+                    `**Hồ sơ & Tải công việc từng nhân sự (Tab 3):**\n` +
+                    ctx.staffEvaluations.map(s => {
+                        const metaStr = [s.meta?.dept, s.meta?.specialty, s.meta?.roleTitle].filter(Boolean).join(' • ');
+                        return `• **${s.name}**${metaStr ? ` (${metaStr})` : ''}: Đang làm **${s.activeTasks}** | Xong **${s.doneTasks}** | Chờ KH **${s.tempDoneTasks}** | Điểm **${s.score}/100**`;
+                    }).join('\n');
             }
 
-            if (lower.includes('điều phối') || lower.includes('chưa phân công') || lower.includes('phá băng') || lower.includes('điều chỉnh')) {
+            if (lower.includes('điều phối') || lower.includes('chưa phân công') || lower.includes('phá băng') || lower.includes('điều chỉnh') || lower.includes('phân bổ')) {
                 const candidateNames = freeStaff.slice(0, 2).map(s => s.name).join(' hoặc ');
-                return `⚡ **ĐỀ XUẤT ĐIỀU PHỐI & PHÁ BĂNG ĐIỂM NGHẼN:**\n\n` +
-                    `1. **Tập trung xử lý ${ctx.adjustingTasks} đầu việc Đang triển khai tiếp (Điều chỉnh theo YC-KH) & ${ctx.overdueList.length} việc quá hạn:**\n` +
-                    (ctx.overdueList.length > 0 ? ctx.overdueList.map(o => `   - ⚠️ ${o}`).join('\n') : `   - ✅ Các đầu việc đang triển khai đều trong hạn kiểm soát.`) + `\n\n` +
-                    `2. **Phân bổ ${ctx.unassignedTasks.length} đầu việc chưa giao:**\n` +
+                return `⚡ **ĐỀ XUẤT PHÂN BỔ & ĐIỀU PHỐI CÔNG VIỆC:**\n\n` +
+                    `1. **Việc đang triển khai bị quá hạn (${ctx.overdueList.length}):**\n` +
+                    (ctx.overdueList.length > 0 ? ctx.overdueList.map(o => `   - ⚠️ ${o}`).join('\n') : `   - ✅ Các đầu việc đang triển khai đều trong hạn.`) + `\n\n` +
+                    `2. **Đầu việc chưa phân công (${ctx.unassignedTasks.length}):**\n` +
                     (ctx.unassignedTasks.length > 0
-                        ? ctx.unassignedTasks.slice(0, 5).map(u => `   - 📌 **${u}** → Gợi ý giao cho: **${candidateNames}** (đang xong tạm thời các việc cũ, trống tải)`).join('\n')
+                        ? ctx.unassignedTasks.slice(0, 5).map(u => `   - 📌 **${u}** → Gợi ý giao cho: **${candidateNames}**`).join('\n') + `\n   👉 *Gõ **"Tự động phân bổ"** hoặc bấm nút **⚡ Tự động phân bổ việc chưa giao** ở trên để AI giao việc ngay!*`
                         : `   - ✅ Tất cả đầu việc đều đã có nhân sự phụ trách.`) + `\n\n` +
-                    `3. **Các mục phụ thuộc Khách hàng:**\n` +
-                    `   - **${ctx.tempDoneWaitingKhTasks} việc Đã gửi KH chờ phản hồi (Xong tạm thời):** Nhân sự thiết kế đã xong phần việc hiện tại, Chủ trì cần lấy phản hồi KH để chốt hoặc chuyển sang bước tiếp theo.\n` +
-                    `   - **${ctx.waitingInfoTasks} việc Chờ TT triển khai (Chưa bắt đầu):** Đang đợi khách hàng cung cấp thông tin/tạm ứng mới có thể bắt đầu triển khai.`;
+                    `3. **Các mục phụ thuộc Khách hàng:** ${ctx.tempDoneWaitingKhTasks} việc chờ KH phản hồi | ${ctx.waitingInfoTasks} việc chờ TT triển khai.`;
             }
 
-            return `📊 **BÁO CÁO TỔNG QUAN TOÀN HỆ THỐNG (TỔNG HỢP 3 TAB):**\n\n` +
-                `• **Đã hoàn thành thiết kế (Đã chốt + Đã gửi HS thi công):** **${ctx.doneTasks} việc**.\n` +
-                `• **Đã xong tạm thời (Gửi KH chờ phản hồi):** **${ctx.tempDoneWaitingKhTasks} việc** *(Tổng khối lượng nhân sự đã giải quyết: **${effectiveDoneCount}/${ctx.totalTasks} việc — ${donePct}%**)*.\n` +
-                `• **Đang triển khai thực tế:** **${ctx.activeTasks} việc** *(bao gồm **${ctx.adjustingTasks} việc** đang triển khai tiếp theo YC điều chỉnh của KH)*.\n` +
-                `• **Chưa bắt đầu do phụ thuộc KH (Chờ TT triển khai):** **${ctx.waitingInfoTasks} việc** | **Chưa phân công:** **${ctx.unassignedTasks.length} việc**.\n` +
-                (ctx.overdueList.length > 0 ? `• **Cảnh báo quá hạn (${ctx.overdueList.length} việc):** ${ctx.overdueList.slice(0, 3).join(' | ')}\n` : '') +
-                `• **Tình hình Đội ngũ (Tab 2 Gantt):** Nhân sự đang trực tiếp chạy nhiều việc nhất: **${busyStaff[0]?.name || 'N/A'}** (${busyStaff[0]?.activeTasks || 0} việc đang triển khai/điều chỉnh). Nhân sự đã xong tạm thời và sẵn sàng nhận việc mới: **${freeStaff.slice(0, 3).map(s => s.name).join(', ')}**.`;
+            return `📊 **BÁO CÁO TỔNG HỢP TOÀN BỘ CÁC TAB (TAB 1 – TAB 6):**\n\n` +
+                `• **Tab 1 (Lịch Hẹn & Nhắc Việc):** **${ctx.tab1Summary?.activeCount || 0}** việc/lịch chưa xong (Hôm nay: **${ctx.tab1Summary?.todayCount || 0}** | Quá hạn: **${ctx.tab1Summary?.overdueCount || 0}**).\n` +
+                `• **Tab 2 & 4 (Thiết Kế — ${ctx.totalProjects} DA / ${ctx.totalTasks} việc):** Hoàn thành **${ctx.doneTasks}** + Xong tạm thời **${ctx.tempDoneWaitingKhTasks}** (**${donePct}%**) | Đang triển khai **${ctx.activeTasks}** | Chưa phân công **${ctx.unassignedTasks.length}**.\n` +
+                `• **Tab 3 (Đội Ngũ — ${ctx.staffEvaluations.length} NS):** Bận nhất: **${busyStaff[0]?.name || 'N/A'}** (${busyStaff[0]?.activeTasks || 0} việc) | Sẵn sàng nhận việc: **${freeStaff.slice(0, 3).map(s => s.name).join(', ')}**.\n` +
+                `• **Tab 5 (Thi Công — ${ctx.tab5Summary?.projectCount || 0} công trình):** **${ctx.tab5Summary?.activeRuns || 0}/${ctx.tab5Summary?.totalRuns || 0}** hạng mục đang thi công (${ctx.tab5Summary?.overdueRuns || 0} quá hạn).\n` +
+                `• **Tab 6 (Tuyển Dụng):** **${ctx.tab6Summary?.candidateCount || 0}** hồ sơ ứng viên.\n` +
+                (ctx.overdueList.length > 0 ? `\n⚠️ **Cảnh báo quá hạn thiết kế (${ctx.overdueList.length}):** ${ctx.overdueList.slice(0, 3).join(' | ')}` : '');
         }
 
         function sendGlobalAIPrompt(promptText) {
@@ -5442,19 +5814,38 @@
             isGlobalAITyping = true;
             renderGlobalAIAssistant();
 
-            // Kiểm tra nếu người dùng dạy quy tắc mới ngay trong Trợ lý Tổng quan
+            // Kiểm tra nếu người dùng dạy hoặc trao đổi quy tắc mới ngay trong AI Quản Lý
             const lower = userMsg.toLowerCase();
             let trainedNotice = '';
-            if (lower.includes('quy tắc:') || lower.includes('dạy ai:') || lower.includes('ghi nhớ:')) {
-                const newRule = userMsg.replace(/^(thêm quy tắc|quy tắc|dạy ai|ghi nhớ)\s*[:\-]?\s*/i, '').trim();
+            const isExplicitRule = lower.includes('quy tắc:') || lower.includes('dạy ai:') || lower.includes('ghi nhớ:') || lower.includes('luật:') ||
+                /^(từ nay|luôn luôn|ưu tiên giao|không giao|tránh giao)\b/.test(lower);
+            if (isExplicitRule) {
+                const newRule = userMsg.replace(/^(thêm quy tắc|quy tắc|dạy ai|ghi nhớ|luật)\s*[:\-]?\s*/i, '').trim();
                 if (newRule.length > 4) {
-                    aiTrainingConfig.customRules.push(newRule);
-                    trainedNotice = `✅ *Đã ghi nhớ quy tắc mới vào hệ thống AI: "${newRule}"*\n\n`;
-                    saveAITrainingToStorage();
+                    if (!aiTrainingConfig.customRules.some(r => r.toLowerCase() === newRule.toLowerCase())) {
+                        aiTrainingConfig.customRules.push(newRule);
+                        saveAITrainingToStorage();
+                    }
+                    refreshGeminiKeyStatusUI();
+                    trainedNotice = `✅ *Đã ghi nhớ & áp dụng quy tắc mới (${aiTrainingConfig.customRules.length} quy tắc): "${newRule}"*\n\n`;
                 }
             }
 
             const ctx = buildComprehensiveWorkspaceContext();
+
+            // Thực thi lệnh quản lý / phân bổ công việc trực tiếp nếu không phải câu dạy quy tắc
+            const directCmdReply = isExplicitRule ? null : tryExecuteGlobalAICommand(userMsg, ctx);
+            if (directCmdReply) {
+                isGlobalAITyping = false;
+                globalAIChatHistory.push({
+                    role: 'assistant',
+                    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+                    text: trainedNotice + directCmdReply
+                });
+                saveAITrainingToStorage();
+                renderGlobalAIAssistant();
+                return;
+            }
 
             // Kiểm tra nếu người dùng hỏi về công việc trong một ngày cụ thể để truyền dữ liệu lịch ngày đó vào prompt cho AI
             const detectedQuery = detectDateAndStaffFromPrompt(userMsg);
@@ -5500,40 +5891,17 @@ Nhiệm vụ:
 - Trình bày mạch lạc, ngắn gọn, có gạch đầu dòng rõ ràng bằng tiếng Việt.`;
 
             let replyText = '';
-            try {
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                const payload = {
-                    contents: [{ parts: [{ text: userMsg }] }],
-                    systemInstruction: { parts: [{ text: systemPrompt }] }
-                };
-
-                let response = null;
-                let delay = 1000;
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    try {
-                        response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (response.ok) break;
-                    } catch (e) {}
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                }
-
-                if (response && response.ok) {
-                    const result = await response.json();
-                    const candidateText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (candidateText) replyText = candidateText;
-                }
-            } catch (e) {
-                console.warn("Fallback local global AI analysis");
+            const geminiReply = await callGemini38Flash(userMsg, systemPrompt);
+            if (geminiReply) {
+                replyText = geminiReply;
             }
 
             if (!replyText) {
-                replyText = generateSmartLocalGlobalReply(userMsg, ctx);
+                if (trainedNotice && isExplicitRule && !lower.includes('?') && !lower.includes('báo cáo') && !lower.includes('phân bổ')) {
+                    replyText = 'Tôi đã lưu quy tắc này vào bộ nhớ AI và sẽ tự động áp dụng khi phân tích tiến độ, cân bằng tải và phân bổ công việc cho đội ngũ.';
+                } else {
+                    replyText = generateSmartLocalGlobalReply(userMsg, ctx);
+                }
             }
 
             isGlobalAITyping = false;
@@ -5549,6 +5917,7 @@ Nhiệm vụ:
         }
 
         function renderGlobalAIAssistant() {
+            refreshGeminiKeyStatusUI();
             const statsBar = document.getElementById('globalAIQuickStatsBar');
             const msgBox = document.getElementById('globalAIChatMessages');
             if (!statsBar || !msgBox) return;
@@ -5600,7 +5969,7 @@ Nhiệm vụ:
                 <div class="flex justify-start">
                     <div class="max-w-[90%] bg-white text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-tl-xs border border-[#D5C7B8] shadow-xs">
                         <div class="text-[10px] text-[#8C6239] font-extrabold mb-1 flex items-center gap-1">
-                            <span>🤖 Trợ Lý AI Tổng Quan (3 Tab)</span>
+                            <span>🤖 AI Quản Lý & Phân Bổ</span>
                             <span>• ${m.time}</span>
                         </div>
                         <div class="leading-relaxed">${formatAIChatMessageHtml(m.text)}</div>
@@ -5866,38 +6235,9 @@ Nhiệm vụ của bạn:
 3. Trả lời ngắn gọn, súc tích, trình bày rõ ràng bằng tiếng Việt.`;
 
             let replyText = '';
-            try {
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                const payload = {
-                    contents: [{ parts: [{ text: userMsg }] }],
-                    systemInstruction: { parts: [{ text: systemPrompt }] }
-                };
-
-                let response = null;
-                let delay = 1000;
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    try {
-                        response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (response.ok) break;
-                    } catch (err) {}
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                }
-
-                if (response && response.ok) {
-                    const result = await response.json();
-                    const candidateText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (candidateText) {
-                        replyText = candidateText;
-                    }
-                }
-            } catch (err) {
-                console.warn("Fallback local AI response");
+            const geminiStaffReply = await callGemini38Flash(userMsg, systemPrompt);
+            if (geminiStaffReply) {
+                replyText = geminiStaffReply;
             }
 
             if (!replyText) {
@@ -6807,7 +7147,7 @@ Nhiệm vụ của bạn:
                 if (pIdx > 0) {
                     html += `
                         <tr class="bg-slate-300">
-                            <td colspan="10" class="h-1 py-0 px-0 bg-gradient-to-r from-slate-300 via-indigo-200 to-slate-300 border-t border-b border-slate-400"></td>
+                            <td colspan="9" class="h-1 py-0 px-0 bg-gradient-to-r from-slate-300 via-indigo-200 to-slate-300 border-t border-b border-slate-400"></td>
                         </tr>
                     `;
                 }
@@ -6833,7 +7173,7 @@ Nhiệm vụ của bạn:
 
                         const runBottomBorder = isLastRunOfTask ? taskBottomBorder : 'border-b-0';
 
-                        html += `<tr class="bg-white hover:bg-slate-50/80 transition ${isProjectLeadForCurrentUser(proj) ? '' : 'member-readonly-proj'}">`;
+                        html += `<tr oncontextmenu="openTaskContextMenu(event, ${proj.id}, ${task.id}, ${rIdx})" class="bg-white hover:bg-slate-50/80 transition ${isProjectLeadForCurrentUser(proj) ? '' : 'member-readonly-proj'}">`;
 
                         if (isFirstRowOfProject) {
                             html += `
@@ -6866,8 +7206,8 @@ Nhiệm vụ của bạn:
                                             <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
                                         </div>
                                     </div>
-                                    <!-- Các nút thao tác ẩn đi theo mặc định và chỉ hiện khi hover vào cột dự án -->
-                                    <div class="space-y-1 hover-actions mt-1">
+                                    <!-- Các nút thao tác ẩn trên desktop (đã thay bằng chuột phải) -->
+                                    <div class="space-y-1 hover-actions mt-1 md:hidden">
                                         <div class="flex items-center justify-center gap-1">
                                             <button onclick="duplicateProject(${proj.id})" title="Sao chép dự án" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-50 border border-slate-300 text-slate-700 hover:text-indigo-600 flex items-center justify-center transition shadow-2xs">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
@@ -6949,12 +7289,9 @@ Nhiệm vụ của bạn:
                                         ${Object.entries(STATUS_CONFIG).map(([k, cfg]) => `<option value="${k}" ${task.status === k ? 'selected' : ''}>${cfg.label}</option>`).join('')}
                                     </select>
                                 </td>
-                                <td rowspan="${taskRunCount}" class="px-1 py-0.5 align-middle border-r border-slate-300 ${taskBottomBorder} bg-white">
+                                <td rowspan="${taskRunCount}" class="px-1.5 py-0.5 align-middle ${taskBottomBorder} bg-white">
                                     <textarea rows="1" oninput="autoGrowTextarea(this)" onchange="updateTaskNote(${proj.id}, ${task.id}, this.value)"
                                         class="w-full text-[11px] font-medium bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:border-indigo-400 text-slate-800 resize-none overflow-hidden">${task.note || ''}</textarea>
-                                </td>
-                                <td rowspan="${taskRunCount}" class="px-0.5 py-0.5 align-middle text-center ${taskBottomBorder} bg-white">
-                                    <button onclick="deleteTask(${proj.id}, ${task.id})" class="text-slate-400 hover:text-rose-600 font-bold px-1 py-0.5 rounded transition text-xs" title="Xóa đầu việc">✕</button>
                                 </td>
                             `;
                         }
@@ -7983,6 +8320,8 @@ Nhiệm vụ của bạn:
                 if (typeof initOrRefreshOffice3D === 'function') setTimeout(() => initOrRefreshOffice3D(), 30);
             }
             document.body.classList.toggle('office3d-active', tabName === 'office3d');
+            document.body.classList.toggle('progress-tab-active', tabName === 'progress');
+            if (tabName === 'progress') window.scrollTo(0, 0);
             if (tabName !== 'office3d' && typeof pauseOffice3DLoop === 'function') pauseOffice3DLoop();
             if (typeof applyRoleBasedUIRestrictions === 'function') applyRoleBasedUIRestrictions();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -8859,9 +9198,7 @@ Nhiệm vụ của bạn:
                                                 }
 
                                                 const passedRunArg = activeRunIdx !== null ? activeRunIdx : 'null';
-                                                const rightClickAttr = activeRunIdx !== null
-                                                    ? `oncontextmenu="clearConsItemTimeline(event, ${proj.id}, ${it.id}, ${activeRunIdx})"`
-                                                    : `oncontextmenu="event.preventDefault()"`;
+                                                const rightClickAttr = `oncontextmenu="openConsItemContextMenu(event, ${proj.id}, ${it.id}, ${activeRunIdx !== null ? activeRunIdx : 0})"`;
                                                 return `<td data-cons-date="${dt}"
                                                     onmousedown="startConsGanttCellDrag(event, ${proj.id}, ${it.id}, ${passedRunArg}, '${dt}')"
                                                     onmouseenter="onConsGanttCellMouseEnter(event, ${proj.id}, ${it.id}, '${dt}')"
@@ -9513,88 +9850,218 @@ Nhiệm vụ của bạn:
                 selectedStaffForGantt = activeStaffList[0];
             }
 
-            grid.innerHTML = activeStaffList.map((staffName, sIdx) => {
-                const realIdx = staffList.indexOf(staffName);
-                const isSelected = staffName === selectedStaffForGantt;
-                const summary = getStaffWorkloadSummary(staffName);
-                const isEditing = editingStaffIndex === realIdx;
-                const boundEmail = (typeof getStaffBoundEmail === 'function') ? getStaffBoundEmail(staffName) : '';
-                const thm = (typeof CONS_PROJECT_THEMES !== 'undefined' && CONS_PROJECT_THEMES.length > 0)
-                    ? CONS_PROJECT_THEMES[sIdx % CONS_PROJECT_THEMES.length]
-                    : { accentColor: '#C59B27' };
-                const pctDone = summary.totalTasks > 0 ? Math.round((summary.doneTasks / summary.totalTasks) * 100) : 0;
+            const deptGroupsMap = new Map();
+            DEFAULT_STAFF_DEPARTMENTS.forEach(d => deptGroupsMap.set(d, []));
 
+            activeStaffList.forEach((staffName, sIdx) => {
+                const sMeta = (typeof getStaffMeta === 'function') ? getStaffMeta(staffName) : { dept: '', specialty: '', roleTitle: '' };
+                let deptName = (sMeta.dept || '').trim();
+                if (!deptName) {
+                    deptName = 'Chưa phân phòng ban';
+                } else {
+                    const matchedPreset = DEFAULT_STAFF_DEPARTMENTS.find(d => d.toLowerCase() === deptName.toLowerCase() || (`phòng ${d}`).toLowerCase() === deptName.toLowerCase());
+                    if (matchedPreset) deptName = matchedPreset;
+                }
+                if (!deptGroupsMap.has(deptName)) deptGroupsMap.set(deptName, []);
+                deptGroupsMap.get(deptName).push({ staffName, sIdx, sMeta });
+            });
+
+            const deptEntries = Array.from(deptGroupsMap.entries()).filter(([deptName, members]) => {
+                return deptName !== 'Chưa phân phòng ban' || members.length > 0;
+            });
+
+            const deptPalette = {
+                'Marketing': { icon: '📢', border: 'border-l-pink-500', headBg: 'bg-pink-50/90 text-pink-800', badge: 'bg-pink-100 text-pink-700' },
+                'Hành chính - Kế toán': { icon: '📊', border: 'border-l-teal-500', headBg: 'bg-teal-50/90 text-teal-800', badge: 'bg-teal-100 text-teal-700' },
+                'Kinh doanh': { icon: '🤝', border: 'border-l-amber-500', headBg: 'bg-amber-50/90 text-amber-900', badge: 'bg-amber-100 text-amber-800' },
+                'Thiết kế': { icon: '📐', border: 'border-l-blue-600', headBg: 'bg-blue-50/90 text-blue-900', badge: 'bg-blue-100 text-blue-700' },
+                'Dự toán': { icon: '🧮', border: 'border-l-purple-600', headBg: 'bg-purple-50/90 text-purple-900', badge: 'bg-purple-100 text-purple-700' },
+                'Thi công': { icon: '🏗️', border: 'border-l-orange-500', headBg: 'bg-orange-50/90 text-orange-900', badge: 'bg-orange-100 text-orange-700' },
+                'Đội ngũ CTV': { icon: '👥', border: 'border-l-cyan-600', headBg: 'bg-cyan-50/90 text-cyan-900', badge: 'bg-cyan-100 text-cyan-700' },
+                'Tổ đội thầu phụ': { icon: '👷', border: 'border-l-emerald-600', headBg: 'bg-emerald-50/90 text-emerald-900', badge: 'bg-emerald-100 text-emerald-700' }
+            };
+
+            grid.innerHTML = deptEntries.map(([deptName, members]) => {
+                const safeDept = deptName.replace(/'/g, "\\'");
+                const pal = deptPalette[deptName] || { icon: '📁', border: 'border-l-slate-400', headBg: 'bg-slate-100/90 text-slate-700', badge: 'bg-slate-200 text-slate-700' };
                 return `
-                    <div onclick="selectStaffForGantt('${staffName}')"
-                        style="border-left: 4px solid ${thm.accentColor} !important;"
-                        class="p-2 sm:p-2.5 rounded-xl border transition cursor-pointer select-none flex-1 min-w-[145px] sm:min-w-[165px] max-w-[220px] flex flex-col justify-between shadow-2xs ${isSelected ? 'bg-[#FAF6F0] ring-2 ring-[#8C6239] border-[#8C6239]' : 'bg-white hover:bg-[#FAF6F0] border-[#D5C7B8]'}">
-                        
-                        <!-- Dòng 1: STT/Màu, Số việc, Nút xóa -->
-                        <div class="flex items-center justify-between text-[11px] font-bold text-[#7E634F] leading-none">
-                            <span class="flex items-center gap-1.5 min-w-0">
-                                <span style="background-color: ${thm.accentColor};" class="w-4 h-4 rounded-md text-white text-[10px] font-black inline-flex items-center justify-center flex-shrink-0">${sIdx + 1}</span>
-                                <span class="text-[11px] font-extrabold ${isSelected ? 'text-[#8C6239]' : 'text-slate-700'} truncate">${summary.totalTasks} việc</span>
-                            </span>
-                            ${accessCtx.isAdmin ? `
-                            <div class="flex items-center gap-1 flex-shrink-0 opacity-60 hover:opacity-100 transition">
-                                <button onclick="event.stopPropagation(); removeStaffMember('${staffName}')" title="Xóa nhân sự" class="text-[13px] text-slate-400 hover:text-rose-600 font-black leading-none px-0.5">×</button>
-                            </div>` : ''}
-                        </div>
+                <div data-staff-dept-zone="${deptName.replace(/"/g, '&quot;')}"
+                    ondragover="handleStaffDeptDragOver(event, this)"
+                    ondragleave="handleStaffDeptDragLeave(event, this)"
+                    ondrop="handleStaffDeptDrop(event, '${safeDept}', this)"
+                    class="w-full rounded-xl overflow-hidden transition border border-slate-200 border-l-[3px] ${pal.border} bg-white shadow-2xs mb-1.5 last:mb-0">
+                    <div class="flex items-center justify-between px-2 py-1 ${pal.headBg} border-b border-slate-200/70 gap-1.5">
+                        <span class="text-[10px] font-black uppercase tracking-wider truncate flex items-center gap-1.5">
+                            <span class="w-4 text-center flex-shrink-0 text-[11px]">${pal.icon}</span>
+                            <span class="truncate">${deptName}</span>
+                        </span>
+                        <span class="min-w-[20px] text-center text-[9.5px] font-black px-1.5 py-0.2 rounded-full ${pal.badge} flex-shrink-0">${members.length}</span>
+                    </div>
+                    <div class="p-1 flex lg:flex-col gap-0.5 overflow-x-auto lg:overflow-x-visible no-scrollbar">
+                        ${members.length === 0
+                            ? `<div class="px-2 py-0.5 text-[9.5px] font-semibold text-slate-400 text-center italic">Kéo thả NS vào đây</div>`
+                            : members.map(({ staffName, sIdx, sMeta }) => {
+                                const realIdx = staffList.indexOf(staffName);
+                                const isSelected = staffName === selectedStaffForGantt;
+                                const summary = getStaffWorkloadSummary(staffName);
+                                const isEditing = editingStaffIndex === realIdx;
+                                const roleText = (sMeta.roleTitle || '').trim();
+                                const safeName = staffName.replace(/'/g, "\\'");
 
-                        <!-- Dòng 2: Tên nhân sự nổi bật (click vào tên để sửa) -->
-                        <div class="my-1.5 leading-tight flex items-center justify-between">
-                            ${isEditing ? `
-                                <input type="text" id="editStaffNameInput-${realIdx}" value="${staffName}"
-                                    onclick="event.stopPropagation()"
-                                    onkeydown="handleRenameStaffKey(event, ${realIdx})"
-                                    onblur="commitRenameStaff(${realIdx}, this.value)"
-                                    class="w-full px-1.5 py-0.5 text-sm sm:text-[15px] font-black rounded-lg bg-white text-slate-900 border-2 border-amber-500 focus:outline-none">
-                            ` : `
-                                <span onclick="event.stopPropagation(); startRenameStaff(${realIdx})" 
-                                      class="inline-flex items-center gap-1.5 font-black text-sm sm:text-[15px] truncate uppercase cursor-pointer hover:text-amber-800 transition ${isSelected ? 'text-[#8C6239]' : 'text-[#211B18]'}" 
-                                      title="Click vào tên để sửa">
-                                      ${renderStaffPersonIconSvg('md')}
-                                      <span class="truncate">${staffName}</span>
-                                </span>
-                                ${isSelected ? `<span class="w-2 h-2 rounded-full bg-[#8C6239] animate-pulse flex-shrink-0" title="Đang xem"></span>` : ''}
-                            `}
-                        </div>
+                                return `
+                                    <div onclick="selectStaffForGantt('${safeName}')"
+                                        draggable="${accessCtx.isAdmin ? 'true' : 'false'}"
+                                        ondragstart="handleStaffDeptDragStart(event, '${safeName}')"
+                                        ondragend="handleStaffDeptDragEnd(event)"
+                                        oncontextmenu="openStaffCardContextMenu(event, '${safeName}', ${realIdx})"
+                                        title="${staffName}${roleText ? ` (${roleText})` : ''} • ${summary.activeTasks} đang làm / ${summary.doneTasks} xong • Kéo thả chuyển phòng • Chuột phải Đổi tên/Xóa"
+                                        class="px-2 py-1 rounded-lg transition ${accessCtx.isAdmin ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} select-none grid grid-cols-[18px_54px_1fr_24px] items-center gap-1.5 flex-shrink-0 ${isSelected ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-700 hover:bg-slate-100'}">
+                                        <span class="w-[18px] h-[18px] rounded text-[9.5px] font-black inline-flex items-center justify-center ${isSelected ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500'}">${sIdx + 1}</span>
+                                        ${isEditing ? `
+                                            <input type="text" id="editStaffNameInput-${realIdx}" value="${staffName}"
+                                                onclick="event.stopPropagation()"
+                                                onkeydown="handleRenameStaffKey(event, ${realIdx})"
+                                                onblur="commitRenameStaff(${realIdx}, this.value)"
+                                                class="col-span-2 w-full px-1 py-0.2 text-[11px] font-black rounded bg-white text-slate-900 border border-amber-500 focus:outline-none">
+                                        ` : `
+                                            <span class="font-extrabold text-[11px] uppercase truncate ${isSelected ? 'text-white' : 'text-slate-800'}">${staffName}</span>
+                                            <span class="text-[9.5px] font-semibold truncate ${isSelected ? 'text-blue-100' : 'text-slate-400'}">${roleText}</span>
+                                        `}
+                                        <span class="w-[24px] text-center py-0.2 rounded-full text-[9.5px] font-black ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${summary.totalTasks}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                    </div>
+                </div>
+            `;
+            }).join('');
 
-                        <!-- Dòng 3: Tiến độ hoàn thành & Thanh tiến độ -->
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 leading-none mb-1.5">
-                                <span>Làm: <strong class="text-indigo-700 font-black">${summary.activeTasks}</strong></span>
-                                <span>Xong: <strong class="text-emerald-700 font-black">${summary.doneTasks}</strong></span>
-                            </div>
-                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="h-full bg-emerald-600" style="width:${pctDone}%"></div>
-                            </div>
-                        </div>
+            // Render 4 Vibrant Gradient KPI Cards with Circular Progress Rings
+            const kpiBox = document.getElementById('staffDashboardKpis');
+            if (kpiBox && selectedStaffForGantt) {
+                const stEv = (typeof evaluateStaffAI === 'function') ? evaluateStaffAI(selectedStaffForGantt) : { totalTasks: 0, doneTasks: 0, tempDoneTasks: 0, activeTasks: 0, overdueNow: 0, overlapDays: 0, score: 88, ratingBadge: { label: 'Ổn định' } };
+                const totalT = stEv.totalTasks || 0;
+                const donePct = totalT > 0 ? Math.round(((stEv.doneTasks + (stEv.tempDoneTasks || 0)) / totalT) * 100) : 0;
+                const activePct = totalT > 0 ? Math.round((stEv.activeTasks / totalT) * 100) : 0;
+                const overduePct = totalT > 0 ? Math.min(100, Math.round((stEv.overdueNow / totalT) * 100)) : 0;
+                const scorePct = Math.max(0, Math.min(100, Math.round(stEv.score || 0)));
 
-                        <!-- Dòng 4: Gắn Gmail & Cấp quyền 3 cấp cho nhân sự -->
-                        ${accessCtx.isAdmin ? `
-                            <div onclick="event.stopPropagation()" class="mt-1.5 pt-1.5 border-t border-slate-200/80 space-y-1">
-                                <div class="flex items-center gap-1">
-                                    <span class="text-[10px] text-[#8C6239] flex-shrink-0" title="Gmail nhân sự đăng nhập">✉</span>
-                                    <input type="email" value="${boundEmail}" placeholder="Add Gmail..."
-                                        onchange="setStaffGmailBinding('${staffName}', this.value)"
-                                        onkeydown="if(event.key==='Enter'){this.blur();}"
-                                        title="Nhập Gmail cho ${staffName} rồi nhấn Enter để cấp quyền"
-                                        class="w-full text-[10px] font-bold bg-transparent border border-transparent hover:border-[#D5C7B8] focus:border-[#8C6239] focus:bg-white rounded px-1 py-0.5 text-slate-700 placeholder:text-slate-400 focus:outline-none truncate">
-                                </div>
-                                ${boundEmail ? `
-                                    <select onchange="setStaffRoleBinding('${staffName}', this.value)"
-                                        class="w-full text-[10px] font-extrabold bg-[#FAF6F0] border border-[#D5C7B8] rounded px-1.5 py-0.5 text-[#211B18] focus:outline-none focus:border-[#8C6239]"
-                                        title="Chọn quyền tài khoản cho ${staffName}">
-                                        <option value="member" ${getStaffBoundRole(staffName) !== 'admin' ? 'selected' : ''}>Nhân sự (Chủ trì DA được sửa)</option>
-                                        <option value="admin" ${getStaffBoundRole(staffName) === 'admin' ? 'selected' : ''}>Quản trị (Toàn quyền)</option>
-                                    </select>
-                                ` : ''}
-                            </div>
-                        ` : (boundEmail ? `<div class="mt-1.5 pt-1 border-t border-slate-200/80 text-[10px] font-bold text-emerald-700 truncate">✉ ${boundEmail}</div>` : '')}
+                const makeRingSvg = (pct, labelText) => {
+                    const r = 22, c = 2 * Math.PI * r;
+                    const off = c - (Math.max(0, Math.min(100, pct)) / 100) * c;
+                    return `
+                        <div class="relative w-14 h-14 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                                <circle cx="28" cy="28" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="5"></circle>
+                                <circle cx="28" cy="28" r="${r}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"></circle>
+                            </svg>
+                            <span class="absolute text-[11px] font-black text-white">${labelText}</span>
+                        </div>
+                    `;
+                };
+
+                kpiBox.innerHTML = `
+                    <div class="rounded-2xl p-4 text-white shadow-md shadow-emerald-500/15 bg-gradient-to-br from-[#23B28B] to-[#159373] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white/90 truncate">Đã Hoàn Thành</div>
+                            <div class="text-2xl font-black leading-tight mt-1">${stEv.doneTasks}</div>
+                            <div class="text-[10.5px] font-bold text-white/85 mt-1 truncate">↗ +${stEv.tempDoneTasks || 0} gửi KH chờ PH</div>
+                        </div>
+                        ${makeRingSvg(donePct, `${donePct}%`)}
+                    </div>
+                    <div class="rounded-2xl p-4 text-white shadow-md shadow-amber-500/15 bg-gradient-to-br from-[#FBA71B] to-[#F5900B] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white/90 truncate">Đang Triển Khai</div>
+                            <div class="text-2xl font-black leading-tight mt-1">${stEv.activeTasks}</div>
+                            <div class="text-[10.5px] font-bold text-white/85 mt-1 truncate">⚡ Đang làm & Điều chỉnh</div>
+                        </div>
+                        ${makeRingSvg(activePct, `${activePct}%`)}
+                    </div>
+                    <div class="rounded-2xl p-4 text-white shadow-md shadow-rose-500/15 bg-gradient-to-br from-[#FF6347] to-[#E53E3E] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white/90 truncate">Quá Hạn / Trùng</div>
+                            <div class="text-2xl font-black leading-tight mt-1">${stEv.overdueNow}</div>
+                            <div class="text-[10.5px] font-bold text-white/85 mt-1 truncate">⏱ ${stEv.overlapDays || 0} ngày trùng lịch</div>
+                        </div>
+                        ${makeRingSvg(overduePct, `${overduePct}%`)}
+                    </div>
+                    <div class="rounded-2xl p-4 text-white shadow-md shadow-blue-500/15 bg-gradient-to-br from-[#3B82F6] to-[#2563EB] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white/90 truncate">Tổng Việc & Điểm AI</div>
+                            <div class="text-2xl font-black leading-tight mt-1">${totalT}</div>
+                            <div class="text-[10.5px] font-bold text-white/85 mt-1 truncate">★ ${stEv.ratingBadge?.label || 'Ổn định'}</div>
+                        </div>
+                        ${makeRingSvg(scorePct, `${scorePct}đ`)}
                     </div>
                 `;
-            }).join('');
+            }
+
+            // Render Compact 1-Row Profile Bar Above Full-Width Gantt Chart (Bỏ Đầu Việc Phụ Trách)
+            const rightBox = document.getElementById('staffRightProfileAndTasks');
+            if (rightBox && selectedStaffForGantt) {
+                const curName = selectedStaffForGantt;
+                const curRealIdx = staffList.indexOf(curName);
+                const curMeta = (typeof getStaffMeta === 'function') ? getStaffMeta(curName) : { dept: '', specialty: '', roleTitle: '' };
+                const curEmail = (typeof getStaffBoundEmail === 'function') ? getStaffBoundEmail(curName) : '';
+
+                rightBox.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-4 py-2.5 flex flex-wrap xl:flex-nowrap items-center gap-2.5">
+                        <div class="flex items-center gap-2 flex-shrink-0 pr-1 border-r border-slate-200/80">
+                            <span class="text-xs font-black text-slate-900 whitespace-nowrap">Hồ Sơ: <span class="text-[#2563EB] uppercase">${curName}</span></span>
+                            ${accessCtx.isAdmin ? `<button onclick="startRenameStaff(${curRealIdx})" class="text-[11px] font-bold text-slate-400 hover:text-[#2563EB] transition whitespace-nowrap" title="Đổi tên nhân sự">✏️</button>` : ''}
+                        </div>
+                        ${accessCtx.isAdmin ? `
+                            <div class="flex-1 min-w-0 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 text-xs">
+                                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-0">
+                                    <span class="text-xs flex-shrink-0" title="Phòng ban">🏢</span>
+                                    <input type="text" list="staffDeptOptionsDatalist" value="${(curMeta.dept || '').replace(/"/g, '&quot;')}" placeholder="Phòng ban..."
+                                        onchange="setStaffMetaField('${curName}', 'dept', this.value)"
+                                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                                        class="w-full min-w-0 text-xs font-bold bg-transparent text-slate-800 placeholder:text-slate-400 focus:outline-none truncate">
+                                    <datalist id="staffDeptOptionsDatalist">
+                                        ${DEFAULT_STAFF_DEPARTMENTS.map(d => `<option value="${d}">`).join('')}
+                                    </datalist>
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-0">
+                                    <span class="text-xs flex-shrink-0" title="Chuyên môn">🎯</span>
+                                    <input type="text" value="${(curMeta.specialty || '').replace(/"/g, '&quot;')}" placeholder="Chuyên môn..."
+                                        onchange="setStaffMetaField('${curName}', 'specialty', this.value)"
+                                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                                        class="w-full min-w-0 text-xs font-bold bg-transparent text-slate-800 placeholder:text-slate-400 focus:outline-none truncate">
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-0">
+                                    <span class="text-xs flex-shrink-0" title="Chức vụ">🪪</span>
+                                    <input type="text" value="${(curMeta.roleTitle || '').replace(/"/g, '&quot;')}" placeholder="Chức vụ..."
+                                        onchange="setStaffMetaField('${curName}', 'roleTitle', this.value)"
+                                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                                        class="w-full min-w-0 text-xs font-bold bg-transparent text-slate-800 placeholder:text-slate-400 focus:outline-none truncate">
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-0">
+                                    <span class="text-xs text-[#2563EB] flex-shrink-0" title="Gmail đăng nhập">✉</span>
+                                    <input type="email" value="${curEmail}" placeholder="Nhập Gmail..."
+                                        onchange="setStaffGmailBinding('${curName}', this.value)"
+                                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                                        class="w-full min-w-0 text-xs font-bold bg-transparent text-slate-800 placeholder:text-slate-400 focus:outline-none truncate">
+                                </div>
+                                ${curEmail ? `
+                                    <select onchange="setStaffRoleBinding('${curName}', this.value)"
+                                        class="w-full min-w-0 text-xs font-extrabold bg-blue-50/70 border border-blue-200 rounded-xl px-2 py-1.5 text-slate-800 focus:outline-none truncate">
+                                        <option value="member" ${getStaffBoundRole(curName) !== 'admin' ? 'selected' : ''}>Nhân sự (Chủ trì DA được sửa)</option>
+                                        <option value="admin" ${getStaffBoundRole(curName) === 'admin' ? 'selected' : ''}>Quản trị (Toàn quyền)</option>
+                                    </select>
+                                ` : `<div class="hidden xl:flex items-center px-2 text-[11px] font-semibold text-slate-400 truncate">Chưa gắn Gmail phân quyền</div>`}
+                            </div>
+                        ` : `
+                            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+                                <span>🏢 <strong class="text-slate-900">${curMeta.dept || '—'}</strong></span>
+                                <span>🎯 <strong class="text-slate-900">${curMeta.specialty || '—'}</strong></span>
+                                <span>🪪 <strong class="text-slate-900">${curMeta.roleTitle || '—'}</strong></span>
+                                ${curEmail ? `<span class="text-emerald-700 truncate">✉ ${curEmail}</span>` : ''}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
 
             if (editingStaffIndex !== null) {
                 setTimeout(() => {
@@ -9657,6 +10124,10 @@ Nhiệm vụ của bạn:
             
             pushStateToHistory();
             staffList[idx] = newName;
+            if (staffMetaData && staffMetaData[oldName]) {
+                staffMetaData[newName] = staffMetaData[oldName];
+                delete staffMetaData[oldName];
+            }
             if (selectedStaffForGantt === oldName) {
                 selectedStaffForGantt = newName;
             }
@@ -10005,14 +10476,14 @@ Nhiệm vụ của bạn:
                             const firstJump = item.sortDate !== '0000-00-00' ? item.sortDate : '';
                             const primaryRunIdx = matchedRunIndices[0] || 0;
                             return `
-                                <tr class="hover:bg-amber-50/40 group ${isProjectLeadForCurrentUser(proj) ? '' : 'member-readonly-proj'}" data-staff-gantt-row="${proj.id}-${task.id}">
+                                <tr oncontextmenu="openGanttCellContextMenu(event, ${proj.id}, ${task.id}, ${primaryRunIdx})" class="hover:bg-amber-50/40 group ${isProjectLeadForCurrentUser(proj) ? '' : 'member-readonly-proj'}" data-staff-gantt-row="${proj.id}-${task.id}">
                                     <td class="cons-sticky-col-1 px-2.5 py-1.5 border-r border-b border-slate-200 w-[290px] min-w-[290px] max-w-[310px] sticky left-0 z-30 bg-white group-hover:bg-[#FAF6F0] shadow-[2px_0_4px_rgba(0,0,0,0.08)]"
-                                        style="position: sticky; left: 0; z-index: 30 !important; background-color: #ffffff;">
+                                        style="position: sticky; left: 0; z-index: 30 !important; background-color: #ffffff;" title="Chuột phải để mở menu tùy chọn (Đổi trạng thái, nhân sự, sửa ngày, xóa...)">
                                         <div class="flex items-center justify-between gap-1">
                                             <div onclick="${firstJump ? `jumpGanttToDate('ganttChartViewport', '${firstJump}')` : ''}" class="font-extrabold text-[11px] text-[#211B18] hover:text-[#8C6239] truncate cursor-pointer flex-1" title="${proj.name}">
                                                 ${proj.name}
                                             </div>
-                                            <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition flex-shrink-0">
+                                            <div class="flex md:hidden items-center gap-1 opacity-80 group-hover:opacity-100 transition flex-shrink-0">
                                                 <button onclick="openGanttTaskEditor(${proj.id}, ${task.id}, ${primaryRunIdx}, this)" class="px-1.5 py-0.5 rounded bg-[#FAF6F0] hover:bg-[#8C6239] text-[#7E634F] hover:text-white border border-[#D5C7B8] font-bold text-[10px] transition shadow-2xs" title="Chỉnh sửa tiến độ / ngày tháng">✏️ Sửa</button>
                                                 <button onclick="deleteStaffTaskTimelineDirect(${proj.id}, ${task.id}, ${primaryRunIdx})" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold text-[10px] transition shadow-2xs" title="Xóa toàn bộ mốc timeline của việc này">🗑️ Xóa</button>
                                             </div>
@@ -10059,11 +10530,11 @@ Nhiệm vụ của bạn:
                                             }
                                         });
 
-                                        const tooltip = (isSun && label === "✕") ? "Chủ Nhật: Nghỉ (Không tính công)" : "Kéo chuột trái để lập lịch • Click để sửa • Chuột phải để xóa";
+                                        const tooltip = (isSun && label === "✕") ? "Chủ Nhật: Nghỉ (Không tính công)" : "Kéo chuột trái để lập lịch • Click để sửa • Chuột phải để mở menu tùy chọn";
                                         return `<td data-staff-date="${dt}"
                                             onmousedown="startStaffGanttDrag(event, ${proj.id}, ${task.id}, ${primaryRunIdx}, '${dt}')"
                                             onmouseenter="onStaffGanttEnter(event, ${proj.id}, ${task.id}, '${dt}')"
-                                            oncontextmenu="event.preventDefault(); deleteStaffTaskTimelineDirect(${proj.id}, ${task.id}, ${primaryRunIdx});"
+                                            oncontextmenu="openGanttCellContextMenu(event, ${proj.id}, ${task.id}, ${primaryRunIdx}, this)"
                                             class="p-0.5 h-8 text-center border-r border-b border-slate-100 ${cellCls} cursor-pointer hover:opacity-85 transition text-[10px] w-10 min-w-[40px] max-w-[40px] select-none"
                                             title="${tooltip}">${label}</td>`;
                                     }).join('')}
@@ -10922,25 +11393,15 @@ Nhiệm vụ của bạn:
                     : { accentColor: '#C59B27' };
                 return `
                     <div onclick="document.getElementById('project-detail-card-${p.id}')?.scrollIntoView({behavior:'smooth'})"
-                        style="border-left: 4px solid ${thm?.accentColor || '#C59B27'} !important;"
-                        class="p-2 rounded-xl bg-white hover:bg-[#FAF6F0] border border-[#D5C7B8] shadow-2xs cursor-pointer transition min-w-0 flex flex-col justify-between">
-                        
-                        <!-- Dòng 1: STT & Chủ trì bên trái, % hoàn thành bên phải -->
-                        <div class="flex items-center justify-between text-[11px] font-bold text-[#7E634F] leading-none gap-1">
-                            <span class="flex items-center gap-1.5 min-w-0">
-                                <span style="background-color: ${thm?.accentColor || '#C59B27'};" class="w-4 h-4 rounded-md text-white text-[10px] font-black inline-flex items-center justify-center flex-shrink-0">${idx + 1}</span>
-                                <span class="truncate text-[11px] font-bold">${p.lead || 'Chưa giao'}</span>
-                            </span>
-                            <span class="text-[11px] font-black ${ev.progressPct === 100 ? 'text-emerald-700' : 'text-[#8C6239]'} flex-shrink-0">${ev.progressPct}%</span>
-                        </div>
-
-                        <!-- Dòng 2: Tên dự án in hoa gọn gàng -->
-                        <div class="font-black text-xs sm:text-[13px] text-[#211B18] truncate my-1.5 leading-tight tracking-tight uppercase" title="${p.name}">${p.name}</div>
-
-                        <!-- Dòng 3: Thanh tiến độ tinh gọn -->
-                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-emerald-600" style="width:${ev.progressPct}%"></div>
-                        </div>
+                        oncontextmenu="openProjectContextMenu(event, ${p.id})"
+                        style="border-left: 3px solid ${thm?.accentColor || '#C59B27'} !important;"
+                        title="${idx + 1}. ${p.name} • Chủ trì: ${p.lead || 'Chưa giao'} • ${ev.progressPct}%"
+                        class="px-2 py-1 rounded-lg bg-white hover:bg-[#FAF6F0] border border-[#D5C7B8] shadow-2xs cursor-pointer transition min-w-0 flex items-center justify-between gap-1.5">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                            <span style="background-color: ${thm?.accentColor || '#C59B27'};" class="w-4 h-4 rounded text-white text-[9px] font-black inline-flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+                            <span class="font-black text-[11px] text-[#211B18] truncate uppercase tracking-tight">${p.name}</span>
+                        </span>
+                        <span class="text-[10px] font-black ${ev.progressPct === 100 ? 'text-emerald-700' : 'text-[#8C6239]'} flex-shrink-0">${ev.progressPct}%</span>
                     </div>
                 `;
             }).join('');
@@ -11414,9 +11875,7 @@ Nhiệm vụ của bạn:
                                                 }
 
                                                 const passRun = matchedRunIdx !== null ? matchedRunIdx : 'null';
-                                                const rightClickAttr = matchedRunIdx !== null
-                                                    ? `oncontextmenu="clearProjDetailTaskTimeline(event, ${proj.id}, ${t.id}, ${matchedRunIdx})"`
-                                                    : `oncontextmenu="event.preventDefault()"`;
+                                                const rightClickAttr = `oncontextmenu="openGanttCellContextMenu(event, ${proj.id}, ${t.id}, ${matchedRunIdx !== null ? matchedRunIdx : 0})"`;
 
                                                 return `<td data-proj-date="${dt}"
                                                     onmousedown="startProjDetailGanttDrag(event, ${proj.id}, ${t.id}, ${passRun}, '${dt}')"
@@ -11984,7 +12443,7 @@ Nhiệm vụ của bạn:
                 const stCfg = RECRUIT_STATUS_CONFIG[c.status] || RECRUIT_STATUS_CONFIG['MOI_UNG_TUYEN'];
                 const attCount = Array.isArray(c.attachments) ? c.attachments.length : 0;
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr oncontextmenu="openCandidateContextMenu(event, ${c.id})" class="hover:bg-slate-50/80 transition" title="Chuột phải để mở menu tùy chọn ứng viên">
                         <td class="p-3.5 align-top border-r border-slate-200">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-black text-sm text-[#211B18]">${c.name}</span>
@@ -12016,7 +12475,7 @@ Nhiệm vụ của bạn:
                                 class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-extrabold ${stCfg.cls}">
                                 ${Object.entries(RECRUIT_STATUS_CONFIG).map(([k, cfg]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${cfg.label}</option>`).join('')}
                             </select>
-                            <div class="flex items-center justify-center gap-1.5 pt-1">
+                            <div class="flex md:hidden items-center justify-center gap-1.5 pt-1">
                                 <button onclick="onboardCandidateToStaff(${c.id})" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-[11px] shadow-2xs transition">
                                     ✓ Nhận vào Đội ngũ
                                 </button>
@@ -14034,7 +14493,7 @@ Nhiệm vụ của bạn:
                 const timeStr = dObj ? `${dObj.toLocaleDateString('vi-VN')} ${dObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : '';
 
                 return `
-                    <div class="bg-white rounded-md border border-[#D5C7B8] ${it.borderAccent} border-l-[5px] p-3 shadow-xs hover:shadow-sm transition flex flex-col justify-between gap-2.5">
+                    <div oncontextmenu="openArchiveContextMenu(event, '${it.type}', '${String(it.id).replace(/'/g, "\\'")}', '${String(it.title || '').replace(/'/g, "\\'")}', '${String(it.originalTabName || '').replace(/'/g, "\\'")}')" title="Chuột phải để Khôi phục / Xem chi tiết / Xóa" class="bg-white rounded-md border border-[#D5C7B8] ${it.borderAccent} border-l-[5px] p-3 shadow-xs hover:shadow-sm transition flex flex-col justify-between gap-2.5">
                         <div>
                             <div class="flex items-center justify-between gap-1 text-[10px] pb-1.5 border-b border-slate-100">
                                 <span class="px-2 py-0.5 rounded-md font-black ${it.badgeCls}">${it.typeLabel}</span>
@@ -14050,7 +14509,7 @@ Nhiệm vụ của bạn:
                             </div>
                         </div>
 
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 flex-wrap">
+                        <div class="pt-2 border-t border-slate-100 flex md:hidden items-center justify-between gap-1.5 flex-wrap">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <button onclick="handleRestoreArchivedItem('${it.type}', '${it.id}')"
                                     class="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-2xs transition flex items-center gap-1 active:scale-95"
@@ -14618,7 +15077,7 @@ Nhiệm vụ của bạn:
                         );
 
                         if (existing) {
-                            const nextNote = 'Tự động đồng bộ từ Bảng Tiến Độ (Tab 2)';
+                            const nextNote = '';
                             if (
                                 existing.autoKey !== stableKey ||
                                 existing.title !== nextTitle ||
@@ -14660,7 +15119,7 @@ Nhiệm vụ của bạn:
                             projectName: nextProjectName,
                             staff: nextStaff,
                             runLabel,
-                            note: 'Tự động đồng bộ từ Bảng Tiến Độ (Tab 2)',
+                            note: '',
                             isAutoDeadline: true,
                             actualDate: nextActual,
                             lateCompletedDays,
@@ -14867,6 +15326,302 @@ Nhiệm vụ của bạn:
             renderRemindersSection();
             showToast('🗑️ Đã xóa lịch hẹn');
         }
+
+        // --- DESKTOP RIGHT-CLICK CONTEXT MENU (CHUỘT PHẢI ĐA TÙY CHỌN) ---
+        function closeDesktopContextMenu() {
+            const menu = document.getElementById('desktopContextMenu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        function showDesktopContextMenuAt(event, htmlContent) {
+            if (document.body.classList.contains('mobile-view-mode') || window.innerWidth < 768) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const menu = document.getElementById('desktopContextMenu');
+            if (!menu) return;
+            menu.innerHTML = htmlContent;
+            menu.classList.remove('hidden');
+            const rect = menu.getBoundingClientRect();
+            const pad = 10;
+            let x = event.clientX;
+            let y = event.clientY;
+            if (x + rect.width > window.innerWidth - pad) x = Math.max(pad, window.innerWidth - rect.width - pad);
+            if (y + rect.height > window.innerHeight - pad) y = Math.max(pad, window.innerHeight - rect.height - pad);
+            menu.style.left = `${x}px`;
+            menu.style.top = `${y}px`;
+        }
+
+        function updateReminderPriority(id, newPriority) {
+            const item = (appointmentsData || []).find(r => String(r.id) === String(id));
+            if (!item) return;
+            item.priority = newPriority;
+            saveToStorage();
+            renderRemindersSection();
+            showToast('✅ Đã đổi mức độ ưu tiên');
+        }
+
+        function postponeReminderOneDay(id) {
+            const item = (appointmentsData || []).find(r => String(r.id) === String(id));
+            if (!item) return;
+            const base = item.date ? new Date(`${item.date}T12:00:00`) : new Date();
+            base.setDate(base.getDate() + 1);
+            item.date = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+            saveToStorage();
+            updateReminderBadge();
+            renderRemindersSection();
+            showToast(`📅 Đã dời lịch sang ${item.date.split('-').reverse().join('/')}`);
+        }
+
+        function openReminderContextMenu(event, remId) {
+            const item = (appointmentsData || []).find(r => String(r.id) === String(remId));
+            if (!item) return;
+            const priorities = [
+                { key: 'URGENT', label: '🔥 Khẩn cấp', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+                { key: 'HIGH', label: '⭐ Quan trọng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+                { key: 'NORMAL', label: 'Bình thường', cls: 'bg-slate-50 text-slate-700 border-slate-200' }
+            ];
+            const html = `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239]">Tùy chọn lịch hẹn</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${(item.title || '').replace(/</g, '&lt;')}</div>
+                </div>
+                <button type="button" onclick="toggleReminderDone(${item.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>${item.done ? '↩️ Mở lại chưa xong' : '✅ Đánh dấu hoàn thành'}</span>
+                </button>
+                <button type="button" onclick="postponeReminderOneDay(${item.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>📅 Dời sang ngày mai (+1 ngày)</span>
+                </button>
+                <div class="px-3 py-1.5 border-t border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Mức độ ưu tiên</div>
+                    <div class="flex flex-wrap gap-1">
+                        ${priorities.map(p => `<button type="button" onclick="updateReminderPriority(${item.id}, '${p.key}'); closeDesktopContextMenu();" class="px-2 py-0.5 rounded-lg border text-[10px] font-extrabold transition ${item.priority === p.key ? 'ring-2 ring-[#8C6239] ' : ''}${p.cls}">${p.label}</button>`).join('')}
+                    </div>
+                </div>
+                <div class="border-t border-slate-100 mt-1 pt-1">
+                    <button type="button" onclick="deleteReminder(${item.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa lịch hẹn này</span>
+                    </button>
+                </div>
+            `;
+            showDesktopContextMenuAt(event, html);
+        }
+
+        function buildTaskContextMenuHtml(proj, task, runIdx, isGanttCell = false) {
+            const cleanTask = (task.name || '').replace(/^[\.\s]+/, '').replace(/</g, '&lt;');
+            const run = (task.runs && task.runs[runIdx]) ? task.runs[runIdx] : (task.runs && task.runs[0] ? task.runs[0] : { staff: 'Chưa giao' });
+            const statusOpts = [
+                { key: 'DANG_TK', label: '⚡ Đang TK' },
+                { key: 'GUI_KH', label: '✓ Gửi KH' },
+                { key: 'DA_CHOT', label: '✓ Đã chốt' },
+                { key: 'DIEU_CHINH', label: '⚠ Điều chỉnh' },
+                { key: 'CHO_TT', label: '⏳ Chờ TT' },
+                { key: 'TAM_DUNG', label: '⏸ Tạm dừng' },
+                { key: 'GUI_HS', label: '📁 Đã gửi HS' },
+                { key: 'CHUA_PC', label: '— Chưa PC' }
+            ];
+            return `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239] truncate">${(proj.name || '').replace(/</g, '&lt;')}</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${cleanTask} (L${runIdx + 1})</div>
+                </div>
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Đổi nhanh trạng thái</div>
+                    <div class="grid grid-cols-2 gap-1">
+                        ${statusOpts.map(s => `<button type="button" onclick="updateTaskStatus(${proj.id}, ${task.id}, '${s.key}'); closeDesktopContextMenu();" class="px-2 py-1 rounded-lg border text-left text-[10px] font-extrabold truncate transition ${task.status === s.key ? 'bg-[#211B18] text-white border-[#211B18]' : 'bg-[#FAF6F0] hover:bg-[#EFE6DC] text-[#211B18] border-[#D5C7B8]'}">${s.label}</button>`).join('')}
+                    </div>
+                </div>
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Phân công nhân sự</div>
+                    <div class="flex flex-wrap gap-1">
+                        ${(staffList || []).map(st => `<button type="button" onclick="updateRunStaff(${proj.id}, ${task.id}, ${runIdx}, '${st.replace(/'/g, "\\'")}'); closeDesktopContextMenu();" class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition ${(run.staff || '') === st ? 'bg-[#8C6239] text-white border-[#8C6239]' : 'bg-white hover:bg-amber-50 text-slate-700 border-slate-200'}">${st}</button>`).join('')}
+                    </div>
+                </div>
+                <div class="py-0.5">
+                    <button type="button" onclick="openGanttTaskEditor(${proj.id}, ${task.id}, ${runIdx}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                        <span>✏️ Sửa ngày & tiến độ chi tiết</span>
+                    </button>
+                    <button type="button" onclick="addTaskRun(${proj.id}, ${task.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                        <span>➕ Thêm lượt chỉnh sửa (L${(task.runs || []).length + 1})</span>
+                    </button>
+                    <button type="button" onclick="addNewTask(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                        <span>📋 Thêm đầu việc mới cho dự án</span>
+                    </button>
+                    <button type="button" onclick="switchTabToProjectDetails(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                        <span>🔎 Xem chi tiết dự án (Tab 4)</span>
+                    </button>
+                    <button type="button" onclick="duplicateProject(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                        <span>📄 Sao chép dự án</span>
+                    </button>
+                    <button type="button" onclick="archiveDesignProject(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-amber-50 text-amber-800 font-bold flex items-center gap-2">
+                        <span>📦 Chuyển dự án vào Kho Lưu Trữ</span>
+                    </button>
+                </div>
+                <div class="border-t border-slate-100 mt-0.5 pt-1">
+                    ${isGanttCell ? `
+                        <button type="button" onclick="deleteStaffTaskTimelineDirect(${proj.id}, ${task.id}, ${runIdx}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-amber-50 text-amber-800 font-extrabold flex items-center gap-2">
+                            <span>🧹 Xóa mốc lịch Gantt này</span>
+                        </button>
+                    ` : ''}
+                    <button type="button" onclick="deleteTask(${proj.id}, ${task.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa đầu việc này</span>
+                    </button>
+                    <button type="button" onclick="deleteProject(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-700 font-extrabold flex items-center gap-2">
+                        <span>❌ Xóa toàn bộ dự án</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function openStaffCardContextMenu(event, staffName, realIdx) {
+            const ctx = (typeof getCurrentUserAccessContext === 'function') ? getCurrentUserAccessContext() : { isAdmin: true };
+            if (!ctx.isAdmin) return;
+            const safeName = String(staffName || '').replace(/'/g, "\\'");
+            const html = `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239]">Nhân sự</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${String(staffName || '').replace(/</g, '&lt;')}</div>
+                </div>
+                <button type="button" onclick="selectStaffForGantt('${safeName}'); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>📅 Xem lịch Gantt của nhân sự</span>
+                </button>
+                <button type="button" onclick="startRenameStaff(${realIdx}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>✏️ Đổi tên nhân sự</span>
+                </button>
+                <div class="border-t border-slate-100 mt-1 pt-1">
+                    <button type="button" onclick="removeStaffMember('${safeName}'); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa nhân sự khỏi danh sách</span>
+                    </button>
+                </div>
+            `;
+            showDesktopContextMenuAt(event, html);
+        }
+
+        function openProjectContextMenu(event, projId) {
+            const proj = (projectsData || []).find(p => String(p.id) === String(projId));
+            if (!proj) return;
+            const html = `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239]">Dự án thiết kế</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${(proj.name || '').replace(/</g, '&lt;')}</div>
+                </div>
+                <button type="button" onclick="document.getElementById('project-detail-card-${proj.id}')?.scrollIntoView({behavior:'smooth'}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>🔎 Cuộn tới chi tiết dự án</span>
+                </button>
+                <button type="button" onclick="addNewTask(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>➕ Thêm đầu việc mới</span>
+                </button>
+                <button type="button" onclick="duplicateProject(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>📄 Sao chép dự án</span>
+                </button>
+                <button type="button" onclick="archiveDesignProject(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-amber-50 text-amber-800 font-bold flex items-center gap-2">
+                    <span>📦 Lưu kho dự án</span>
+                </button>
+                <div class="border-t border-slate-100 mt-1 pt-1">
+                    <button type="button" onclick="deleteProject(${proj.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa dự án</span>
+                    </button>
+                </div>
+            `;
+            showDesktopContextMenuAt(event, html);
+        }
+
+        function openConsItemContextMenu(event, projId, itemId, runIdx) {
+            const proj = (constructionProjectsData || []).find(p => String(p.id) === String(projId));
+            const it = proj ? (proj.items || []).find(i => String(i.id) === String(itemId)) : null;
+            if (!proj || !it) return;
+            const html = `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239] truncate">${(proj.name || '').replace(/</g, '&lt;')}</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${(it.name || '').replace(/^[\.\s]+/, '').replace(/</g, '&lt;')}</div>
+                </div>
+                <button type="button" onclick="clearConsItemTimeline(event, ${proj.id}, ${it.id}, ${runIdx || 0}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-amber-50 text-amber-800 font-bold flex items-center gap-2">
+                    <span>🧹 Xóa mốc lịch thi công (L${(runIdx || 0) + 1})</span>
+                </button>
+                <div class="border-t border-slate-100 mt-1 pt-1">
+                    <button type="button" onclick="deleteConstructionItem(${proj.id}, ${it.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa hạng mục thi công</span>
+                    </button>
+                </div>
+            `;
+            showDesktopContextMenuAt(event, html);
+        }
+
+        function openCandidateContextMenu(event, candId) {
+            const c = (candidatesData || []).find(x => String(x.id) === String(candId));
+            if (!c) return;
+            const html = `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239]">Hồ sơ ứng viên</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${(c.name || '').replace(/</g, '&lt;')} — ${(c.position || '').replace(/</g, '&lt;')}</div>
+                </div>
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Đổi trạng thái tuyển dụng</div>
+                    <div class="flex flex-wrap gap-1">
+                        ${Object.entries(RECRUIT_STATUS_CONFIG || {}).map(([k, cfg]) => `<button type="button" onclick="updateCandidateField(${c.id}, 'status', '${k}'); closeDesktopContextMenu();" class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition ${c.status === k ? 'bg-[#211B18] text-white border-[#211B18]' : 'bg-slate-50 hover:bg-amber-50 text-slate-700 border-slate-200'}">${cfg.label}</button>`).join('')}
+                    </div>
+                </div>
+                <button type="button" onclick="openAttachmentModal('candidate', ${c.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>📎 Xem tệp hồ sơ đính kèm</span>
+                </button>
+                <button type="button" onclick="openCandidateAIModal(${c.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>🤖 Phân tích AI ứng viên</span>
+                </button>
+                <button type="button" onclick="onboardCandidateToStaff(${c.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 font-extrabold flex items-center gap-2">
+                    <span>✓ Nhận vào Đội ngũ</span>
+                </button>
+                <button type="button" onclick="archiveCandidate(${c.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-amber-50 text-amber-800 font-bold flex items-center gap-2">
+                    <span>📦 Chuyển vào Kho Lưu Trữ</span>
+                </button>
+                <div class="border-t border-slate-100 mt-1 pt-1">
+                    <button type="button" onclick="deleteCandidate(${c.id}); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa ứng viên</span>
+                    </button>
+                </div>
+            `;
+            showDesktopContextMenuAt(event, html);
+        }
+
+        function openArchiveContextMenu(event, type, id, title, originalTabName) {
+            const safeId = String(id || '').replace(/'/g, "\\'");
+            const html = `
+                <div class="px-3 py-1.5 border-b border-slate-100">
+                    <div class="text-[10px] font-extrabold uppercase text-[#8C6239]">Kho lưu trữ</div>
+                    <div class="text-[11px] font-black text-[#211B18] truncate">${String(title || '').replace(/</g, '&lt;')}</div>
+                </div>
+                <button type="button" onclick="handleRestoreArchivedItem('${type}', '${safeId}'); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 font-extrabold flex items-center gap-2">
+                    <span>↶ Khôi phục về ${originalTabName || 'bảng chính'}</span>
+                </button>
+                <button type="button" onclick="openArchiveDetailModal('${type}', '${safeId}'); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-[#FAF6F0] font-bold flex items-center gap-2">
+                    <span>👁️ Xem chi tiết hồ sơ</span>
+                </button>
+                <div class="border-t border-slate-100 mt-1 pt-1">
+                    <button type="button" onclick="handleDeleteArchivedItem('${type}', '${safeId}'); closeDesktopContextMenu();" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-extrabold flex items-center gap-2">
+                        <span>🗑️ Xóa vĩnh viễn</span>
+                    </button>
+                </div>
+            `;
+            showDesktopContextMenuAt(event, html);
+        }
+
+        function openTaskContextMenu(event, projId, taskId, runIdx) {
+            const proj = (projectsData || []).find(p => String(p.id) === String(projId));
+            const task = proj ? (proj.tasks || []).find(t => String(t.id) === String(taskId)) : null;
+            if (!proj || !task) return;
+            if (typeof isProjectLeadForCurrentUser === 'function' && !isProjectLeadForCurrentUser(proj)) return;
+            showDesktopContextMenuAt(event, buildTaskContextMenuHtml(proj, task, runIdx || 0, false));
+        }
+
+        function openGanttCellContextMenu(event, projId, taskId, runIdx) {
+            const proj = (projectsData || []).find(p => String(p.id) === String(projId));
+            const task = proj ? (proj.tasks || []).find(t => String(t.id) === String(taskId)) : null;
+            if (!proj || !task) return;
+            if (typeof isProjectLeadForCurrentUser === 'function' && !isProjectLeadForCurrentUser(proj)) return;
+            showDesktopContextMenuAt(event, buildTaskContextMenuHtml(proj, task, runIdx || 0, true));
+        }
+
+        document.addEventListener('click', closeDesktopContextMenu);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDesktopContextMenu(); });
+        window.addEventListener('resize', closeDesktopContextMenu);
 
         function notifyIncomingTeamOrProjectMeetings() {
             const curEmail = (currentAuthedGoogleUser?.email || '').toLowerCase();
@@ -15155,7 +15910,7 @@ Nhiệm vụ của bạn:
             const isUpcoming = (r) => !r.done && r.date > todayIso;
 
             const counts = {
-                ALL: list.length,
+                ALL: list.filter(r => !r.done).length,
                 TODAY: list.filter(isToday).length,
                 UPCOMING: list.filter(isUpcoming).length,
                 OVERDUE: list.filter(isOverdue).length,
@@ -15208,32 +15963,30 @@ Nhiệm vụ của bạn:
                     const dotColor = info ? (info.overdue > 0 ? 'bg-rose-500' : (info.pending > 0 ? 'bg-amber-500' : 'bg-emerald-500')) : '';
                     cellsHtml += `
                         <button type="button" onclick="selectRemCalendarDate('${iso}')" title="${holiday ? `${holiday} • ` : ''}Âm lịch: ${lunar.day}/${lunar.month}"
-                            class="relative h-10 rounded-xl flex flex-col items-center justify-center transition ${isSel ? 'bg-slate-900 text-white shadow-sm' : (isTod ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400' : (holiday ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'hover:bg-slate-100 text-slate-800'))}">
-                            <span class="text-[11px] font-extrabold leading-none">${d}</span>
-                            <span class="text-[8.5px] leading-none mt-0.5 ${isSel ? 'text-amber-200' : (lunar.day === 1 || lunar.day === 15 || holiday ? 'text-rose-600 font-extrabold' : 'text-slate-400 font-semibold')}">${lunarLabel}</span>
-                            ${dotColor ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${dotColor}"></span>` : ''}
+                            class="relative h-7 rounded-lg flex flex-col items-center justify-center transition ${isSel ? 'bg-slate-900 text-white shadow-sm' : (isTod ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400' : (holiday ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'hover:bg-slate-100 text-slate-800'))}">
+                            <span class="text-[10.5px] font-extrabold leading-none">${d}</span>
+                            <span class="text-[7.5px] leading-none mt-0.5 ${isSel ? 'text-amber-200' : (lunar.day === 1 || lunar.day === 15 || holiday ? 'text-rose-600 font-extrabold' : 'text-slate-400 font-semibold')}">${lunarLabel}</span>
+                            ${dotColor ? `<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full ${dotColor}"></span>` : ''}
                         </button>
                     `;
                 }
                 calContainer.innerHTML = `
-                    <div class="flex items-center justify-between mb-2.5">
-                        <button type="button" onclick="shiftRemCalendarMonth(-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">◀</button>
-                        <div class="text-xs font-black uppercase text-slate-800 tracking-wide">Tháng ${remCalMonth + 1} / ${remCalYear}</div>
-                        <button type="button" onclick="shiftRemCalendarMonth(1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">▶</button>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <button type="button" onclick="shiftRemCalendarMonth(-1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-[11px] flex items-center justify-center">◀</button>
+                        <div class="text-[11px] font-black uppercase text-slate-800 tracking-wide">Tháng ${remCalMonth + 1} / ${remCalYear}</div>
+                        <button type="button" onclick="shiftRemCalendarMonth(1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-[11px] flex items-center justify-center">▶</button>
                     </div>
-                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400 mb-1">
+                    <div class="grid grid-cols-7 gap-0.5 text-center text-[9.5px] font-extrabold text-slate-400 mb-0.5">
                         <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div class="text-rose-400">CN</div>
                     </div>
-                    <div class="grid grid-cols-7 gap-1">${cellsHtml}</div>
+                    <div class="grid grid-cols-7 gap-0.5">${cellsHtml}</div>
                     ${monthHolidays.length > 0 ? `
-                        <div class="mt-2.5 pt-2 border-t border-slate-100 space-y-1">
-                            <div class="text-[10px] font-extrabold uppercase text-rose-700">🎉 Ngày lễ trong tháng:</div>
-                            <div class="flex flex-wrap gap-1">
-                                ${monthHolidays.map(h => `<span class="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">${h.d}/${h.mmNum} (${h.lunar.day}/${h.lunar.month} ÂL): ${h.holiday}</span>`).join('')}
-                            </div>
+                        <div class="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                            <span class="text-[10px] flex-shrink-0">🎉</span>
+                            ${monthHolidays.map(h => `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-[9.5px] font-bold whitespace-nowrap flex-shrink-0">${h.d}/${h.mmNum}: ${h.holiday}</span>`).join('')}
                         </div>
                     ` : ''}
-                    ${remSelectedCalDate ? `<button type="button" onclick="selectRemCalendarDate('')" class="mt-2.5 w-full py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-extrabold text-slate-600">✕ Bỏ lọc ngày ${remSelectedCalDate.split('-').reverse().join('/')}</button>` : ''}
+                    ${remSelectedCalDate ? `<button type="button" onclick="selectRemCalendarDate('')" class="mt-1.5 w-full py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-extrabold text-slate-600">✕ Bỏ lọc ngày ${remSelectedCalDate.split('-').reverse().join('/')}</button>` : ''}
                 `;
             }
 
@@ -15258,6 +16011,7 @@ Nhiệm vụ của bạn:
             const kw = (reminderSearchKeyword || '').toLowerCase().trim();
             const filtered = list.filter(r => {
                 if (remSelectedCalDate && r.date !== remSelectedCalDate) return false;
+                if (activeReminderFilter !== 'DONE' && r.done) return false;
                 if (activeReminderFilter === 'TODAY' && !isToday(r)) return false;
                 if (activeReminderFilter === 'UPCOMING' && !isUpcoming(r)) return false;
                 if (activeReminderFilter === 'OVERDUE' && !isOverdue(r)) return false;
@@ -15291,7 +16045,7 @@ Nhiệm vụ của bạn:
                 return `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Bình thường</span>`;
             };
 
-            const renderCard = (r) => {
+            const renderCard = (r, hideProjectPill = false) => {
                 const overdue = isOverdue(r);
                 const today = isToday(r);
                 const todayIsoStr = getTodayLocalISO();
@@ -15330,7 +16084,7 @@ Nhiệm vụ của bạn:
                 const actualDisp = r.actualDate ? `${r.actualDate.slice(8, 10)}/${r.actualDate.slice(5, 7)}` : '';
 
                 return `
-                    <div class="rem-agenda-card rounded-2xl border border-l-4 ${accentCls} p-3 sm:p-3.5 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3">
+                    <div oncontextmenu="openReminderContextMenu(event, ${r.id})" class="rem-agenda-card rounded-2xl border border-l-4 ${accentCls} p-3 sm:p-3.5 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
                             <button type="button" onclick="toggleReminderDone(${r.id})"
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${r.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-amber-500 bg-white'}"
@@ -15352,22 +16106,21 @@ Nhiệm vụ của bạn:
                                     ${(r.done && r.isAutoDeadline && lateCompletedDays === 0) ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">✅ Đã hoàn thành${actualDisp ? ` (${actualDisp})` : ''} · Đúng hạn</span>` : ''}
                                     ${r.scope === 'team' ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-black">📢 Toàn phòng</span>` : ''}
                                     ${r.scope === 'project' ? `<span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-900 text-[10px] font-black">🏛️ Họp dự án</span>` : ''}
-                                    ${r.isAutoDeadline ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">⚡ Tự động từ Tab 2</span>` : ''}
-                                    <span class="text-[10px] font-semibold text-slate-400">🔔 ${remindLabel}</span>
+                                    ${(!r.isAutoDeadline && Number(r.remindBefore || 0) > 0) ? `<span class="text-[10px] font-semibold text-slate-400">🔔 ${remindLabel}</span>` : ''}
                                 </div>
                                 <div class="text-sm font-extrabold ${isUnfinishedOverdue ? 'text-rose-950' : 'text-slate-900'} truncate ${r.done ? 'line-through text-slate-400' : ''}" title="${r.title}">${r.title}</div>
-                                ${(r.projectName || staffLabel || (!r.isAutoDeadline && creatorLabel) || r.note) ? `
+                                ${((!hideProjectPill && r.projectName) || staffLabel || (!r.isAutoDeadline && creatorLabel) || (r.note && r.note !== 'Tự động đồng bộ từ Bảng Tiến Độ (Tab 2)' && !String(r.note).startsWith('AI tạo nhanh từ:'))) ? `
                                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                                        ${r.projectName ? `<span class="${projPillCls}">🏠 ${r.projectName}</span>` : ''}
+                                        ${(!hideProjectPill && r.projectName) ? `<span class="${projPillCls}">🏠 ${r.projectName}</span>` : ''}
                                         ${staffLabel ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/70">👤 ${r.isAutoDeadline ? 'Triển khai' : 'Nhân sự'}: ${staffLabel}</span>` : ''}
                                         ${(!r.isAutoDeadline && creatorLabel) ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200/70">✍️ Tạo bởi: ${creatorLabel}</span>` : ''}
-                                        ${r.note ? `<span class="truncate">📝 ${r.note}</span>` : ''}
+                                        ${(r.note && r.note !== 'Tự động đồng bộ từ Bảng Tiến Độ (Tab 2)' && !String(r.note).startsWith('AI tạo nhanh từ:')) ? `<span class="truncate">📝 ${r.note}</span>` : ''}
                                     </div>
                                 ` : ''}
                             </div>
                         </div>
 
-                        <button type="button" onclick="deleteReminder(${r.id})" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-500 text-slate-400 hover:text-white flex items-center justify-center transition flex-shrink-0" title="Xóa lịch hẹn">
+                        <button type="button" onclick="deleteReminder(${r.id})" class="md:hidden w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-500 text-slate-400 hover:text-white flex items-center justify-center transition flex-shrink-0" title="Xóa lịch hẹn">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
                     </div>
@@ -15386,28 +16139,38 @@ Nhiệm vụ của bạn:
                     }
                     bucketMap.get(key).items.push(item);
                 });
+                buckets.forEach(b => {
+                    b._unfinished = b.items.filter(x => !x.done).length;
+                    b._hasOverdue = b.items.some(x => !x.done && !x.actualDate && isOverdue(x));
+                    b.items.sort((a, c) => Number(!!a.done) - Number(!!c.done));
+                });
+                buckets.sort((a, b) => {
+                    const rankA = a._hasOverdue ? 0 : (a._unfinished > 0 ? 1 : 2);
+                    const rankB = b._hasOverdue ? 0 : (b._unfinished > 0 ? 1 : 2);
+                    return rankA - rankB;
+                });
                 return buckets.map(b => {
                     if (!b.projName) {
-                        return b.items.map(renderCard).join('');
+                        return b.items.map(item => renderCard(item, false)).join('');
                     }
-                    const unfinishedCount = b.items.filter(x => !x.done).length;
-                    const doneCount = b.items.filter(x => x.done).length;
-                    const hasOverdueProj = b.items.some(x => !x.done && !x.actualDate && isOverdue(x));
+                    const unfinishedCount = b._unfinished;
+                    const doneCount = b.items.length - unfinishedCount;
+                    const hasOverdueProj = b._hasOverdue;
                     const wrapCls = hasOverdueProj
-                        ? 'rounded-2xl border border-rose-300 bg-rose-50/40 p-2 sm:p-2.5 space-y-2'
-                        : 'rounded-2xl border border-slate-200 bg-slate-50/70 p-2 sm:p-2.5 space-y-2';
+                        ? 'rounded-2xl border border-rose-300 bg-rose-50/40 p-2.5 space-y-2'
+                        : 'rounded-2xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2';
                     const headCls = hasOverdueProj ? 'text-rose-800' : 'text-slate-800';
                     return `
                         <div class="${wrapCls}">
-                            <div class="flex flex-wrap items-center justify-between gap-1.5 px-1.5 pt-0.5">
-                                <span class="text-[11px] font-black ${headCls}">🏠 ${b.projName}</span>
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 px-1 pt-0.5">
+                                <span class="text-xs font-black ${headCls}">🏠 ${b.projName}</span>
                                 <div class="flex items-center gap-1">
                                     ${unfinishedCount > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${hasOverdueProj ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${unfinishedCount} chưa xong</span>` : ''}
-                                    ${doneCount > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${doneCount} đã hoàn thành</span>` : ''}
+                                    ${doneCount > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${doneCount} đã xong</span>` : ''}
                                 </div>
                             </div>
-                            <div class="space-y-2">
-                                ${b.items.map(renderCard).join('')}
+                            <div class="space-y-1.5">
+                                ${b.items.map(item => renderCard(item, true)).join('')}
                             </div>
                         </div>
                     `;
@@ -15422,26 +16185,57 @@ Nhiệm vụ của bạn:
             const restItems = filtered.filter(r => !isPriorityMeeting(r));
             const projectItems = restItems.filter(r => Boolean((r.projectName || '').trim()));
             const personalItems = restItems.filter(r => !((r.projectName || '').trim()));
-            const groups = [
-                { title: '🏛️ Lịch Họp & Thông Báo (Ưu tiên hàng đầu)', items: filtered.filter(isPriorityMeeting), titleCls: 'text-cyan-800', useProjGroup: true },
-                { title: '📁 Công Việc & Tiến Độ Theo Dự Án (Chưa xong & Đã hoàn thành)', items: projectItems, titleCls: 'text-slate-800', useProjGroup: true },
-                { title: '🔥 Quá hạn cần xử lý (Cá nhân)', items: personalItems.filter(r => isOverdue(r)), titleCls: 'text-rose-700', useProjGroup: false },
+            const meetingItems = filtered.filter(isPriorityMeeting);
+            const notifGroups = [
+                { title: '', items: meetingItems, titleCls: 'text-cyan-800', useProjGroup: true },
+                { title: '🔥 Quá hạn (Cá nhân)', items: personalItems.filter(r => isOverdue(r)), titleCls: 'text-rose-700', useProjGroup: false },
                 { title: '☀️ Hôm nay (Cá nhân)', items: personalItems.filter(r => !isOverdue(r) && isToday(r)), titleCls: 'text-amber-700', useProjGroup: false },
                 { title: '📅 Sắp tới (Cá nhân)', items: personalItems.filter(r => isUpcoming(r)), titleCls: 'text-slate-700', useProjGroup: false },
                 { title: '✅ Đã hoàn thành (Cá nhân)', items: personalItems.filter(r => r.done), titleCls: 'text-emerald-700', useProjGroup: false }
             ].filter(g => g.items.length > 0);
+            const totalNotifCount = meetingItems.length + personalItems.length;
 
-            listContainer.innerHTML = groups.map(g => `
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between px-1">
-                        <span class="text-xs font-black uppercase tracking-wider ${g.titleCls}">${g.title}</span>
-                        <span class="text-[11px] font-bold text-slate-400">${g.items.length} mục</span>
+            const workColumnHtml = `
+                <div id="remWorkCol" class="order-2 xl:order-1 xl:col-span-7 min-w-0 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-800 truncate">📁 Công Việc & Tiến Độ Theo Dự Án</span>
+                        <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap flex-shrink-0">${projectItems.length} mục</span>
                     </div>
-                    <div class="space-y-2">
-                        ${g.useProjGroup ? renderGroupedItemsByProject(g.items) : g.items.map(renderCard).join('')}
-                    </div>
+                    ${projectItems.length > 0
+                        ? `<div class="space-y-2.5">${renderGroupedItemsByProject(projectItems)}</div>`
+                        : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs font-semibold text-slate-400">Không có công việc dự án nào khớp bộ lọc.</div>`
+                    }
                 </div>
-            `).join('');
+            `;
+
+            const notifColumnHtml = `
+                <div id="remNotifCol" data-empty="${totalNotifCount === 0 ? 'true' : 'false'}" class="${totalNotifCount > 0 ? '' : 'hidden xl:block '}order-1 xl:order-2 xl:col-span-5 min-w-0 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <span class="text-xs font-black uppercase tracking-wider text-cyan-800 truncate">🏛️ Thông Báo - Lịch Họp</span>
+                        <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap flex-shrink-0">${totalNotifCount} mục</span>
+                    </div>
+                    ${notifGroups.length > 0
+                        ? `<div class="space-y-3">
+                            ${notifGroups.map(g => `
+                                <div class="space-y-2">
+                                    ${g.title ? `
+                                        <div class="flex items-center justify-between px-1">
+                                            <span class="text-[11px] font-extrabold uppercase tracking-wide ${g.titleCls}">${g.title}</span>
+                                            <span class="text-[10px] font-bold text-slate-400">${g.items.length}</span>
+                                        </div>
+                                    ` : ''}
+                                    <div class="space-y-2">
+                                        ${g.useProjGroup ? renderGroupedItemsByProject(g.items) : g.items.map(item => renderCard(item, false)).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>`
+                        : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs font-semibold text-slate-400">Chưa có thông báo hoặc lịch họp nào.</div>`
+                    }
+                </div>
+            `;
+
+            listContainer.innerHTML = `<div id="remDualColGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">${workColumnHtml}${notifColumnHtml}</div>`;
         }
 
         function parseVietnameseReminderCommand(rawText) {
@@ -15650,7 +16444,7 @@ Nhiệm vụ của bạn:
                     priority: parsedCmd.priority,
                     projectName: parsedCmd.projectName,
                     staff: staffLabel,
-                    note: `AI tạo nhanh từ: "${query}"`,
+                    note: '',
                     done: false,
                     createdAt: new Date().toISOString()
                 });
@@ -15683,21 +16477,11 @@ Nhiệm vụ của bạn:
                 const todayIso = getTodayLocalISO();
                 const myList = getPersonalRemindersForCurrentUser();
                 const promptContext = `Hôm nay là ${todayIso}. Danh sách lịch cá nhân hiện tại:\n${myList.map(r => `- [${r.done ? 'XONG' : 'CHỜ'}] ${r.date} ${r.time}: ${r.title} (${r.priority})${r.projectName ? ' | ' + r.projectName : ''}`).join('\n') || 'Trống'}`;
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                const resp = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: `${promptContext}\n\nYêu cầu người dùng: ${query}` }] }],
-                        systemInstruction: { parts: [{ text: 'Bạn là Trợ lý AI nhắc việc cá nhân ngắn gọn, thực tế bằng tiếng Việt. Trả lời súc tích, gạch đầu dòng rõ ràng, ưu tiên việc quá hạn và hôm nay.' }] }
-                    })
-                });
-                if (resp && resp.ok) {
-                    const data = await resp.json();
-                    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (txt) aiHtml = txt.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                }
+                const txt = await callGemini38Flash(
+                    `${promptContext}\n\nYêu cầu người dùng: ${query}`,
+                    'Bạn là Trợ lý AI nhắc việc cá nhân ngắn gọn, thực tế bằng tiếng Việt. Trả lời súc tích, gạch đầu dòng rõ ràng, ưu tiên việc quá hạn và hôm nay.'
+                );
+                if (txt) aiHtml = txt.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
             } catch (e) {}
 
             if (!aiHtml) {
