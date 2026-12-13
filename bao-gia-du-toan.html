@@ -1113,8 +1113,8 @@
       return res.charAt(0).toUpperCase() + res.slice(1) + ' đồng chẵn.';
     }
 
-    // ==================== BẢNG GIÁ GỐC DH HOME (ĐỒ GỖ & TỦ BẾP INOX) ====================
-    const BASE_PRICE_STORAGE_KEY = 'DH_HOME_BASE_PRICES_V1';
+    // ==================== BẢNG GIÁ GỐC (ĐỒ GỖ & TỦ BẾP INOX) ====================
+    const BASE_PRICE_STORAGE_KEY = 'BASE_PRICE_LIST_V1';
     const BASE_PRICE_DEFAULT = [
       // 1. MDF Melamine An Cường
       { group: 'MDF Melamine An Cường', name: 'Tủ bếp dưới', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2350000, factor: 1.30, note: 'KT: Cao <850, sâu <600' },
@@ -1216,11 +1216,11 @@
     }
 
     function resetBasePricesToDefault() {
-      if (!confirm('Khôi phục toàn bộ Bảng Giá Gốc chuẩn DH Home?')) return;
+      if (!confirm('Khôi phục toàn bộ Bảng Giá Gốc mặc định?')) return;
       basePriceList = BASE_PRICE_DEFAULT.map((it, i) => ({ id: 'bp_' + (i + 1), ...it }));
       saveBasePrices();
       renderAll();
-      showToast('↺ Đã khôi phục Bảng Giá Gốc chuẩn DH Home!');
+      showToast('↺ Đã khôi phục Bảng Giá Gốc mặc định!');
     }
 
     function escapeHtml(s) {
@@ -1410,12 +1410,12 @@
         id: 'nha_pho_inox',
         icon: '🏡',
         title: 'Nhà Phố / Biệt Thự Cao Cấp (Cải tạo + Nội thất + Tủ bếp Inox)',
-        badge: 'Cao cấp DH Home',
+        badge: 'Cao cấp / Tủ bếp Inox',
         desc: 'Gói nâng cao dùng Tủ bếp Inox cánh kính (thùng Inox 2 lớp), bổ sung tủ rượu cánh nhôm kính, vách ốp nan và nội thất phòng ngủ Master.',
         sheets: ['Cải tạo thô', 'Nội thất (Tủ bếp Inox)', 'Đồ rời cao cấp'],
         apply: (est) => {
           const tpl = buildExcelStandardTemplate(est);
-          // Nâng cấp phòng bếp sang Tủ bếp Inox cánh kính DH Home
+          // Nâng cấp phòng bếp sang Tủ bếp Inox cánh kính
           const bep = tpl.lien_tuong.find(s => s.title.includes('BẾP'));
           if (bep) {
             bep.items = [
@@ -2318,7 +2318,7 @@
       saveAndSyncToMainApp(true);
     }
 
-    // ==================== SHEET 5: BẢNG GIÁ GỐC DH HOME ====================
+    // ==================== SHEET 5: BẢNG GIÁ GỐC ====================
     function renderBasePriceSheet() {
       const groups = ['ALL', ...new Set(basePriceList.map(b => b.group))];
       const q = basePriceSearch.trim().toLowerCase();
@@ -2370,7 +2370,7 @@
         <div class="card">
           <div class="sheet-toolbar">
             <div class="sheet-toolbar-group">
-              <strong style="font-size:15px;color:var(--accent);">📋 BẢNG GIÁ GỐC ĐỒ GỖ NỘI THẤT &amp; TỦ BẾP INOX (DH HOME)</strong>
+              <strong style="font-size:15px;color:var(--accent);">📋 BẢNG GIÁ GỐC ĐỒ GỖ NỘI THẤT &amp; TỦ BẾP INOX</strong>
               <select onchange="basePriceGroupFilter = this.value; renderActiveSheet();" style="min-width:210px;font-weight:600;">
                 ${groups.map(g => `<option value="${escapeHtml(g)}" ${basePriceGroupFilter === g ? 'selected' : ''}>${g === 'ALL' ? '🔍 Tất cả nhóm vật liệu (' + basePriceList.length + ')' : escapeHtml(g)}</option>`).join('')}
               </select>
@@ -2386,7 +2386,7 @@
                 ${drSections.map((s, idx) => `<option value="${idx}">${escapeHtml(s.title)}</option>`).join('') || '<option value="-1">PHÒNG KHÁCH</option>'}
               </select>
               <button class="btn btn-sm btn-primary" onclick="addBasePriceRow()">+ Thêm giá gốc mới</button>
-              <button class="btn btn-sm btn-amber" onclick="resetBasePricesToDefault()">↺ Khôi phục chuẩn DH Home</button>
+              <button class="btn btn-sm btn-amber" onclick="resetBasePricesToDefault()">↺ Khôi phục bảng giá gốc</button>
             </div>
           </div>
 
