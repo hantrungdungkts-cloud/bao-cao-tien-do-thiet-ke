@@ -255,6 +255,24 @@
       padding: 8px 10px;
     }
     tr.item-row:hover td { background: rgba(255,255,255,0.025); }
+    .drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-size: 13px;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .drag-handle:hover { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .drag-handle:active { cursor: grabbing; }
+    tr.dragging-row { opacity: 0.45; }
+    tr.drag-over-target td {
+      box-shadow: inset 0 2px 0 var(--accent);
+      background: rgba(56, 189, 248, 0.12) !important;
+    }
     td input[type="text"], td input[type="number"], td select, td textarea {
       width: 100%;
       background: rgba(15, 23, 42, 0.55);
@@ -1933,9 +1951,14 @@
           secTotalImport += r.totalImport;
         });
         rowsHtml += `
-          <tr class="section-row">
+          <tr class="section-row"
+              ondragover="handleRowDragOver(event)"
+              ondragleave="handleRowDragLeave(event)"
+              ondrop="handleDropOnSection(event, '${sheetKey}', ${secIdx})"
+              ondragend="endRowDrag(this)">
             <td colspan="${leftSpan}">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="drag-handle screen-only" title="Kéo thả để đổi thứ tự nhóm/phòng" onmousedown="enableRowDrag(this)" ondragstart="startSectionDrag(event, '${sheetKey}', ${secIdx})">⋮⋮</span>
                 <input type="text" class="screen-only" value="${escapeHtml(sec.title)}" onchange="updateSectionTitle('${sheetKey}', ${secIdx}, this.value)" style="font-weight:700;font-size:13px;background:rgba(15,23,42,0.4);border-color:rgba(255,255,255,0.2);color:#e0f2fe;min-width:260px;">
                 <span class="print-only" style="font-weight:700;">${escapeHtml(sec.title)}</span>
                 <div class="no-print" style="display:flex;gap:6px;">
@@ -1957,8 +1980,16 @@
         (sec.items || []).forEach((item, itemIdx) => {
           const c = calcRow(item);
           rowsHtml += `
-            <tr class="item-row">
-              <td class="center bold col-print-compact">${itemIdx + 1}</td>
+            <tr class="item-row"
+                ondragstart="startItemDrag(event, '${sheetKey}', ${secIdx}, ${itemIdx})"
+                ondragover="handleRowDragOver(event)"
+                ondragleave="handleRowDragLeave(event)"
+                ondrop="handleDropOnItem(event, '${sheetKey}', ${secIdx}, ${itemIdx})"
+                ondragend="endRowDrag(this)">
+              <td class="center bold col-print-compact">
+                <span class="drag-handle screen-only" title="Kéo thả để đổi vị trí hạng mục" onmousedown="enableRowDrag(this)">⋮⋮ ${itemIdx + 1}</span>
+                <span class="print-only">${itemIdx + 1}</span>
+              </td>
               <td style="min-width:210px;">
                 <textarea rows="1" class="screen-only auto-wrap" oninput="autoResizeTextarea(this)" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'name', this.value)" placeholder="Tên hạng mục...">${escapeHtml(item.name)}</textarea>
                 <span class="print-only bold">${escapeHtml(item.name)}</span>
@@ -2904,6 +2935,89 @@ Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
       renderAll();
       saveAndSyncToMainApp(true);
       showToast(`🤖 Đã đưa ${selected.length} hạng mục từ AI vào báo giá!`);
+    }
+
+    // ==================== DRAG & DROP REORDERING ====================
+    let dragPayload = null; // { type: 'item' | 'section', sheetKey, secIdx, itemIdx }
+
+    function enableRowDrag(handleEl) {
+      const tr = handleEl.closest('tr');
+      if (tr) tr.setAttribute('draggable', 'true');
+    }
+
+    function startItemDrag(e, sheetKey, secIdx, itemIdx) {
+      dragPayload = { type: 'item', sheetKey, secIdx, itemIdx };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'item');
+      e.currentTarget.classList.add('dragging-row');
+    }
+
+    function startSectionDrag(e, sheetKey, secIdx) {
+      e.stopPropagation();
+      dragPayload = { type: 'section', sheetKey, secIdx };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'section');
+      e.currentTarget.closest('tr')?.classList.add('dragging-row');
+    }
+
+    function handleRowDragOver(e) {
+      if (!dragPayload) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over-target');
+    }
+
+    function handleRowDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over-target');
+    }
+
+    function endRowDrag(tr) {
+      tr?.removeAttribute('draggable');
+      tr?.classList.remove('dragging-row');
+      document.querySelectorAll('.drag-over-target').forEach(el => el.classList.remove('drag-over-target'));
+      dragPayload = null;
+    }
+
+    function handleDropOnItem(e, targetSheetKey, targetSecIdx, targetItemIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over-target');
+      if (!dragPayload || dragPayload.type !== 'item' || dragPayload.sheetKey !== targetSheetKey) return;
+
+      const sections = currentEst.sheetsData[targetSheetKey];
+      const { secIdx: fromSec, itemIdx: fromIdx } = dragPayload;
+      if (fromSec === targetSecIdx && fromIdx === targetItemIdx) return;
+
+      const [moved] = sections[fromSec].items.splice(fromIdx, 1);
+      if (!moved) return;
+      sections[targetSecIdx].items.splice(targetItemIdx, 0, moved);
+
+      dragPayload = null;
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    function handleDropOnSection(e, targetSheetKey, targetSecIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over-target');
+      if (!dragPayload || dragPayload.sheetKey !== targetSheetKey) return;
+
+      const sections = currentEst.sheetsData[targetSheetKey];
+      if (dragPayload.type === 'section') {
+        const fromSec = dragPayload.secIdx;
+        if (fromSec === targetSecIdx) return;
+        const [movedSec] = sections.splice(fromSec, 1);
+        if (!movedSec) return;
+        sections.splice(targetSecIdx, 0, movedSec);
+      } else if (dragPayload.type === 'item') {
+        const { secIdx: fromSec, itemIdx: fromIdx } = dragPayload;
+        const [moved] = sections[fromSec].items.splice(fromIdx, 1);
+        if (!moved) return;
+        sections[targetSecIdx].items.unshift(moved);
+      }
+
+      dragPayload = null;
+      renderAll();
+      saveAndSyncToMainApp(true);
     }
 
     // ==================== BOOT ====================
