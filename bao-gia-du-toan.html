@@ -799,8 +799,9 @@
       </div>
       <div class="modal-body">
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <input type="text" id="catalogSearch" placeholder="Tìm nhanh hạng mục..." oninput="renderCatalogList()" style="flex:1;min-width:200px;">
-          <select id="catalogTargetSection" style="min-width:220px;"></select>
+          <select id="catalogGroupFilter" onchange="renderCatalogList()" style="min-width:190px;font-weight:600;"></select>
+          <input type="text" id="catalogSearch" placeholder="Tìm nhanh hạng mục..." oninput="renderCatalogList()" style="flex:1;min-width:180px;">
+          <select id="catalogTargetSection" style="min-width:210px;"></select>
         </div>
         <div id="catalogList"></div>
       </div>
@@ -2376,6 +2377,12 @@
       if (!sections.length) {
         sel.innerHTML = `<option value="-1">Tạo nhóm mới theo tên mẫu</option>`;
       }
+      const items = getCatalogItemsForSheet(sheetKey);
+      const groups = ['ALL', ...new Set(items.map(i => i.section))];
+      const gSel = document.getElementById('catalogGroupFilter');
+      if (gSel) {
+        gSel.innerHTML = groups.map(g => `<option value="${escapeHtml(g)}">${g === 'ALL' ? '🔍 Tất cả nhóm (' + items.length + ')' : escapeHtml(g)}</option>`).join('');
+      }
       document.getElementById('catalogSearch').value = '';
       renderCatalogList();
       document.getElementById('catalogModal').classList.add('open');
@@ -2386,29 +2393,39 @@
     }
 
     function getCatalogItemsForSheet(sheetKey) {
-      const base = SHEET_CATALOG[sheetKey] || [];
+      // Kho đơn giá Nội thất liền tường & Đồ rời lấy trực tiếp từ Bảng Giá Gốc (Tab 5)
+      const mapFromBase = (bp) => ({
+        section: bp.group,
+        name: bp.name,
+        spec: bp.spec,
+        unit: bp.unit === 'chiếc' ? 'cái' : bp.unit,
+        w: bp.w,
+        h: bp.h,
+        d: bp.d,
+        importPrice: bp.importPrice,
+        factor: bp.factor,
+        note: bp.note || ''
+      });
       if (sheetKey === 'lien_tuong' || sheetKey === 'do_roi') {
-        const extra = basePriceList.map(bp => ({
-          section: bp.group,
-          name: bp.name,
-          spec: bp.spec,
-          unit: bp.unit,
-          w: bp.w,
-          h: bp.h,
-          d: bp.d,
-          importPrice: bp.importPrice,
-          factor: bp.factor
-        }));
-        return [...base, ...extra];
+        return basePriceList.map(mapFromBase);
       }
-      return base;
+      const caiTaoFromBase = basePriceList
+        .filter(bp => /cải tạo|phá dỡ|điện|nước|thạch cao|sơn|cửa/i.test(bp.group || ''))
+        .map(mapFromBase);
+      return [...caiTaoFromBase, ...(SHEET_CATALOG.cai_tao || [])];
+    }
+
+    function getFilteredCatalogItems() {
+      const q = (document.getElementById('catalogSearch')?.value || '').toLowerCase();
+      const grp = document.getElementById('catalogGroupFilter')?.value || 'ALL';
+      return getCatalogItemsForSheet(catalogSheetKey).filter(it =>
+        (grp === 'ALL' || it.section === grp) &&
+        (it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.section.toLowerCase().includes(q))
+      );
     }
 
     function renderCatalogList() {
-      const q = (document.getElementById('catalogSearch').value || '').toLowerCase();
-      const list = getCatalogItemsForSheet(catalogSheetKey).filter(it =>
-        it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.section.toLowerCase().includes(q)
-      );
+      const list = getFilteredCatalogItems();
       document.getElementById('catalogList').innerHTML = list.map((it, idx) => `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--bg);">
           <div>
@@ -2422,13 +2439,11 @@
     }
 
     function pickCatalogItem(filteredIdx) {
-      const q = (document.getElementById('catalogSearch').value || '').toLowerCase();
-      const list = getCatalogItemsForSheet(catalogSheetKey).filter(it =>
-        it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.section.toLowerCase().includes(q)
-      );
+      const list = getFilteredCatalogItems();
       const tpl = list[filteredIdx];
       if (!tpl) return;
 
+      pushUndoSnapshot();
       const secIdx = Number(document.getElementById('catalogTargetSection').value);
       const sections = currentEst.sheetsData[catalogSheetKey];
       let targetSec = sections[secIdx];
@@ -2447,7 +2462,7 @@
         qtyManual: '',
         importPrice: tpl.importPrice,
         factor: tpl.factor,
-        note: '',
+        note: tpl.note || '',
         img: ''
       });
       renderAll();
