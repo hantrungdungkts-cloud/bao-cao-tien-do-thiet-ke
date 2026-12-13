@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Giá Dự Toán 4 Sheet — Chuẩn Nội Thất & Cải Tạo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --cost-bg: rgba(245, 158, 11, 0.08);
+      --cost-border: rgba(245, 158, 11, 0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    select, input, textarea {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn:hover { filter: brightness(1.12); border-color: var(--accent); }
+    .btn-primary { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .btn-green { background: #059669; border-color: #059669; color: #fff; }
+    .btn-amber { background: #d97706; border-color: #d97706; color: #fff; }
+    .btn-purple { background: #7e22ce; border-color: #7e22ce; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    /* Sheet Tabs */
+    .sheet-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .sheet-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .sheet-tab {
+      padding: 9px 16px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sheet-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .sheet-tab.active {
+      background: var(--bg);
+      color: var(--accent);
+      border-color: var(--border);
+      border-bottom: 2px solid var(--bg);
+      margin-bottom: -1px;
+    }
+    .sheet-tab .badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 10px 14px 32px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: var(--text); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Customer Mode hides internal cost columns */
+    body.customer-mode .col-cost,
+    body.customer-mode .internal-only {
+      display: none !important;
+    }
+    body.customer-mode .customer-badge {
+      display: inline-flex;
+    }
+    .customer-badge {
+      display: none;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* Sheet 1 Summary Styles */
+    .summary-header {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .summary-header { grid-template-columns: 1fr; }
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px 10px;
+      align-items: center;
+    }
+    .form-grid label { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .doc-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      margin: 8px 0 14px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+    table.summary-table { min-width: 600px; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 7px;
+      vertical-align: middle;
+    }
+    th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th.col-cost, td.col-cost {
+      background: var(--cost-bg);
+      border-color: var(--cost-border);
+    }
+    tr.section-row td {
+      background: #1e3a5f;
+      color: #e0f2fe;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+    tr.item-row:hover td { background: rgba(255,255,255,0.025); }
+    td input[type="text"], td input[type="number"], td select, td textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+    td input[type="number"] { text-align: right; }
+    input.no-spin::-webkit-outer-spin-button,
+    input.no-spin::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input.no-spin {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      text-align: center !important;
+    }
+    select.unit-select {
+      appearance: none;
+      -webkit-appearance: none;
+      text-align: center;
+      padding: 4px 16px 4px 5px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2394a3b8' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 5px center;
+      background-size: 8px 5px;
+      cursor: pointer;
+    }
+    .img-dropzone {
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 4px;
+      min-height: 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      background: rgba(15, 23, 42, 0.4);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .img-dropzone:focus, .img-dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .img-dropzone .img-hint {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.2;
+      text-align: center;
+      user-select: none;
+    }
+    .img-clear-btn {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    textarea.auto-wrap {
+      width: 100%;
+      resize: none;
+      overflow: hidden;
+      min-height: 28px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: block;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+    .bold { font-weight: 700; }
+    .text-green { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-accent { color: var(--accent); }
+    .text-red { color: #f87171; }
+    .thumb-preview {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 3px;
+    }
+
+    .sheet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sheet-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bottom-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 900px) {
+      .bottom-summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .bang-chu-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    .sig-box {
+      border: none;
+      padding: 14px;
+      min-height: 110px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #059669;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 999;
+      display: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+    }
+
+    .print-only { display: none; }
+    #printAllArea { display: none; }
+
+    /* Print CSS */
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 10.5px; }
+      .topbar, .sheet-tabs-bar, .sheet-toolbar, .col-actions, .no-print, .toast, .screen-only { display: none !important; }
+      .print-only { display: inline !important; white-space: normal !important; word-break: break-word !important; }
+      .col-cost, .internal-only { display: none !important; }
+      .container { padding: 0 !important; max-width: 100% !important; width: 100% !important; }
+      body.printing-all #sheetContent { display: none !important; }
+      body.printing-all #printAllArea { display: block !important; }
+      .card { background: #fff !important; border: none !important; padding: 0 !important; margin-bottom: 10px !important; box-shadow: none !important; }
+      .kpi-box { background: #fff !important; border-color: #cbd5e1 !important; color: #000 !important; }
+      .table-wrap {
+        overflow: visible !important;
+        border: none !important;
+        background: #fff !important;
+        width: 100% !important;
+      }
+      table, table.summary-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        table-layout: auto !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #94a3b8 !important;
+        color: #000 !important;
+        padding: 3px 4px !important;
+        font-size: 10px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+      th {
+        background: #f1f5f9 !important;
+        font-size: 9.5px !important;
+        text-align: center !important;
+      }
+      .col-print-compact { width: 1% !important; white-space: nowrap !important; padding: 3px 4px !important; }
+      .col-print-img { width: 92px !important; text-align: center !important; }
+      .img-dropzone { border: none !important; background: transparent !important; padding: 0 !important; min-height: 0 !important; }
+      .thumb-preview {
+        width: 84px !important;
+        height: 84px !important;
+        max-width: 88px !important;
+        object-fit: contain !important;
+        border: 1px solid #cbd5e1 !important;
+        margin: 0 auto !important;
+      }
+      body.print-portrait th, body.print-portrait td { font-size: 9px !important; padding: 2.5px 3px !important; }
+      body.print-portrait .col-print-img { width: 70px !important; }
+      body.print-portrait .thumb-preview { width: 64px !important; height: 64px !important; }
+      .num { white-space: nowrap !important; }
+      thead { display: table-header-group; }
+      tr.section-row { break-after: avoid; page-break-after: avoid; }
+      tr.section-row td { background: #e2e8f0 !important; color: #0f172a !important; font-size: 10.5px !important; padding: 5px 6px !important; }
+      .sec-sell-total { color: #dc2626 !important; font-size: 10.5px !important; font-weight: 800 !important; }
+      tr.item-row { break-inside: avoid; page-break-inside: avoid; }
+      .bottom-summary-grid, .signatures, .bang-chu-box { break-inside: avoid; page-break-inside: avoid; }
+      .summary-page-wrapper { break-inside: avoid; page-break-inside: avoid; }
+      .summary-header { grid-template-columns: 1fr 1.2fr !important; gap: 8px !important; margin-bottom: 4px !important; }
+      .summary-header .form-grid { gap: 2px 6px !important; grid-template-columns: 115px 1fr !important; }
+      .summary-page-wrapper .bottom-summary-grid { grid-template-columns: 1.15fr 1fr !important; gap: 10px !important; margin-top: 6px !important; }
+      .summary-page-wrapper h3 { margin: 0 0 4px !important; font-size: 11px !important; }
+      .summary-page-wrapper ul { font-size: 9.5px !important; line-height: 1.35 !important; padding-left: 14px !important; }
+      .summary-page-wrapper .signatures { margin-top: 8px !important; gap: 16px !important; }
+      .summary-page-wrapper .sig-box { min-height: 62px !important; padding: 6px !important; font-size: 10.5px !important; }
+      td input, td select, td textarea, input, select, textarea {
+        border: none !important;
+        background: transparent !important;
+        color: #000 !important;
+        padding: 0 !important;
+        font-size: 10px !important;
+      }
+      .doc-title { color: #0f172a !important; font-size: 14px !important; margin: 4px 0 6px !important; }
+      .bang-chu-box { background: #f8fafc !important; border-color: #64748b !important; color: #000 !important; font-size: 10.5px !important; padding: 5px 8px !important; margin-top: 6px !important; }
+      .print-sheet-break { page-break-before: always; break-before: page; }
+      .print-sheet-title { font-size: 14px; font-weight: 800; color: #0f172a; margin: 0 0 8px; text-transform: uppercase; border-bottom: 2px solid #334155; padding-bottom: 4px; break-after: avoid; page-break-after: avoid; }
+      /* Ghép dồn trang thông minh: nối tiếp các sheet chi tiết không tạo trang trống */
+      body.smart-pack .print-sheet-break { page-break-before: auto !important; break-before: auto !important; margin-top: 12px !important; }
+      body.smart-pack .print-sheet-break.first-detail-break { page-break-before: always !important; break-before: page !important; margin-top: 0 !important; }
+      body.smart-pack th, body.smart-pack td { padding: 2.5px 4px !important; }
+      body.smart-pack .bottom-summary-grid { margin-top: 8px !important; gap: 10px !important; }
+      body.smart-pack .col-letter { display: none !important; }
+    }
+  </style>
+  <style id="dynamicPageOrientationStyle">@page { size: A4 landscape; margin: 8mm; }</style>
+  <style>
+    .fx-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .fx-cell-ref {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      min-width: 72px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .fx-label {
+      font-style: italic;
+      font-weight: 800;
+      color: var(--amber);
+      font-size: 14px;
+      user-select: none;
+    }
+    .fx-input {
+      flex: 1;
+      min-width: 240px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+    }
+    .fx-chip {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      cursor: pointer;
+      font-family: Consolas, monospace;
+    }
+    .fx-chip:hover { background: rgba(56, 189, 248, 0.25); }
+    .col-letter {
+      display: block;
+      font-size: 9.5px;
+      color: #64748b;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .cell-formula-td {
+      background: rgba(16, 185, 129, 0.05);
+    }
+    .cell-active-fx {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">🧮 BÁO GIÁ DỰ TOÁN 4 SHEET</div>
+      <select id="projectSelect" title="Chọn công trình đang báo giá"></select>
+      <span class="customer-badge">👁️ Đang bật Chế Độ Khách Hàng (Đã ẩn Giá nhập &amp; Hệ số)</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-amber" onclick="openPresetModal()" title="Gợi ý đề xuất mẫu báo giá theo từng dạng công trình">✨ Đề Xuất Mẫu Công Trình</button>
+      <button class="btn" id="btnCustomerMode" onclick="toggleCustomerMode()">👁️ Chế độ Khách Hàng</button>
+      <select id="printOrientation" title="Chọn khổ giấy khi xuất PDF" style="font-weight:600;">
+        <option value="landscape" selected>📄 Khổ Ngang (A4)</option>
+        <option value="portrait">📄 Khổ Dọc (A4)</option>
+      </select>
+      <label class="btn btn-sm" style="gap:5px;cursor:pointer;" title="Tự động co gọn và nối tiếp các phần để tránh trang trống hoặc dòng lẻ cô đơn">
+        <input type="checkbox" id="smartPackPrint" checked style="margin:0;"> 🧩 Ghép dồn trang
+      </label>
+      <button class="btn btn-purple" onclick="printQuotation(true)" title="Xuất PDF đầy đủ cả 4 sheet">📄 Xuất PDF (Cả 4 Sheet)</button>
+      <button class="btn" onclick="printQuotation(false)" title="Chỉ in sheet đang xem">🖨️ In Sheet Này</button>
+      <button class="btn btn-green" onclick="saveAndSyncToMainApp()">💾 Lưu &amp; Đồng Bộ Tab Dự Toán</button>
+      <a class="btn" href="index.html">⬅️ Về Bảng Tiến Độ</a>
+    </div>
+  </header>
+
+  <div class="sheet-tabs-bar">
+    <div class="sheet-tabs" id="sheetTabs">
+      <button class="sheet-tab active" data-sheet="tong_hop" onclick="switchSheet('tong_hop')">📊 1. Tổng Hợp</button>
+      <button class="sheet-tab" data-sheet="cai_tao" onclick="switchSheet('cai_tao')">🧱 2. Cải Tạo Thô <span class="badge" id="badge-cai_tao">0</span></button>
+      <button class="sheet-tab" data-sheet="lien_tuong" onclick="switchSheet('lien_tuong')">🪵 3. Nội Thất Liền Tường <span class="badge" id="badge-lien_tuong">0</span></button>
+      <button class="sheet-tab" data-sheet="do_roi" onclick="switchSheet('do_roi')">🛋️ 4. Nội Thất Đồ Rời <span class="badge" id="badge-do_roi">0</span></button>
+      <button class="sheet-tab" data-sheet="gia_goc" onclick="switchSheet('gia_goc')">📋 5. Bảng Giá Gốc <span class="badge" id="badge-gia_goc">0</span></button>
+    </div>
+    <div style="padding-bottom:8px;font-size:12px;color:var(--muted);">
+      Đơn vị: <strong style="color:var(--text);">VNĐ</strong> (Đồng bộ sang Tab 6 Dự Toán theo <strong style="color:var(--accent);">Triệu VNĐ</strong>)
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- KPI Header (Hidden on Print) -->
+    <div class="kpi-grid no-print" id="kpiGrid"></div>
+
+    <!-- Active Sheet View -->
+    <div id="sheetContent"></div>
+    <!-- Full 4-Sheet Print View (Only visible on Print when printing all sheets) -->
+    <div id="printAllArea"></div>
+  </main>
+
+  <!-- Project Type Preset Modal -->
+  <div class="modal-backdrop" id="templatePresetModal">
+    <div class="modal" style="max-width:880px;">
+      <div class="modal-head">
+        <span>✨ Đề Xuất Mẫu Báo Giá Theo Dạng Công Trình</span>
+        <button class="btn btn-sm" onclick="closePresetModal()">✖ Đóng</button>
+      </div>
+      <div class="modal-body" id="presetModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Quick Catalog Modal -->
+  <div class="modal-backdrop" id="catalogModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="catalogModalTitle">📚 Chọn Nhanh Hạng Mục Từ Kho Đơn Giá</span>
+        <button class="btn btn-sm" onclick="closeCatalogModal()">✖ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <input type="text" id="catalogSearch" placeholder="Tìm nhanh hạng mục..." oninput="renderCatalogList()" style="flex:1;min-width:200px;">
+          <select id="catalogTargetSection" style="min-width:220px;"></select>
+        </div>
+        <div id="catalogList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'DESIGN_PROGRESS_APP_V5';
+    const bcChannel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('design_progress_realtime_channel')
+      : null;
+
+    let appState = null;
+    let estimations = [];
+    let currentEst = null;
+    let activeSheet = 'tong_hop';
+    let activeFxCell = null;
+
+    // ==================== CATALOG ITEMS (FROM EXCEL SAMPLE) ====================
+    const SHEET_CATALOG = {
+      cai_tao: [
+        { section: 'I. PHÁ DỠ', name: 'Phá dỡ tường xây 110, 220', spec: 'Phá dỡ thủ công, thu dọn mặt bằng', unit: 'm2', importPrice: 120000, factor: 1.35 },
+        { section: 'I. PHÁ DỠ', name: 'Đục gạch lát nền, ốp tường cũ', spec: 'Đục bỏ lớp gạch và vữa cán cũ', unit: 'm2', importPrice: 95000, factor: 1.35 },
+        { section: 'I. PHÁ DỠ', name: 'Vận chuyển phế thải xây dựng', spec: 'Đóng bao, vận chuyển đi đổ đúng nơi quy định', unit: 'gói', importPrice: 3500000, factor: 1.30 },
+        { section: 'II. CẢI TẠO', name: 'Xây tường gạch 110', spec: 'Gạch đặc/lỗ, vữa xi măng cát vàng M75', unit: 'm2', importPrice: 280000, factor: 1.35 },
+        { section: 'II. CẢI TẠO', name: 'Trát tường phẳng trong nhà', spec: 'Vữa xi măng cát mịn M75 dày 15mm', unit: 'm2', importPrice: 165000, factor: 1.35 },
+        { section: 'II. CẢI TẠO', name: 'Cán nền + Lát gạch nền (nhân công + vật tư phụ)', spec: 'Chưa bao gồm gạch hoàn thiện', unit: 'm2', importPrice: 260000, factor: 1.35 },
+        { section: 'II. CẢI TẠO', name: 'Chống thấm sàn WC / Ban công', spec: 'Sika 2 thành phần quét 2 lớp, ngâm thử nước 24h', unit: 'm2', importPrice: 220000, factor: 1.35 },
+        { section: 'III. PHẦN ĐIỆN NƯỚC', name: 'Đi lại hệ thống dây điện âm tường (Trần Phú + ống ghen)', spec: 'Cấp nguồn, ổ cắm, công tắc, chiếu sáng', unit: 'm2', importPrice: 210000, factor: 1.35 },
+        { section: 'III. PHẦN ĐIỆN NƯỚC', name: 'Đi lại hệ thống cấp thoát nước (Ống Tiền Phong)', spec: 'Cấp nước nóng lạnh PPR + thoát PVC', unit: 'điểm', importPrice: 650000, factor: 1.35 },
+        { section: 'IV. PHẦN ĐIỀU HOÀ', name: 'Thi công ống đồng, bảo ôn, dây khiển, thoát ngưng điều hoà', spec: 'Ống đồng Toàn Phát dày 0.71mm', unit: 'm', importPrice: 320000, factor: 1.30 },
+        { section: 'V. THẠCH CAO, SƠN BẢ', name: 'Trần thạch cao phẳng/giật cấp (Khung Vĩnh Tường)', spec: 'Tấm Gyproc tiêu chuẩn 9mm / chống ẩm WC', unit: 'm2', importPrice: 215000, factor: 1.35 },
+        { section: 'V. THẠCH CAO, SƠN BẢ', name: 'Sơn bả hoàn thiện trong nhà (Dulux / Jotun)', spec: '2 lớp bả + 1 lót + 2 lớp phủ màu', unit: 'm2', importPrice: 105000, factor: 1.35 },
+        { section: 'VI. CỬA', name: 'Cửa gỗ công nghiệp Composite chống nước', spec: 'Cánh + khuôn + nẹp + khóa đồng bộ', unit: 'bộ', importPrice: 3400000, factor: 1.30 },
+        { section: 'CÔNG TÁC VỆ SINH BÀN GIAO', name: 'Tổng vệ sinh công nghiệp phần thô & bàn giao', spec: 'Hút bụi, lau chùi toàn bộ mặt bằng', unit: 'gói', importPrice: 2000000, factor: 1.25 }
+      ],
+      lien_tuong: [
+        { section: 'PHÒNG KHÁCH', name: 'Hệ tủ giày + tủ trang trí kịch trần', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 1800, h: 2700, d: 380, importPrice: 1850000, factor: 1.35 },
+        { section: 'PHÒNG KHÁCH', name: 'Vách ốp PVC vân đá / lam sóng sau Tivi', spec: 'Tấm ốp than tre/PVC + nẹp inox', unit: 'm2', w: 3200, h: 2700, d: 50, importPrice: 680000, factor: 1.35 },
+        { section: 'PHÒNG KHÁCH', name: 'Kệ Tivi treo tường', spec: 'MDF lõi xanh chống ẩm phủ Melamine, cánh sơn bệt', unit: 'md', w: 2400, h: 350, d: 380, importPrice: 1950000, factor: 1.35 },
+        { section: 'PHÒNG BẾP', name: 'Tủ bếp dưới', spec: 'Thùng Picomat chống nước (khoang chậu rửa) + MDF An Cường, cánh Melamine/Acrylic', unit: 'md', w: 3600, h: 810, d: 600, importPrice: 2950000, factor: 1.35 },
+        { section: 'PHÒNG BẾP', name: 'Tủ bếp trên kịch trần', spec: 'MDF lõi xanh chống ẩm An Cường', unit: 'md', w: 3600, h: 1100, d: 350, importPrice: 2550000, factor: 1.35 },
+        { section: 'PHÒNG BẾP', name: 'Đá bàn bếp Vicostone / Thạch anh nhân tạo', spec: 'Dày 18mm, bo cạnh chỉ nước', unit: 'md', w: 3600, h: 600, d: 20, importPrice: 1800000, factor: 1.30 },
+        { section: 'PHÒNG BẾP', name: 'Kính ốp bếp cường lực 8mm Hải Long', spec: 'Sơn màu theo thiết kế', unit: 'md', w: 3600, h: 650, d: 10, importPrice: 820000, factor: 1.30 },
+        { section: 'PHÒNG NGỦ MASTER', name: 'Giường ngủ bọc nỉ/da đầu giường có ngăn kéo', spec: 'Khung MDF lõi xanh An Cường, dát giường nan sắt/gỗ', unit: 'cái', w: 1800, h: 2000, d: 350, importPrice: 6800000, factor: 1.35 },
+        { section: 'PHÒNG NGỦ MASTER', name: 'Tủ quần áo kịch trần cánh mở/lùa', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 2400, h: 2700, d: 600, importPrice: 1950000, factor: 1.35 },
+        { section: 'PHÒNG NGỦ MASTER', name: 'Bàn trang điểm treo + Gương LED', spec: 'MDF chống ẩm, phụ kiện ray giảm chấn', unit: 'md', w: 1100, h: 750, d: 450, importPrice: 2100000, factor: 1.35 },
+        { section: 'PHÒNG NGỦ 02', name: 'Tủ quần áo phòng ngủ 02', spec: 'MDF lõi xanh chống ẩm An Cường', unit: 'm2', w: 1800, h: 2700, d: 600, importPrice: 1900000, factor: 1.35 },
+        { section: 'PHÒNG NGỦ 02', name: 'Bàn học + Giá sách treo tường', spec: 'MDF lõi xanh chống ẩm An Cường', unit: 'md', w: 1400, h: 750, d: 550, importPrice: 2050000, factor: 1.35 },
+        { section: 'PHỤ KIỆN CƠ BẢN', name: 'Bản lề giảm chấn, ray bi 3 tầng Hafele/Cariny', spec: 'Phụ kiện cơ bản đồng bộ cho toàn bộ tủ', unit: 'gói', w: '', h: '', d: '', importPrice: 4500000, factor: 1.25 },
+        { section: 'PHỤ KIỆN TỦ BẾP', name: 'Giá bát nâng hạ + Giá xoong nồi + Thùng gạo Inox 304', spec: 'Hãng Eurogold / Garis bảo hành rỉ sét', unit: 'bộ', w: '', h: '', d: '', importPrice: 6200000, factor: 1.25 }
+      ],
+      do_roi: [
+        { section: 'PHÒNG KHÁCH', name: 'Sofa văng / chữ L bọc nỉ/da Microfiber', spec: 'Khung gỗ sồi tẩm sấy, đệm mút K43 Việt Nhật', unit: 'bộ', w: 2600, h: 850, d: 950, importPrice: 12500000, factor: 1.35 },
+        { section: 'PHÒNG KHÁCH', name: 'Bàn trà mặt đá kết hợp khung sắt sơn tĩnh điện', spec: 'Bàn trà đôi tròn/vuông theo 3D', unit: 'bộ', w: 1200, h: 420, d: 650, importPrice: 3800000, factor: 1.35 },
+        { section: 'PHÒNG KHÁCH', name: 'Thảm trang trí phòng khách', spec: 'Thảm dệt cao cấp 1.6m x 2.3m', unit: 'tấm', w: 1600, h: 2300, d: 20, importPrice: 2200000, factor: 1.30 },
+        { section: 'KHU THỜ', name: 'Ban thờ đứng gỗ Sồi / Gõ đỏ + Vách CNC', spec: 'Gỗ tự nhiên sơn PU màu óc chó', unit: 'bộ', w: 1270, h: 1270, d: 610, importPrice: 8500000, factor: 1.35 },
+        { section: 'PHÒNG BẾP', name: 'Bộ bàn ăn 6 ghế gỗ Sồi mặt đá Ceramic', spec: 'Bàn 1m6 x 0.8m + 6 ghế bọc da', unit: 'bộ', w: 1600, h: 750, d: 800, importPrice: 11500000, factor: 1.35 },
+        { section: 'PHÒNG NGỦ MASTER', name: 'Rèm vải 2 lớp chống nắng + Rèm cầu vồng', spec: 'Vải Bỉ/Hàn Quốc cản sáng 90%, thanh ray nhôm', unit: 'md', w: 3200, h: 2700, d: 150, importPrice: 950000, factor: 1.35 },
+        { section: 'PHỤ KIỆN CƠ BẢN', name: 'Đèn chùm / Đèn thả bàn ăn trang trí', spec: 'Theo mẫu thiết kế 3D', unit: 'bộ', w: '', h: '', d: '', importPrice: 2600000, factor: 1.30 }
+      ]
+    };
+
+    // ==================== 4-SHEET EXCEL TEMPLATE ====================
+    function buildExcelStandardTemplate(est) {
+      const mkRow = (id, name, spec, w, h, d, unit, qtyManual, importPrice, factor, note = '', img = '') => ({
+        id, name, spec, w: w ?? '', h: h ?? '', d: d ?? '', unit,
+        qtyManual: qtyManual ?? '',
+        importPrice: importPrice || 0,
+        factor: factor || 1.35,
+        note, img
+      });
+
+      return {
+        meta: {
+          companyName: 'CÔNG TY KIẾN TRÚC & NỘI THẤT',
+          companyInfo: 'Hotline: 09xx.xxx.xxx • Email: info@noithat.vn',
+          customerName: est?.projectName || 'Anh Tiến - Mai Dịch, Cầu Giấy',
+          phone: '',
+          address: 'Mai Dịch, Cầu Giấy, Hà Nội',
+          quoteDate: new Date().toISOString().slice(0, 10),
+          quoteCode: 'BG-' + (est?.id || '001'),
+          shippingCaiTao: 2000000,
+          supervisionCaiTao: 3000000,
+          shippingLienTuong: 3500000,
+          supervisionLienTuong: 4000000,
+          shippingDoRoi: 1500000,
+          supervisionDoRoi: 1000000
+        },
+        cai_tao: [
+          {
+            secId: 'ct_1', title: 'I. PHÁ DỠ',
+            items: [
+              mkRow('ct1_1', 'Phá dỡ tường ngăn phòng cũ', 'Phá dỡ thủ công, giữ lại kết cấu chính', 4200, 2700, '', 'm2', '', 120000, 1.35, 'Tạm tính theo bản vẽ'),
+              mkRow('ct1_2', 'Vận chuyển phế thải xây dựng', 'Đóng bao, chở đổ bãi thải đúng quy định', '', '', '', 'gói', 1, 3500000, 1.30, '')
+            ]
+          },
+          {
+            secId: 'ct_2', title: 'II. CẢI TẠO',
+            items: [
+              mkRow('ct2_1', 'Xây tường gạch 110 + Trát phẳng hoàn thiện', 'Gạch đặc/lỗ, vữa xi măng cát M75', 3500, 2700, '', 'm2', '', 445000, 1.35, ''),
+              mkRow('ct2_2', 'Chống thấm sàn WC + Ban công', 'Sika 2 thành phần quét 2 lớp', 3200, 2400, '', 'm2', '', 220000, 1.35, 'Ngâm thử nước 24h')
+            ]
+          },
+          {
+            secId: 'ct_3', title: 'III. PHẦN ĐIỆN NƯỚC',
+            items: [
+              mkRow('ct3_1', 'Đi lại hệ thống điện âm tường (Dây Trần Phú + Ống ghen)', 'Cấp nguồn ổ cắm, công tắc, đèn chiếu sáng', '', '', '', 'gói', 1, 14500000, 1.35, 'Chưa bao gồm thiết bị đèn'),
+              mkRow('ct3_2', 'Đi lại hệ thống cấp thoát nước WC & Bếp', 'Ống nhiệt PPR & thoát PVC Tiền Phong', '', '', '', 'gói', 1, 6800000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'ct_4', title: 'IV. PHẦN ĐIỀU HOÀ',
+            items: [
+              mkRow('ct4_1', 'Thi công ống đồng, bảo ôn, dây khiển, nước ngưng', 'Ống đồng Toàn Phát 0.71mm', 28000, '', '', 'md', '', 320000, 1.30, 'Nghiệm thu theo mét thực tế')
+            ]
+          },
+          {
+            secId: 'ct_5', title: 'V. THẠCH CAO, SƠN BẢ',
+            items: [
+              mkRow('ct5_1', 'Trần thạch cao phẳng/giật cấp khung Vĩnh Tường', 'Tấm Gyproc tiêu chuẩn 9mm', 68, '', '', 'm2', 68, 215000, 1.35, ''),
+              mkRow('ct5_2', 'Sơn bả hoàn thiện toàn nhà (Jotun/Dulux)', '2 lớp bả + 1 lót + 2 phủ màu', 185, '', '', 'm2', 185, 105000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'ct_6', title: 'VI. CỬA',
+            items: [
+              mkRow('ct6_1', 'Cửa gỗ công nghiệp Composite chống nước', 'Khuôn + nẹp + cánh + khóa đồng bộ', '', '', '', 'bộ', 3, 3400000, 1.30, '3 phòng ngủ & WC')
+            ]
+          },
+          {
+            secId: 'ct_7', title: 'CÔNG TÁC VỆ SINH BÀN GIAO',
+            items: [
+              mkRow('ct7_1', 'Vệ sinh công nghiệp phần thô trước khi lắp nội thất', 'Dọn sạch mặt bằng', '', '', '', 'gói', 1, 1800000, 1.25, '')
+            ]
+          }
+        ],
+        lien_tuong: [
+          {
+            secId: 'lt_1', title: 'PHÒNG KHÁCH',
+            items: [
+              mkRow('lt1_1', 'Hệ tủ giày kết hợp tủ trang trí kịch trần', 'MDF lõi xanh chống ẩm An Cường phủ Melamine', 1800, 2700, 380, 'm2', '', 1850000, 1.35, ''),
+              mkRow('lt1_2', 'Vách ốp lam sóng + PVC vân đá sau Tivi', 'Nhựa than tre/PVC + nẹp hợp kim', 3200, 2700, 50, 'm2', '', 680000, 1.35, ''),
+              mkRow('lt1_3', 'Kệ Tivi treo tường hiện đại', 'MDF chống ẩm An Cường, cánh sơn/Melamine', 2400, 350, 380, 'md', '', 1950000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'lt_2', title: 'PHÒNG BẾP',
+            items: [
+              mkRow('lt2_1', 'Tủ bếp dưới (Khoang chậu rửa nhựa Picomat)', 'Thùng MDF An Cường + khoang nước Picomat', 3600, 810, 600, 'md', '', 2950000, 1.35, ''),
+              mkRow('lt2_2', 'Tủ bếp trên kịch trần', 'MDF lõi xanh chống ẩm An Cường', 3600, 1100, 350, 'md', '', 2550000, 1.35, ''),
+              mkRow('lt2_3', 'Đá bàn bếp thạch anh nhân tạo + Kính ốp bếp', 'Đá dày 18mm + Kính 8mm Hải Long', 3600, '', '', 'md', '', 2620000, 1.30, '')
+            ]
+          },
+          {
+            secId: 'lt_3', title: 'PHÒNG NGỦ MASTER',
+            items: [
+              mkRow('lt3_1', 'Giường ngủ bọc nỉ đầu giường (có ngăn kéo)', 'Khung MDF lõi xanh An Cường 1m8 x 2m', 1800, 2000, 350, 'cái', 1, 6800000, 1.35, ''),
+              mkRow('lt3_2', 'Tủ quần áo kịch trần', 'MDF lõi xanh An Cường phủ Melamine', 2400, 2700, 600, 'm2', '', 1950000, 1.35, ''),
+              mkRow('lt3_3', 'Tab đầu giường + Bàn trang điểm treo', 'MDF chống ẩm An Cường', 1500, 750, 450, 'md', '', 2100000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'lt_4', title: 'PHÒNG NGỦ 02',
+            items: [
+              mkRow('lt4_1', 'Giường ngủ 1m6 x 2m có ngăn kéo', 'MDF lõi xanh chống ẩm An Cường', 1600, 2000, 350, 'cái', 1, 5600000, 1.35, ''),
+              mkRow('lt4_2', 'Tủ quần áo + Bàn học liền giá sách', 'MDF lõi xanh chống ẩm An Cường', 2000, 2700, 600, 'm2', '', 1900000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'lt_5', title: 'PHÒNG NGỦ 03',
+            items: [
+              mkRow('lt5_1', 'Tủ quần áo cánh mở kịch trần', 'MDF lõi xanh chống ẩm An Cường', 1600, 2700, 600, 'm2', '', 1900000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'lt_6', title: 'PHỤ KIỆN CƠ BẢN',
+            items: [
+              mkRow('lt6_1', 'Bản lề giảm chấn, ray trượt, tay nắm đồng bộ', 'Hafele / Cariny chính hãng', '', '', '', 'gói', 1, 4500000, 1.25, '')
+            ]
+          },
+          {
+            secId: 'lt_7', title: 'PHỤ KIỆN TỦ BẾP',
+            items: [
+              mkRow('lt7_1', 'Giá bát nâng hạ + Giá xoong nồi + Thùng gạo Inox 304', 'Eurogold / Garis', '', '', '', 'bộ', 1, 6200000, 1.25, '')
+            ]
+          },
+          {
+            secId: 'lt_8', title: 'CÔNG TÁC VỆ SINH BÀN GIAO',
+            items: [
+              mkRow('lt8_1', 'Vệ sinh công nghiệp sau lắp đặt nội thất liền tường', 'Lau sạch keo, bụi gỗ, kiểm tra cánh tủ', '', '', '', 'gói', 1, 1500000, 1.25, '')
+            ]
+          }
+        ],
+        do_roi: [
+          {
+            secId: 'dr_1', title: 'PHÒNG KHÁCH',
+            items: [
+              mkRow('dr1_1', 'Sofa phòng khách bọc nỉ/da Microfiber', 'Khung gỗ sồi tẩm sấy, đệm mút K43', 2600, 850, 950, 'bộ', 1, 12500000, 1.35, ''),
+              mkRow('dr1_2', 'Bàn trà đôi mặt đá + Thảm trang trí', 'Khung thép sơn tĩnh điện', 1200, 420, 650, 'bộ', 1, 5500000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'dr_2', title: 'KHU THỜ',
+            items: [
+              mkRow('dr2_1', 'Ban thờ đứng gỗ Sồi + Vách CNC trang trí', 'Gỗ tự nhiên sơn màu óc chó', 1270, 1270, 610, 'bộ', 1, 8500000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'dr_3', title: 'PHÒNG BẾP',
+            items: [
+              mkRow('dr3_1', 'Bộ bàn ăn 6 ghế gỗ Sồi mặt đá Ceramic', 'Bàn 1m6 x 0.8m + 6 ghế bọc da', 1600, 750, 800, 'bộ', 1, 11500000, 1.35, '')
+            ]
+          },
+          {
+            secId: 'dr_4', title: 'PHÒNG NGỦ MASTER',
+            items: [
+              mkRow('dr4_1', 'Rèm vải 2 lớp chống nắng (Khách + Các phòng ngủ)', 'Vải Bỉ/Hàn Quốc cản sáng 90%', 8500, 2700, '', 'md', '', 950000, 1.35, 'Tính theo mét ngang cửa')
+            ]
+          },
+          {
+            secId: 'dr_5', title: 'PHỤ KIỆN CƠ BẢN',
+            items: [
+              mkRow('dr5_1', 'Đèn thả bàn ăn + Tranh decor treo tường', 'Theo phối cảnh 3D', '', '', '', 'gói', 1, 3200000, 1.30, '')
+            ]
+          },
+          {
+            secId: 'dr_6', title: 'CÔNG TÁC VỆ SINH BÀN GIAO',
+            items: [
+              mkRow('dr6_1', 'Vệ sinh hoàn thiện tổng thể trước bàn giao chìa khóa', 'Hút bụi, lau kính, bàn giao', '', '', '', 'gói', 1, 1200000, 1.25, '')
+            ]
+          }
+        ]
+      };
+    }
+
+    // ==================== CALCULATIONS & EXCEL FORMULA ENGINE ====================
+    const EXCEL_FN = {
+      SUM: (...args) => args.flat(Infinity).reduce((s, v) => s + (Number(v) || 0), 0),
+      AVERAGE: (...args) => {
+        const flat = args.flat(Infinity).map(Number).filter(v => !isNaN(v));
+        return flat.length ? flat.reduce((s, v) => s + v, 0) / flat.length : 0;
+      },
+      MIN: (...args) => Math.min(...args.flat(Infinity).map(Number)),
+      MAX: (...args) => Math.max(...args.flat(Infinity).map(Number)),
+      ROUND: (val, digits = 0) => {
+        const p = Math.pow(10, Number(digits) || 0);
+        return Math.round((Number(val) || 0) * p) / p;
+      },
+      ROUNDUP: (val, digits = 0) => {
+        const p = Math.pow(10, Number(digits) || 0);
+        return Math.ceil((Number(val) || 0) * p) / p;
+      },
+      ROUNDDOWN: (val, digits = 0) => {
+        const p = Math.pow(10, Number(digits) || 0);
+        return Math.floor((Number(val) || 0) * p) / p;
+      },
+      ABS: (val) => Math.abs(Number(val) || 0),
+      SQRT: (val) => Math.sqrt(Math.max(0, Number(val) || 0)),
+      PI: () => Math.PI,
+      IF: (cond, a, b) => (cond ? a : b)
+    };
+
+    function evalExcelFormula(raw, ctx = {}, decimals = 2) {
+      if (raw === '' || raw === null || raw === undefined) return { valid: false, value: 0, isFormula: false };
+      const str = String(raw).trim();
+      if (!str) return { valid: false, value: 0, isFormula: false };
+      const isFormula = str.startsWith('=') || /[+\-*/()]/.test(str) || /[A-Za-z_]+\s*\(/.test(str) || /\b(R|C|S|RMM|CMM|SMM|KL|GN|HS)\b/i.test(str);
+      if (!isFormula) {
+        const n = parseFloat(str.replace(/,/g, '.'));
+        return isNaN(n) ? { valid: false, value: 0, isFormula: false } : { valid: true, value: decimals !== null ? +n.toFixed(decimals) : n, isFormula: false };
+      }
+
+      let expr = str.startsWith('=') ? str.slice(1).trim() : str;
+      // Hỗ trợ dấu ; làm phân tách tham số hàm giống Excel tiếng Việt/Châu Âu
+      expr = expr.replace(/;/g, ',');
+      // Thay thế toán tử so sánh trong hàm IF(= thành ==, <> thành !=)
+      expr = expr.replace(/<>/g, '!=').replace(/(?<![<>!=])=(?!=)/g, '==');
+
+      try {
+        const scope = {
+          ...EXCEL_FN,
+          R: isNaN(ctx.wM) ? 0 : ctx.wM,
+          C: isNaN(ctx.hM) ? 0 : ctx.hM,
+          S: isNaN(ctx.dM) ? 0 : ctx.dM,
+          RMM: isNaN(ctx.wMm) ? 0 : ctx.wMm,
+          CMM: isNaN(ctx.hMm) ? 0 : ctx.hMm,
+          SMM: isNaN(ctx.dMm) ? 0 : ctx.dMm,
+          GN: Number(ctx.importPrice) || 0,
+          HS: Number(ctx.factor) || 1
+        };
+        // Cho phép gọi hàm không phân biệt hoa/thường
+        const fnNames = Object.keys(EXCEL_FN).join('|');
+        expr = expr.replace(new RegExp(`\\b(${fnNames})\\b`, 'gi'), m => m.toUpperCase());
+        expr = expr.replace(/\b(r|c|s|rmm|cmm|smm|gn|hs)\b/gi, m => m.toUpperCase());
+
+        const keys = Object.keys(scope);
+        const vals = Object.values(scope);
+        const fn = new Function(...keys, `"use strict"; return (${expr});`);
+        const res = fn(...vals);
+        if (typeof res === 'number' && isFinite(res)) {
+          return { valid: true, value: decimals !== null ? +res.toFixed(decimals) : res, isFormula: true };
+        }
+      } catch (e) {
+        // Fallback nếu là biểu thức số đơn thuần có dấu phẩy thập phân
+      }
+      return { valid: false, value: 0, isFormula };
+    }
+
+    function calcRow(row) {
+      // Rộng, Cao, Sâu nhập theo đơn vị mm -> quy đổi về mét (m) khi tính khối lượng
+      const wMm = parseFloat(row.w);
+      const hMm = parseFloat(row.h);
+      const dMm = parseFloat(row.d);
+      const wM = !isNaN(wMm) ? wMm / 1000 : NaN;
+      const hM = !isNaN(hMm) ? hMm / 1000 : NaN;
+      const dM = !isNaN(dMm) ? dMm / 1000 : NaN;
+
+      const parsedFactor = evalExcelFormula(row.factor, { wM, hM, dM, wMm, hMm, dMm }, 4);
+      const factor = parsedFactor.valid ? parsedFactor.value : (Number(row.factor) || 1);
+
+      const parsedImport = evalExcelFormula(row.importPrice, { wM, hM, dM, wMm, hMm, dMm, factor }, 0);
+      const importPrice = parsedImport.valid ? parsedImport.value : (Number(row.importPrice) || 0);
+
+      const ctx = { wM, hM, dM, wMm, hMm, dMm, importPrice, factor };
+      const parsedQty = evalExcelFormula(row.qtyManual, ctx, 2);
+      const unit = (row.unit || '').toLowerCase().trim();
+
+      let qty = 0;
+      if (parsedQty.valid) {
+        qty = parsedQty.value;
+      } else if (unit === 'm2' || unit === 'm²') {
+        if (!isNaN(wM) && !isNaN(hM)) qty = +(wM * hM).toFixed(2);
+        else if (!isNaN(wM)) qty = +wM.toFixed(2);
+      } else if (unit === 'md' || unit === 'm') {
+        qty = !isNaN(wM) ? +wM.toFixed(2) : 0;
+      } else {
+        qty = 1;
+      }
+
+      const sellPrice = Math.round(importPrice * factor);
+      const totalSell = Math.round(qty * sellPrice);
+      const totalImport = Math.round(qty * importPrice);
+      return {
+        qty,
+        isFormula: parsedQty.isFormula && parsedQty.valid,
+        isImportFormula: parsedImport.isFormula && parsedImport.valid,
+        isFactorFormula: parsedFactor.isFormula && parsedFactor.valid,
+        importPrice,
+        factor,
+        sellPrice,
+        totalSell,
+        totalImport
+      };
+    }
+
+    function calcSheetTotals(sheetKey) {
+      const sections = (currentEst?.sheetsData?.[sheetKey]) || [];
+      let totalSell = 0;
+      let totalImport = 0;
+      let itemCount = 0;
+      sections.forEach(sec => {
+        (sec.items || []).forEach(it => {
+          const c = calcRow(it);
+          totalSell += c.totalSell;
+          totalImport += c.totalImport;
+          itemCount++;
+        });
+      });
+
+      const meta = currentEst?.sheetsData?.meta || {};
+      const shipKey = sheetKey === 'cai_tao' ? 'shippingCaiTao' : sheetKey === 'lien_tuong' ? 'shippingLienTuong' : 'shippingDoRoi';
+      const supKey = sheetKey === 'cai_tao' ? 'supervisionCaiTao' : sheetKey === 'lien_tuong' ? 'supervisionLienTuong' : 'supervisionDoRoi';
+      const shipping = Number(meta[shipKey]) || 0;
+      const supervision = Number(meta[supKey]) || 0;
+
+      // Làm tròn đến 100.000đ gần nhất giống ROUND(..., -5) trong Excel
+      const roundedSell = totalSell > 0 ? Math.round(totalSell / 100000) * 100000 : 0;
+      const profit = totalSell - (totalImport + shipping + supervision);
+      const profitPct = totalSell > 0 ? (profit / totalSell) * 100 : 0;
+
+      return { totalSell, roundedSell, totalImport, shipping, supervision, profit, profitPct, itemCount };
+    }
+
+    function fmtVND(n) {
+      return Math.round(Number(n) || 0).toLocaleString('vi-VN');
+    }
+
+    // Đọc số tiền VNĐ bằng chữ
+    function docSoTienVND(so) {
+      so = Math.round(Number(so) || 0);
+      if (so === 0) return 'Không đồng';
+      const chuSo = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+      const donVi = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
+
+      function docBoBa(baSo, docKhongTram) {
+        const tram = Math.floor(baSo / 100);
+        const chuc = Math.floor((baSo % 100) / 10);
+        const dv = baSo % 10;
+        let kq = '';
+        if (tram > 0 || docKhongTram) {
+          kq += chuSo[tram] + ' trăm ';
+          if (chuc === 0 && dv > 0) kq += 'linh ';
+        }
+        if (chuc > 1) {
+          kq += chuSo[chuc] + ' mươi ';
+          if (dv === 1) kq += 'mốt ';
+          else if (dv === 5) kq += 'lăm ';
+          else if (dv > 0) kq += chuSo[dv] + ' ';
+        } else if (chuc === 1) {
+          kq += 'mười ';
+          if (dv === 5) kq += 'lăm ';
+          else if (dv > 0) kq += chuSo[dv] + ' ';
+        } else if (dv > 0) {
+          kq += chuSo[dv] + ' ';
+        }
+        return kq.trim();
+      }
+
+      let nhom = [];
+      let tmp = so;
+      while (tmp > 0) {
+        nhom.push(tmp % 1000);
+        tmp = Math.floor(tmp / 1000);
+      }
+      let out = [];
+      for (let i = nhom.length - 1; i >= 0; i--) {
+        if (nhom[i] > 0) {
+          const str = docBoBa(nhom[i], i < nhom.length - 1);
+          out.push(str + (donVi[i] ? ' ' + donVi[i] : ''));
+        }
+      }
+      const res = out.join(' ').trim();
+      return res.charAt(0).toUpperCase() + res.slice(1) + ' đồng chẵn.';
+    }
+
+    // ==================== BẢNG GIÁ GỐC DH HOME (ĐỒ GỖ & TỦ BẾP INOX) ====================
+    const BASE_PRICE_STORAGE_KEY = 'DH_HOME_BASE_PRICES_V1';
+    const BASE_PRICE_DEFAULT = [
+      // 1. MDF Melamine An Cường
+      { group: 'MDF Melamine An Cường', name: 'Tủ bếp dưới', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2350000, factor: 1.30, note: 'KT: Cao <850, sâu <600' },
+      { group: 'MDF Melamine An Cường', name: 'Tủ bếp trên', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 3600, h: 800, d: 350, importPrice: 2200000, factor: 1.30, note: 'KT: Cao <800, sâu <350' },
+      { group: 'MDF Melamine An Cường', name: 'Tủ bếp kho kịch trần', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 3600, h: 400, d: 350, importPrice: 1100000, factor: 1.50, note: 'KT: Cao <400, sâu <350' },
+      { group: 'MDF Melamine An Cường', name: 'Tủ quần áo', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 2500000, factor: 1.30, note: 'Chiều sâu tủ dưới 600' },
+      { group: 'MDF Melamine An Cường', name: 'Tủ rượu', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 1200, h: 2700, d: 400, importPrice: 2000000, factor: 1.30, note: 'Chiều sâu tủ dưới 400' },
+      { group: 'MDF Melamine An Cường', name: 'Tủ giày', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 1400, h: 2700, d: 400, importPrice: 2000000, factor: 1.30, note: 'Chiều sâu tủ dưới 400' },
+      { group: 'MDF Melamine An Cường', name: 'Kệ tivi', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 2200, h: 450, d: 400, importPrice: 2000000, factor: 1.30, note: 'Sâu <400, cao <450' },
+      { group: 'MDF Melamine An Cường', name: 'Tab đầu giường', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'chiếc', w: 500, h: 450, d: 400, importPrice: 1400000, factor: 1.30, note: 'Chiều dài dưới 600' },
+      { group: 'MDF Melamine An Cường', name: 'Giá sách', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 1200, h: 1800, d: 300, importPrice: 2000000, factor: 1.30, note: 'Chiều sâu dưới 300' },
+      { group: 'MDF Melamine An Cường', name: 'Bàn trang điểm', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 1100, h: 750, d: 450, importPrice: 1800000, factor: 1.30, note: 'Chiều cao dưới 800' },
+      { group: 'MDF Melamine An Cường', name: 'Bàn học / Bàn làm việc', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 1400, h: 750, d: 550, importPrice: 2000000, factor: 1.30, note: 'Chiều cao dưới 800' },
+      { group: 'MDF Melamine An Cường', name: 'Giường 1.6m × 2m', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'chiếc', w: 1600, h: 2000, d: 350, importPrice: 5800000, factor: 1.40, note: '1 ngăn kéo thêm 250.000đ' },
+      { group: 'MDF Melamine An Cường', name: 'Giường 1.8m × 2m', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'chiếc', w: 1800, h: 2000, d: 350, importPrice: 6100000, factor: 1.40, note: '1 ngăn kéo thêm 250.000đ' },
+      { group: 'MDF Melamine An Cường', name: 'Giường 2.2m × 2m', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'chiếc', w: 2200, h: 2000, d: 350, importPrice: 6800000, factor: 1.40, note: '1 ngăn kéo thêm 250.000đ' },
+      { group: 'MDF Melamine An Cường', name: 'Vách ốp phẳng', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 2400, h: 2700, d: 18, importPrice: 1100000, factor: 1.30, note: '' },
+      { group: 'MDF Melamine An Cường', name: 'Vách ốp nan', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'm2', w: 2400, h: 2700, d: 36, importPrice: 1400000, factor: 1.30, note: '' },
+      { group: 'MDF Melamine An Cường', name: 'Vách CNC', spec: 'MDF An Cường sơn PU trắng hoặc sơn bệt', unit: 'm2', w: 1200, h: 2700, d: 18, importPrice: 1850000, factor: 1.30, note: 'MDF sơn PU trắng hoặc sơn bệt' },
+      { group: 'MDF Melamine An Cường', name: 'Đợt trang trí', spec: 'MDF lõi xanh chống ẩm An Cường phủ Melamine', unit: 'md', w: 1200, h: 36, d: 250, importPrice: 400000, factor: 1.30, note: '' },
+
+      // 2. MDF Melamine Thái Lan
+      { group: 'MDF Melamine Thái Lan', name: 'Tủ bếp dưới', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2100000, factor: 1.30, note: 'KT: Cao <850, sâu <600' },
+      { group: 'MDF Melamine Thái Lan', name: 'Tủ bếp trên', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 3600, h: 800, d: 350, importPrice: 2000000, factor: 1.30, note: 'KT: Cao <800, sâu <350' },
+      { group: 'MDF Melamine Thái Lan', name: 'Tủ bếp kho kịch trần', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 3600, h: 400, d: 350, importPrice: 1000000, factor: 1.50, note: 'KT: Cao <400, sâu <350' },
+      { group: 'MDF Melamine Thái Lan', name: 'Tủ quần áo', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 1800000, factor: 1.40, note: 'Chiều sâu tủ dưới 600' },
+      { group: 'MDF Melamine Thái Lan', name: 'Tủ rượu', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'm2', w: 1200, h: 2700, d: 400, importPrice: 1500000, factor: 1.30, note: 'Chiều sâu tủ dưới 400' },
+      { group: 'MDF Melamine Thái Lan', name: 'Tủ giày', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'm2', w: 1400, h: 2700, d: 400, importPrice: 1500000, factor: 1.30, note: 'Chiều sâu tủ dưới 400' },
+      { group: 'MDF Melamine Thái Lan', name: 'Kệ tivi', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 2200, h: 450, d: 400, importPrice: 1600000, factor: 1.30, note: 'Sâu <400, cao <450' },
+      { group: 'MDF Melamine Thái Lan', name: 'Tab đầu giường', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'chiếc', w: 500, h: 450, d: 400, importPrice: 1200000, factor: 1.30, note: 'Chiều dài dưới 600' },
+      { group: 'MDF Melamine Thái Lan', name: 'Giá sách', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'm2', w: 1200, h: 1800, d: 300, importPrice: 1200000, factor: 1.40, note: 'Chiều sâu dưới 300' },
+      { group: 'MDF Melamine Thái Lan', name: 'Bàn trang điểm', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 1100, h: 750, d: 450, importPrice: 1400000, factor: 1.30, note: 'Chiều cao dưới 800' },
+      { group: 'MDF Melamine Thái Lan', name: 'Bàn học / Bàn làm việc', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 1400, h: 750, d: 550, importPrice: 1450000, factor: 1.30, note: 'Chiều cao dưới 800' },
+      { group: 'MDF Melamine Thái Lan', name: 'Giường 1.6m × 2m', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'chiếc', w: 1600, h: 2000, d: 350, importPrice: 5000000, factor: 1.40, note: '1 ngăn kéo thêm 250.000đ' },
+      { group: 'MDF Melamine Thái Lan', name: 'Giường 1.8m × 2m', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'chiếc', w: 1800, h: 2000, d: 350, importPrice: 5300000, factor: 1.50, note: '1 ngăn kéo thêm 250.000đ' },
+      { group: 'MDF Melamine Thái Lan', name: 'Giường 2.2m × 2m', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'chiếc', w: 2200, h: 2000, d: 350, importPrice: 6000000, factor: 1.40, note: '1 ngăn kéo thêm 250.000đ' },
+      { group: 'MDF Melamine Thái Lan', name: 'Vách ốp phẳng', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'm2', w: 2400, h: 2700, d: 18, importPrice: 1000000, factor: 1.30, note: '' },
+      { group: 'MDF Melamine Thái Lan', name: 'Vách ốp nan', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'm2', w: 2400, h: 2700, d: 36, importPrice: 1150000, factor: 1.30, note: '' },
+      { group: 'MDF Melamine Thái Lan', name: 'Vách CNC', spec: 'MDF Thái Lan sơn PU trắng hoặc sơn bệt', unit: 'm2', w: 1200, h: 2700, d: 18, importPrice: 1650000, factor: 1.30, note: 'MDF sơn PU trắng hoặc sơn bệt' },
+      { group: 'MDF Melamine Thái Lan', name: 'Đợt trang trí', spec: 'MDF chống ẩm Thái Lan phủ Melamine', unit: 'md', w: 1200, h: 36, d: 250, importPrice: 300000, factor: 2.00, note: '' },
+
+      // 3. Cánh Nhôm Kính
+      { group: 'Cánh Nhôm Kính', name: 'Tủ bếp dưới (An Cường cánh nhôm kính)', spec: 'Thùng MDF An Cường + cánh nhôm kính', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2800000, factor: 1.35, note: 'KT: Cao <850, sâu <600' },
+      { group: 'Cánh Nhôm Kính', name: 'Tủ bếp trên (An Cường cánh nhôm kính)', spec: 'Thùng MDF An Cường + cánh nhôm kính', unit: 'md', w: 3600, h: 800, d: 350, importPrice: 2800000, factor: 1.35, note: 'KT: Cao <800, sâu <350' },
+      { group: 'Cánh Nhôm Kính', name: 'Tủ quần áo (An Cường cánh nhôm kính)', spec: 'Thùng MDF An Cường + cánh nhôm kính', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 3200000, factor: 1.35, note: 'Sâu dưới 600' },
+      { group: 'Cánh Nhôm Kính', name: 'Tủ rượu (An Cường cánh nhôm kính)', spec: 'Thùng MDF An Cường + cánh nhôm kính', unit: 'm2', w: 1200, h: 2700, d: 400, importPrice: 2950000, factor: 1.35, note: 'Sâu dưới 400' },
+      { group: 'Cánh Nhôm Kính', name: 'Tủ quần áo (Thái Lan cánh nhôm kính)', spec: 'Thùng MDF Thái Lan + cánh nhôm kính', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 2650000, factor: 1.40, note: 'Sâu dưới 600' },
+
+      // 4. MDF Cánh Acrylic
+      { group: 'MDF Cánh Acrylic', name: 'Tủ bếp dưới (An Cường cánh Acrylic)', spec: 'Thùng MDF chống ẩm An Cường + cánh Acrylic', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2900000, factor: 1.30, note: 'KT: Cao <850, sâu <600' },
+      { group: 'MDF Cánh Acrylic', name: 'Tủ bếp trên (An Cường cánh Acrylic)', spec: 'Thùng MDF chống ẩm An Cường + cánh Acrylic', unit: 'md', w: 3600, h: 800, d: 350, importPrice: 2800000, factor: 1.30, note: 'KT: Cao <800, sâu <350' },
+      { group: 'MDF Cánh Acrylic', name: 'Tủ quần áo (An Cường cánh Acrylic)', spec: 'Thùng MDF chống ẩm An Cường + cánh Acrylic', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 3300000, factor: 1.30, note: 'Sâu dưới 600' },
+      { group: 'MDF Cánh Acrylic', name: 'Tủ giày (An Cường cánh Acrylic)', spec: 'Thùng MDF chống ẩm An Cường + cánh Acrylic', unit: 'm2', w: 1400, h: 2700, d: 400, importPrice: 3200000, factor: 1.30, note: 'Sâu dưới 400' },
+
+      // 5. Thùng Nhựa Trắng
+      { group: 'Thùng Nhựa Trắng', name: 'Tủ bếp dưới (Thùng nhựa, cánh An Cường)', spec: 'Thùng nhựa trắng chống nước + cánh ván An Cường', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2200000, factor: 1.30, note: 'KT: Cao <850, sâu <600' },
+      { group: 'Thùng Nhựa Trắng', name: 'Tủ bếp trên (Thùng nhựa, cánh An Cường)', spec: 'Thùng nhựa trắng + cánh ván An Cường', unit: 'md', w: 3600, h: 800, d: 350, importPrice: 2200000, factor: 1.30, note: 'KT: Cao <800, sâu <350' },
+      { group: 'Thùng Nhựa Trắng', name: 'Tủ bếp dưới (Thùng nhựa, cánh Acrylic)', spec: 'Thùng nhựa trắng chống nước + cánh Acrylic', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 3100000, factor: 1.30, note: 'KT: Cao <850, sâu <600' },
+
+      // 6. Hàng Phun Sơn Cao Cấp / Veneer
+      { group: 'Sơn PU / Veneer', name: 'Tủ bếp dưới (An Cường cánh soi huỳnh)', spec: 'Thùng MDF Melamine An Cường, cánh soi huỳnh sơn PU', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 2900000, factor: 1.30, note: 'Tạo dáng theo mẫu' },
+      { group: 'Sơn PU / Veneer', name: 'Tủ quần áo (An Cường cánh soi huỳnh)', spec: 'Thùng MDF Melamine An Cường, cánh soi huỳnh sơn PU', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 3050000, factor: 1.30, note: 'Sâu dưới 600' },
+      { group: 'Sơn PU / Veneer', name: 'Tủ bếp dưới (Veneer Óc Chó sơn PU)', spec: 'Thùng MDF phủ Veneer óc chó phun PU, cánh soi huỳnh', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 3800000, factor: 1.30, note: 'Sâu <600' },
+      { group: 'Sơn PU / Veneer', name: 'Tủ quần áo (Veneer Óc Chó sơn PU)', spec: 'Thùng MDF phủ Veneer óc chó phun PU, cánh soi huỳnh', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 3800000, factor: 1.30, note: 'Sâu dưới 600' },
+      { group: 'Sơn PU / Veneer', name: 'Tủ bếp dưới (Veneer Sồi sơn PU)', spec: 'Thùng MDF phủ Veneer sồi phun PU, cánh soi huỳnh', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 3300000, factor: 1.30, note: 'Sâu <600' },
+      { group: 'Sơn PU / Veneer', name: 'Tủ quần áo (Veneer Sồi sơn PU)', spec: 'Thùng MDF phủ Veneer sồi phun PU, cánh soi huỳnh', unit: 'm2', w: 2000, h: 2700, d: 600, importPrice: 3420000, factor: 1.30, note: 'Sâu dưới 600' },
+
+      // 7. Tủ Bếp Inox Cánh Kính
+      { group: 'Tủ Bếp Inox Cánh Kính', name: 'Tủ bếp dưới Inox cánh kính', spec: 'Thùng Inox 2 lớp, hậu 1 & đáy 1 lớp, cánh kính cường lực', unit: 'md', w: 3600, h: 850, d: 600, importPrice: 4500000, factor: 1.30, note: 'Chưa gồm phụ kiện & VAT' },
+      { group: 'Tủ Bếp Inox Cánh Kính', name: 'Tủ bếp trên Inox cánh kính', spec: 'Thùng Inox 2 lớp, hậu 1 & đáy 1 lớp, cánh kính cường lực', unit: 'md', w: 3600, h: 800, d: 350, importPrice: 4000000, factor: 1.30, note: 'Chưa gồm phụ kiện & VAT' },
+      { group: 'Tủ Bếp Inox Cánh Kính', name: 'Tủ bếp kho kịch trần Inox', spec: 'Thùng Inox 2 lớp, cánh kính cường lực', unit: 'md', w: 3600, h: 400, d: 350, importPrice: 2500000, factor: 1.30, note: 'KT: Cao <400, sâu <350' },
+      { group: 'Tủ Bếp Inox Cánh Kính', name: 'Tủ lạnh Inox cánh kính', spec: 'Thùng Inox 2 lớp, cánh kính cường lực', unit: 'md', w: 900, h: 2400, d: 600, importPrice: 4200000, factor: 1.30, note: 'Sâu tủ dưới 600' },
+      { group: 'Tủ Bếp Inox Cánh Kính', name: 'Tủ kho Inox cánh kính', spec: 'Thùng Inox 2 lớp, cánh kính cường lực', unit: 'm2', w: 600, h: 2200, d: 600, importPrice: 4800000, factor: 1.30, note: 'Sâu tủ dưới 600' },
+      { group: 'Tủ Bếp Inox Cánh Kính', name: 'Hồi tủ lạnh Inox', spec: 'Inox 2 lớp đồng bộ', unit: 'm2', w: 600, h: 2400, d: 20, importPrice: 1500000, factor: 1.30, note: '' }
+    ];
+
+    let basePriceList = [];
+    let basePriceGroupFilter = 'ALL';
+    let basePriceSearch = '';
+
+    function loadBasePrices() {
+      try {
+        const raw = localStorage.getItem(BASE_PRICE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            basePriceList = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      basePriceList = BASE_PRICE_DEFAULT.map((it, i) => ({ id: 'bp_' + (i + 1), ...it }));
+    }
+
+    function saveBasePrices() {
+      try {
+        localStorage.setItem(BASE_PRICE_STORAGE_KEY, JSON.stringify(basePriceList));
+      } catch (e) {}
+    }
+
+    function resetBasePricesToDefault() {
+      if (!confirm('Khôi phục toàn bộ Bảng Giá Gốc chuẩn DH Home?')) return;
+      basePriceList = BASE_PRICE_DEFAULT.map((it, i) => ({ id: 'bp_' + (i + 1), ...it }));
+      saveBasePrices();
+      renderAll();
+      showToast('↺ Đã khôi phục Bảng Giá Gốc chuẩn DH Home!');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ==================== STATE LOADING & SYNC ====================
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          estimations = Array.isArray(appState.estimationData) ? appState.estimationData : [];
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      if (!appState) appState = { estimationData: [] };
+      if (!estimations.length) {
+        const fallback = {
+          id: 81001,
+          projectName: 'A. TIẾN - MAI DỊCH, CẦU GIẤY',
+          owner: 'Ngọc',
+          deadline: '2026-12-30',
+          status: 'Đang bóc tách',
+          items: []
+        };
+        estimations.push(fallback);
+        appState.estimationData = estimations;
+      }
+
+      const params = new URLSearchParams(location.search);
+      const reqId = Number(params.get('estId'));
+      currentEst = estimations.find(e => Number(e.id) === reqId) || estimations[0];
+
+      // Ensure 4-sheet data exists
+      if (!currentEst.sheetsData || !currentEst.sheetsData.cai_tao) {
+        currentEst.sheetsData = buildExcelStandardTemplate(currentEst);
+        currentEst.sheetsData.dimUnitMm = true;
+      } else if (!currentEst.sheetsData.dimUnitMm) {
+        // Tự động quy đổi dữ liệu cũ từ mét sang mm (nếu giá trị < 100)
+        ['cai_tao', 'lien_tuong', 'do_roi'].forEach(sk => {
+          (currentEst.sheetsData[sk] || []).forEach(sec => {
+            (sec.items || []).forEach(it => {
+              ['w', 'h', 'd'].forEach(dim => {
+                const v = parseFloat(it[dim]);
+                if (!isNaN(v) && v > 0 && v < 100) {
+                  it[dim] = Math.round(v * 1000);
+                }
+              });
+            });
+          });
+        });
+        currentEst.sheetsData.dimUnitMm = true;
+      }
+      renderProjectSelect();
+      renderAll();
+    }
+
+    function renderProjectSelect() {
+      const sel = document.getElementById('projectSelect');
+      sel.innerHTML = estimations.map(e =>
+        `<option value="${e.id}" ${Number(e.id) === Number(currentEst.id) ? 'selected' : ''}>${escapeHtml(e.name || e.projectName || e.project || 'Công trình')} (${escapeHtml(e.qsStaff || e.owner || 'Dự toán')})</option>`
+      ).join('');
+      sel.onchange = () => {
+        const id = Number(sel.value);
+        currentEst = estimations.find(e => Number(e.id) === id) || estimations[0];
+        if (!currentEst.sheetsData || !currentEst.sheetsData.cai_tao) {
+          currentEst.sheetsData = buildExcelStandardTemplate(currentEst);
+        }
+        renderAll();
+      };
+    }
+
+    function saveAndSyncToMainApp(silent = false) {
+      if (!currentEst) return;
+      const tCT = calcSheetTotals('cai_tao');
+      const tLT = calcSheetTotals('lien_tuong');
+      const tDR = calcSheetTotals('do_roi');
+
+      // Đồng bộ sang mảng est.items (đơn vị Triệu VNĐ) để Tab 6 Dự Toán & Tab 9 Tài Chính hiển thị chính xác
+      currentEst.items = [
+        {
+          id: Number(currentEst.id) * 10 + 1,
+          name: `I. Hạng mục Cải tạo thô (${tCT.itemCount} đầu việc)`,
+          unit: 'gói',
+          qty: 1,
+          costPrice: +( (tCT.totalImport + tCT.shipping + tCT.supervision) / 1e6 ).toFixed(2),
+          sellPrice: +( tCT.roundedSell / 1e6 ).toFixed(2),
+          vendor: 'Đội thi công thô',
+          done: false
+        },
+        {
+          id: Number(currentEst.id) * 10 + 2,
+          name: `II. Hạng mục Nội thất liền tường (${tLT.itemCount} đầu việc)`,
+          unit: 'gói',
+          qty: 1,
+          costPrice: +( (tLT.totalImport + tLT.shipping + tLT.supervision) / 1e6 ).toFixed(2),
+          sellPrice: +( tLT.roundedSell / 1e6 ).toFixed(2),
+          vendor: 'Xưởng nội thất',
+          done: false
+        },
+        {
+          id: Number(currentEst.id) * 10 + 3,
+          name: `III. Hạng mục Đồ rời (${tDR.itemCount} đầu việc)`,
+          unit: 'gói',
+          qty: 1,
+          costPrice: +( (tDR.totalImport + tDR.shipping + tDR.supervision) / 1e6 ).toFixed(2),
+          sellPrice: +( tDR.roundedSell / 1e6 ).toFixed(2),
+          vendor: 'NCC Đồ rời',
+          done: false
+        }
+      ];
+
+      appState.estimationData = estimations;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('localStorage save error:', e);
+      }
+
+      if (bcChannel) {
+        bcChannel.postMessage({
+          fromQuotationApp: true,
+          estimationData: estimations,
+          updatedEstId: currentEst.id,
+          ts: Date.now()
+        });
+      }
+      if (!silent) {
+        showToast('✅ Đã lưu 4 sheet & đồng bộ tổng sang Tab 6 Dự Toán!');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    const PROJECT_PRESETS = [
+      {
+        id: 'full_chung_cu',
+        icon: '🏢',
+        title: 'Chung Cư Trọn Gói (Cải tạo thô + Nội thất + Đồ rời)',
+        badge: 'Đầy đủ 3 phần',
+        desc: 'Phù hợp căn hộ cần cải tạo lại mặt bằng, điện nước, trần sơn và làm mới toàn bộ nội thất liền tường + đồ rời.',
+        sheets: ['Cải tạo thô', 'Nội thất liền tường', 'Đồ rời'],
+        apply: (est) => buildExcelStandardTemplate(est)
+      },
+      {
+        id: 'only_cai_tao',
+        icon: '🧱',
+        title: 'Chỉ Cải Tạo & Hoàn Thiện Thô',
+        badge: 'Chỉ Sheet Cải tạo',
+        desc: 'Phù hợp nhà cải tạo phần thô hoặc căn hộ bàn giao thô: Phá dỡ, Xây trát, Chống thấm, Ốp lát, Điện nước, Điều hòa, Thạch cao, Sơn bả, Cửa.',
+        sheets: ['Cải tạo thô (Đầy đủ 7 nhóm)', 'Nội thất: 0đ', 'Đồ rời: 0đ'],
+        apply: (est) => {
+          const tpl = buildExcelStandardTemplate(est);
+          tpl.lien_tuong = [];
+          tpl.do_roi = [];
+          tpl.meta.shippingLienTuong = 0;
+          tpl.meta.supervisionLienTuong = 0;
+          tpl.meta.shippingDoRoi = 0;
+          tpl.meta.supervisionDoRoi = 0;
+          return tpl;
+        }
+      },
+      {
+        id: 'only_noi_that',
+        icon: '🪵',
+        title: 'Chỉ Nội Thất (Liền tường + Đồ rời)',
+        badge: 'Không cải tạo thô',
+        desc: 'Phù hợp căn hộ chủ đầu tư đã hoàn thiện cơ bản (sàn, trần, tường, điện nước): Tập trung tủ bếp, tủ áo, giường, kệ tivi, sofa, bàn ăn, rèm.',
+        sheets: ['Cải tạo thô: 0đ', 'Nội thất liền tường', 'Đồ rời'],
+        apply: (est) => {
+          const tpl = buildExcelStandardTemplate(est);
+          tpl.cai_tao = [];
+          tpl.meta.shippingCaiTao = 0;
+          tpl.meta.supervisionCaiTao = 0;
+          return tpl;
+        }
+      },
+      {
+        id: 'nha_pho_inox',
+        icon: '🏡',
+        title: 'Nhà Phố / Biệt Thự Cao Cấp (Cải tạo + Nội thất + Tủ bếp Inox)',
+        badge: 'Cao cấp DH Home',
+        desc: 'Gói nâng cao dùng Tủ bếp Inox cánh kính (thùng Inox 2 lớp), bổ sung tủ rượu cánh nhôm kính, vách ốp nan và nội thất phòng ngủ Master.',
+        sheets: ['Cải tạo thô', 'Nội thất (Tủ bếp Inox)', 'Đồ rời cao cấp'],
+        apply: (est) => {
+          const tpl = buildExcelStandardTemplate(est);
+          // Nâng cấp phòng bếp sang Tủ bếp Inox cánh kính DH Home
+          const bep = tpl.lien_tuong.find(s => s.title.includes('BẾP'));
+          if (bep) {
+            bep.items = [
+              { id: 'nx_1', name: 'Tủ bếp dưới Inox cánh kính', spec: 'Thùng Inox 2 lớp, hậu 1 & đáy 1 lớp, cánh kính cường lực', w: 4200, h: 850, d: 600, unit: 'md', qtyManual: '', importPrice: 4500000, factor: 1.30, note: 'Chưa gồm phụ kiện & VAT', img: '' },
+              { id: 'nx_2', name: 'Tủ bếp trên Inox cánh kính', spec: 'Thùng Inox 2 lớp, hậu 1 & đáy 1 lớp, cánh kính cường lực', w: 4200, h: 800, d: 350, unit: 'md', qtyManual: '', importPrice: 4000000, factor: 1.30, note: 'Chưa gồm phụ kiện & VAT', img: '' },
+              { id: 'nx_3', name: 'Tủ lạnh + Tủ kho Inox cánh kính', spec: 'Thùng Inox 2 lớp đồng bộ', w: 1200, h: 2400, d: 600, unit: 'md', qtyManual: '', importPrice: 4200000, factor: 1.30, note: '', img: '' },
+              { id: 'nx_4', name: 'Đá bàn bếp Vicostone + Kính ốp bếp cường lực', spec: 'Đá dày 18mm + Kính 8mm Hải Long', w: 4200, h: '', d: '', unit: 'md', qtyManual: '', importPrice: 2620000, factor: 1.30, note: '', img: '' }
+            ];
+          }
+          return tpl;
+        }
+      },
+      {
+        id: 'van_phong_showroom',
+        icon: '🏛️',
+        title: 'Văn Phòng / Showroom / Cửa Hàng',
+        badge: 'Thương mại',
+        desc: 'Cải tạo thô (Vách kính cường lực, Trần thạch cao, Sàn thảm/gỗ, Điện mạng) + Quầy lễ tân, Tủ hồ sơ, Bàn họp + Ghế văn phòng, Sofa tiếp khách.',
+        sheets: ['Cải tạo văn phòng', 'Nội thất quầy & tủ', 'Bàn ghế rời'],
+        apply: (est) => {
+          const tpl = buildExcelStandardTemplate(est);
+          tpl.cai_tao = [
+            {
+              secId: 'vp_ct1', title: 'I. VÁCH KÍNH, TRẦN & SÀN VĂN PHÒNG',
+              items: [
+                { id: 'vp1', name: 'Vách kính cường lực 10mm khung nhôm định hình', spec: 'Kính Hải Long 10mm + nẹp sập nhôm đen', w: 8500, h: 2800, d: '', unit: 'm2', qtyManual: '', importPrice: 780000, factor: 1.30, note: '', img: '' },
+                { id: 'vp2', name: 'Trần thạch cao thả / phẳng + Sơn bả tường', spec: 'Khung Vĩnh Tường, sơn Dulux trắng sứ', w: 95000, h: '', d: '', unit: 'm2', qtyManual: '95', importPrice: 245000, factor: 1.30, note: '', img: '' },
+                { id: 'vp3', name: 'Trải thảm tấm văn phòng / Sàn gỗ công nghiệp', spec: 'Thảm đế cao su / Sàn 12mm chống xước AC4', w: 95000, h: '', d: '', unit: 'm2', qtyManual: '95', importPrice: 280000, factor: 1.30, note: '', img: '' }
+              ]
+            },
+            {
+              secId: 'vp_ct2', title: 'II. HỆ THỐNG ĐIỆN, ĐÈN LED & MẠNG LAN',
+              items: [
+                { id: 'vp4', name: 'Thi công điện ổ cắm sàn, đèn LED thanh & dây mạng LAN', spec: 'Dây Trần Phú, ống ghen, tủ điện phân nhánh', w: '', h: '', d: '', unit: 'gói', qtyManual: '1', importPrice: 18500000, factor: 1.30, note: '', img: '' }
+              ]
+            }
+          ];
+          tpl.lien_tuong = [
+            {
+              secId: 'vp_lt1', title: 'KHU LỄ TÂN & LOGO',
+              items: [
+                { id: 'vplt1', name: 'Quầy lễ tân cong/thẳng + Mặt đá nhân tạo', spec: 'MDF lõi xanh An Cường phủ Melamine + đèn LED hắt', w: 2800, h: 1050, d: 600, unit: 'md', qtyManual: '', importPrice: 3200000, factor: 1.35, note: '', img: '' },
+                { id: 'vplt2', name: 'Vách backdrop logo công ty (Lam sóng + Alu/Mica phát sáng)', spec: 'Theo phối cảnh 3D nhận diện thương hiệu', w: 3600, h: 2800, d: 50, unit: 'm2', qtyManual: '', importPrice: 1250000, factor: 1.35, note: '', img: '' }
+              ]
+            },
+            {
+              secId: 'vp_lt2', title: 'PHÒNG LÀM VIỆC & PHÒNG HỌP',
+              items: [
+                { id: 'vplt3', name: 'Hệ tủ hồ sơ kịch trần có khóa', spec: 'MDF lõi xanh chống ẩm An Cường', w: 4200, h: 2700, d: 400, unit: 'm2', qtyManual: '', importPrice: 2000000, factor: 1.30, note: '', img: '' },
+                { id: 'vplt4', name: 'Cụm bàn làm việc 8 chỗ + Vách ngăn nỉ/gỗ', spec: 'Mặt MDF An Cường 25mm + Chân sắt sơn tĩnh điện', w: 4800, h: 750, d: 1200, unit: 'md', qtyManual: '', importPrice: 2400000, factor: 1.30, note: '', img: '' }
+              ]
+            }
+          ];
+          tpl.do_roi = [
+            {
+              secId: 'vp_dr1', title: 'NỘI THẤT RỜI VĂN PHÒNG',
+              items: [
+                { id: 'vpdr1', name: 'Bàn họp lớn 3m2 + 10 ghế chân quỳ lưới', spec: 'Mặt gỗ MDF An Cường + chân sắt sơn tĩnh điện', w: 3200, h: 750, d: 1200, unit: 'bộ', qtyManual: '1', importPrice: 16500000, factor: 1.30, note: '', img: '' },
+                { id: 'vpdr2', name: 'Ghế xoay nhân viên lưng lưới (8 chiếc)', spec: 'Tay gập, piston nâng hạ chuẩn BIFMA', w: '', h: '', d: '', unit: 'cái', qtyManual: '8', importPrice: 1350000, factor: 1.30, note: '', img: '' },
+                { id: 'vpdr3', name: 'Rèm cuốn văn phòng chống nắng', spec: 'Vải phủ nhựa cản sáng 100%', w: 8000, h: 2600, d: '', unit: 'm2', qtyManual: '', importPrice: 320000, factor: 1.30, note: '', img: '' }
+              ]
+            }
+          ];
+          return tpl;
+        }
+      }
+    ];
+
+    function openPresetModal() {
+      const body = document.getElementById('presetModalBody');
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+          ${PROJECT_PRESETS.map(p => `
+            <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                  <span style="font-size:20px;">${p.icon}</span>
+                  <span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.15);color:var(--accent);font-weight:700;">${escapeHtml(p.badge)}</span>
+                </div>
+                <div style="font-weight:700;font-size:13.5px;color:var(--text);margin-bottom:6px;">${escapeHtml(p.title)}</div>
+                <div style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:8px;">${escapeHtml(p.desc)}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  ${p.sheets.map(s => `<span style="font-size:11px;padding:2px 6px;border-radius:4px;background:var(--panel);border:1px solid var(--border);color:#cbd5e1;">${escapeHtml(s)}</span>`).join('')}
+                </div>
+              </div>
+              <button class="btn btn-amber" style="width:100%;justify-content:center;" onclick="applyPresetTemplate('${p.id}')">📥 Áp Dụng Mẫu Này</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('templatePresetModal').classList.add('open');
+    }
+
+    function closePresetModal() {
+      document.getElementById('templatePresetModal').classList.remove('open');
+    }
+
+    function applyPresetTemplate(presetId) {
+      const preset = PROJECT_PRESETS.find(p => p.id === presetId);
+      if (!preset) return;
+      if (!confirm(`Áp dụng mẫu "${preset.title}" cho công trình hiện tại? (Sẽ thay thế các hạng mục hiện có trong 3 sheet chi tiết)`)) return;
+      currentEst.sheetsData = preset.apply(currentEst);
+      currentEst.sheetsData.dimUnitMm = true;
+      closePresetModal();
+      renderAll();
+      saveAndSyncToMainApp(true);
+      showToast(`✨ Đã nạp mẫu: ${preset.title}`);
+    }
+
+    function toggleCustomerMode() {
+      document.body.classList.toggle('customer-mode');
+      const isCust = document.body.classList.contains('customer-mode');
+      const btn = document.getElementById('btnCustomerMode');
+      btn.textContent = isCust ? '🔓 Thoát Chế Độ Khách Hàng' : '👁️ Chế độ Khách Hàng';
+      btn.classList.toggle('btn-primary', isCust);
+    }
+
+    function printQuotation(printAll = true) {
+      const orientEl = document.getElementById('printOrientation');
+      const orient = orientEl ? orientEl.value : 'landscape';
+      const smartPack = document.getElementById('smartPackPrint')?.checked !== false;
+      const dynStyle = document.getElementById('dynamicPageOrientationStyle');
+      if (dynStyle) {
+        dynStyle.textContent = `@page { size: A4 ${orient}; margin: 8mm; }`;
+      }
+      document.body.classList.toggle('print-portrait', orient === 'portrait');
+      document.body.classList.toggle('smart-pack', smartPack);
+
+      const wasCust = document.body.classList.contains('customer-mode');
+      if (!wasCust) document.body.classList.add('customer-mode');
+      if (printAll) {
+        document.body.classList.add('printing-all');
+        const printArea = document.getElementById('printAllArea');
+        const parts = [renderTongHopSheet()];
+        let hasFirstDetail = false;
+        const addPart = (key, heading) => {
+          const t = calcSheetTotals(key);
+          if (t.itemCount === 0) return; // Bỏ qua sheet trống (VD: mẫu Chỉ cải tạo thô hoặc Chỉ nội thất)
+          const cls = hasFirstDetail ? 'print-sheet-break' : 'print-sheet-break first-detail-break';
+          hasFirstDetail = true;
+          parts.push(`<div class="${cls}"><div class="print-sheet-title">${heading}</div>${renderDetailSheet(key)}</div>`);
+        };
+        addPart('cai_tao', 'PHẦN I: CHI TIẾT CẢI TẠO THÔ');
+        addPart('lien_tuong', 'PHẦN II: CHI TIẾT NỘI THẤT LIỀN TƯỜNG');
+        addPart('do_roi', 'PHẦN III: CHI TIẾT NỘI THẤT ĐỒ RỜI');
+        printArea.innerHTML = parts.join('');
+      } else {
+        document.body.classList.remove('printing-all');
+      }
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('printing-all', 'print-portrait', 'smart-pack');
+        document.getElementById('printAllArea').innerHTML = '';
+        if (!wasCust) document.body.classList.remove('customer-mode');
+      }, 150);
+    }
+
+    // ==================== RENDERING ====================
+    function switchSheet(sheetKey) {
+      activeSheet = sheetKey;
+      document.querySelectorAll('.sheet-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sheet === sheetKey);
+      });
+      renderActiveSheet();
+    }
+
+    function renderAll() {
+      updateBadgesAndKPIs();
+      renderActiveSheet();
+    }
+
+    function updateBadgesAndKPIs() {
+      const tCT = calcSheetTotals('cai_tao');
+      const tLT = calcSheetTotals('lien_tuong');
+      const tDR = calcSheetTotals('do_roi');
+
+      document.getElementById('badge-cai_tao').textContent = tCT.itemCount;
+      document.getElementById('badge-lien_tuong').textContent = tLT.itemCount;
+      document.getElementById('badge-do_roi').textContent = tDR.itemCount;
+      const bpBadge = document.getElementById('badge-gia_goc');
+      if (bpBadge) bpBadge.textContent = basePriceList.length;
+
+      const grandRounded = tCT.roundedSell + tLT.roundedSell + tDR.roundedSell;
+      const grandSell = tCT.totalSell + tLT.totalSell + tDR.totalSell;
+      const grandCost = (tCT.totalImport + tCT.shipping + tCT.supervision)
+                      + (tLT.totalImport + tLT.shipping + tLT.supervision)
+                      + (tDR.totalImport + tDR.shipping + tDR.supervision);
+      const grandProfit = grandSell - grandCost;
+      const grandPct = grandSell > 0 ? (grandProfit / grandSell) * 100 : 0;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label">I. Cải Tạo Thô (Làm tròn)</div>
+          <div class="kpi-val text-accent">${fmtVND(tCT.roundedSell)} đ</div>
+          <div class="kpi-sub">${tCT.itemCount} hạng mục • Gốc: ${fmtVND(tCT.totalSell)} đ</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">II. Nội Thất Liền Tường (Làm tròn)</div>
+          <div class="kpi-val text-accent">${fmtVND(tLT.roundedSell)} đ</div>
+          <div class="kpi-sub">${tLT.itemCount} hạng mục • Gốc: ${fmtVND(tLT.totalSell)} đ</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">III. Nội Thất Đồ Rời (Làm tròn)</div>
+          <div class="kpi-val text-accent">${fmtVND(tDR.roundedSell)} đ</div>
+          <div class="kpi-sub">${tDR.itemCount} hạng mục • Gốc: ${fmtVND(tDR.totalSell)} đ</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">TỔNG GIÁ TRỊ BÁO GIÁ (3 PHẦN)</div>
+          <div class="kpi-val text-green">${fmtVND(grandRounded)} đ</div>
+          <div class="kpi-sub">≈ ${(grandRounded / 1e6).toFixed(2)} Triệu VNĐ</div>
+        </div>
+        <div class="kpi-box internal-only" style="background:var(--cost-bg);border-color:var(--cost-border);">
+          <div class="kpi-label">LỢI NHUẬN NỘI BỘ DỰ KIẾN</div>
+          <div class="kpi-val text-amber">${fmtVND(grandProfit)} đ (${grandPct.toFixed(1)}%)</div>
+          <div class="kpi-sub">Tổng chi phí nhập + VC + GS: ${fmtVND(grandCost)} đ</div>
+        </div>
+      `;
+    }
+
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    function resizeAllTextareas() {
+      document.querySelectorAll('textarea.auto-wrap').forEach(autoResizeTextarea);
+    }
+
+    function renderActiveSheet() {
+      const container = document.getElementById('sheetContent');
+      if (activeSheet === 'tong_hop') {
+        container.innerHTML = renderTongHopSheet();
+      } else if (activeSheet === 'gia_goc') {
+        container.innerHTML = renderBasePriceSheet();
+      } else {
+        container.innerHTML = renderDetailSheet(activeSheet);
+      }
+      requestAnimationFrame(resizeAllTextareas);
+    }
+    window.addEventListener('resize', resizeAllTextareas);
+
+    function updateMeta(field, val) {
+      currentEst.sheetsData.meta[field] = val;
+      if (field.startsWith('shipping') || field.startsWith('supervision')) {
+        updateBadgesAndKPIs();
+        renderActiveSheet();
+      }
+    }
+
+    // ==================== SHEET 1: TỔNG HỢP ====================
+    function renderTongHopSheet() {
+      const meta = currentEst.sheetsData.meta || {};
+      const tCT = calcSheetTotals('cai_tao');
+      const tLT = calcSheetTotals('lien_tuong');
+      const tDR = calcSheetTotals('do_roi');
+      const grandTotal = tCT.roundedSell + tLT.roundedSell + tDR.roundedSell;
+      const grandRaw = tCT.totalSell + tLT.totalSell + tDR.totalSell;
+
+      const dot1 = Math.round(grandTotal * 0.35);
+      const dot2 = Math.round(grandTotal * 0.35);
+      const dot3 = Math.round(grandTotal * 0.20);
+      const dot4 = grandTotal - dot1 - dot2 - dot3; // Đảm bảo tổng khít 100%
+
+      return `
+        <div class="card summary-page-wrapper">
+          <div class="summary-header">
+            <div>
+              <input type="text" value="${escapeHtml(meta.companyName || '')}" oninput="updateMeta('companyName', this.value)" style="font-weight:800;font-size:15px;width:100%;margin-bottom:6px;color:var(--accent);">
+              <input type="text" value="${escapeHtml(meta.companyInfo || '')}" oninput="updateMeta('companyInfo', this.value)" style="width:100%;color:var(--muted);">
+            </div>
+            <div class="form-grid">
+              <label>Tên khách hàng:</label>
+              <input type="text" value="${escapeHtml(meta.customerName || '')}" oninput="updateMeta('customerName', this.value)">
+              <label>Số điện thoại:</label>
+              <input type="text" value="${escapeHtml(meta.phone || '')}" oninput="updateMeta('phone', this.value)" placeholder="09xx...">
+              <label>Địa chỉ công trình:</label>
+              <input type="text" value="${escapeHtml(meta.address || '')}" oninput="updateMeta('address', this.value)">
+              <label>Ngày lập / Mã BG:</label>
+              <div style="display:flex;gap:6px;">
+                <input type="date" value="${escapeHtml(meta.quoteDate || '')}" oninput="updateMeta('quoteDate', this.value)" style="flex:1;">
+                <input type="text" value="${escapeHtml(meta.quoteCode || '')}" oninput="updateMeta('quoteCode', this.value)" style="width:100px;">
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-title">BẢNG TỔNG HỢP GIÁ TRỊ THI CÔNG</div>
+
+          <div class="table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">STT</th>
+                  <th>HẠNG MỤC CÔNG VIỆC</th>
+                  <th style="width:120px;">SỐ ĐẦU VIỆC</th>
+                  <th style="width:190px;">THÀNH TIỀN (GỐC)</th>
+                  <th style="width:210px;">GIÁ TRỊ BÁO GIÁ (LÀM TRÒN)</th>
+                  <th class="col-cost" style="width:180px;">CHI PHÍ NHẬP + VC/GS</th>
+                  <th class="col-cost" style="width:170px;">LÃI DỰ KIẾN</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="item-row" style="cursor:pointer;" onclick="switchSheet('cai_tao')">
+                  <td class="center bold">I</td>
+                  <td class="bold text-accent">HẠNG MỤC CẢI TẠO THÔ <span class="no-print" style="font-size:11px;color:var(--muted);font-weight:400;">(Click để xem chi tiết Sheet 2)</span></td>
+                  <td class="center">${tCT.itemCount}</td>
+                  <td class="num">${fmtVND(tCT.totalSell)}</td>
+                  <td class="num bold">${fmtVND(tCT.roundedSell)}</td>
+                  <td class="num col-cost">${fmtVND(tCT.totalImport + tCT.shipping + tCT.supervision)}</td>
+                  <td class="num col-cost text-amber">${fmtVND(tCT.profit)} (${tCT.profitPct.toFixed(1)}%)</td>
+                </tr>
+                <tr class="item-row" style="cursor:pointer;" onclick="switchSheet('lien_tuong')">
+                  <td class="center bold">II</td>
+                  <td class="bold text-accent">HẠNG MỤC NỘI THẤT LIỀN TƯỜNG <span class="no-print" style="font-size:11px;color:var(--muted);font-weight:400;">(Click để xem chi tiết Sheet 3)</span></td>
+                  <td class="center">${tLT.itemCount}</td>
+                  <td class="num">${fmtVND(tLT.totalSell)}</td>
+                  <td class="num bold">${fmtVND(tLT.roundedSell)}</td>
+                  <td class="num col-cost">${fmtVND(tLT.totalImport + tLT.shipping + tLT.supervision)}</td>
+                  <td class="num col-cost text-amber">${fmtVND(tLT.profit)} (${tLT.profitPct.toFixed(1)}%)</td>
+                </tr>
+                <tr class="item-row" style="cursor:pointer;" onclick="switchSheet('do_roi')">
+                  <td class="center bold">III</td>
+                  <td class="bold text-accent">HẠNG MỤC PHẦN ĐỒ RỜI <span class="no-print" style="font-size:11px;color:var(--muted);font-weight:400;">(Click để xem chi tiết Sheet 4)</span></td>
+                  <td class="center">${tDR.itemCount}</td>
+                  <td class="num">${fmtVND(tDR.totalSell)}</td>
+                  <td class="num bold">${fmtVND(tDR.roundedSell)}</td>
+                  <td class="num col-cost">${fmtVND(tDR.totalImport + tDR.shipping + tDR.supervision)}</td>
+                  <td class="num col-cost text-amber">${fmtVND(tDR.profit)} (${tDR.profitPct.toFixed(1)}%)</td>
+                </tr>
+                <tr style="background:#0f172a;">
+                  <td colspan="3" class="num bold" style="font-size:14px;">TỔNG CỘNG GIÁ TRỊ THANH TOÁN (VNĐ)</td>
+                  <td class="num bold">${fmtVND(grandRaw)}</td>
+                  <td class="num bold text-green" style="font-size:16px;">${fmtVND(grandTotal)}</td>
+                  <td class="num col-cost bold">${fmtVND((tCT.totalImport + tCT.shipping + tCT.supervision) + (tLT.totalImport + tLT.shipping + tLT.supervision) + (tDR.totalImport + tDR.shipping + tDR.supervision))}</td>
+                  <td class="num col-cost bold text-amber">${fmtVND(tCT.profit + tLT.profit + tDR.profit)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bang-chu-box">
+            <strong>BẰNG CHỮ:</strong> <span class="text-green bold">${escapeHtml(docSoTienVND(grandTotal))}</span>
+          </div>
+
+          <div class="bottom-summary-grid">
+            <div class="card" style="margin:0;">
+              <h3 style="margin:0 0 10px;font-size:14px;color:var(--accent);">💳 TIẾN ĐỘ THANH TOÁN (4 ĐỢT CHUẨN)</h3>
+              <table class="summary-table" style="min-width:100%;">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">Đợt</th>
+                    <th style="width:65px;">Tỷ lệ</th>
+                    <th>Điều kiện thanh toán</th>
+                    <th style="width:140px;">Số tiền (VNĐ)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="center bold">Đợt 1</td><td class="center bold">35%</td><td>Tạm ứng ngay khi ký hợp đồng &amp; triển khai phần thô</td><td class="num bold">${fmtVND(dot1)}</td></tr>
+                  <tr><td class="center bold">Đợt 2</td><td class="center bold">35%</td><td>Khi đủ điều kiện thi công hạng mục nội thất (trần, sàn...)</td><td class="num bold">${fmtVND(dot2)}</td></tr>
+                  <tr><td class="center bold">Đợt 3</td><td class="center bold">20%</td><td>Khi chuyển đồ và lắp đặt nội thất tại công trình</td><td class="num bold">${fmtVND(dot3)}</td></tr>
+                  <tr><td class="center bold">Đợt 4</td><td class="center bold">10%</td><td>Thanh toán phần còn lại khi nghiệm thu &amp; bàn giao</td><td class="num bold">${fmtVND(dot4)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card" style="margin:0;">
+              <h3 style="margin:0 0 10px;font-size:14px;color:var(--accent);">📌 GHI CHÚ &amp; ĐIỀU KHOẢN BẢO HÀNH</h3>
+              <ul style="margin:0;padding-left:18px;line-height:1.65;color:var(--text);">
+                <li>Khối lượng trên bảng báo giá là khối lượng tạm tính, giá trị quyết toán căn cứ theo <strong>nghiệm thu thực tế</strong> tại công trình.</li>
+                <li>Đơn giá đã bao gồm chi phí vận chuyển và lắp đặt hoàn thiện trong khu vực nội thành.</li>
+                <li>Thời gian bảo hành sản phẩm nội thất: <strong>12 tháng</strong> kể từ ngày bàn giao nghiệm thu; bảo trì trọn đời có tính phí vật tư sau bảo hành.</li>
+                <li>Đơn giá trên chưa bao gồm thuế VAT 8% / 10% (nếu khách hàng yêu cầu xuất hóa đơn).</li>
+                <li>Báo giá có hiệu lực trong vòng <strong>07 ngày</strong> kể từ ngày phát hành.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="signatures">
+            <div class="sig-box">
+              <div class="bold">ĐẠI DIỆN BÊN A (KHÁCH HÀNG)</div>
+              <div style="color:var(--muted);font-size:11.5px;">(Ký, ghi rõ họ tên)</div>
+            </div>
+            <div class="sig-box">
+              <div class="bold">ĐẠI DIỆN BÊN B (ĐƠN VỊ THI CÔNG)</div>
+              <div style="color:var(--muted);font-size:11.5px;">(Ký, đóng dấu &amp; ghi rõ họ tên)</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== SHEETS 2, 3, 4: DETAIL TABLES ====================
+    function renderDetailSheet(sheetKey) {
+      const sections = currentEst.sheetsData[sheetKey] || [];
+      const totals = calcSheetTotals(sheetKey);
+      const meta = currentEst.sheetsData.meta || {};
+      const shipKey = sheetKey === 'cai_tao' ? 'shippingCaiTao' : sheetKey === 'lien_tuong' ? 'shippingLienTuong' : 'shippingDoRoi';
+      const supKey = sheetKey === 'cai_tao' ? 'supervisionCaiTao' : sheetKey === 'lien_tuong' ? 'supervisionLienTuong' : 'supervisionDoRoi';
+      const showImageCol = sheetKey !== 'cai_tao';
+
+      let rowsHtml = '';
+      sections.forEach((sec, secIdx) => {
+        const leftSpan = showImageCol ? 10 : 9; // Từ STT đến ĐƠN GIÁ BÁN (trước cột THÀNH TIỀN)
+        let secTotalSell = 0;
+        let secTotalImport = 0;
+        (sec.items || []).forEach(it => {
+          const r = calcRow(it);
+          secTotalSell += r.totalSell;
+          secTotalImport += r.totalImport;
+        });
+        rowsHtml += `
+          <tr class="section-row">
+            <td colspan="${leftSpan}">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input type="text" class="screen-only" value="${escapeHtml(sec.title)}" onchange="updateSectionTitle('${sheetKey}', ${secIdx}, this.value)" style="font-weight:700;font-size:13px;background:rgba(15,23,42,0.4);border-color:rgba(255,255,255,0.2);color:#e0f2fe;min-width:260px;">
+                <span class="print-only" style="font-weight:700;">${escapeHtml(sec.title)}</span>
+                <div class="no-print" style="display:flex;gap:6px;">
+                  <button class="btn btn-sm btn-primary" onclick="addItemToSection('${sheetKey}', ${secIdx})">+ Thêm hạng mục</button>
+                  <button class="btn btn-sm" onclick="openCatalogModal('${sheetKey}', ${secIdx})">📚 Từ kho giá</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteSection('${sheetKey}', ${secIdx})">🗑️ Xóa nhóm</button>
+                </div>
+              </div>
+            </td>
+            <td class="num bold sec-sell-total" style="color:#f87171;font-size:13px;">${fmtVND(secTotalSell)}</td>
+            <td></td>
+            <td class="col-cost"></td>
+            <td class="col-cost"></td>
+            <td class="col-cost num bold" style="color:#fbbf24;">${fmtVND(secTotalImport)}</td>
+            <td class="col-actions no-print"></td>
+          </tr>
+        `;
+
+        (sec.items || []).forEach((item, itemIdx) => {
+          const c = calcRow(item);
+          rowsHtml += `
+            <tr class="item-row">
+              <td class="center bold col-print-compact">${itemIdx + 1}</td>
+              <td style="min-width:210px;">
+                <textarea rows="1" class="screen-only auto-wrap" oninput="autoResizeTextarea(this)" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'name', this.value)" placeholder="Tên hạng mục...">${escapeHtml(item.name)}</textarea>
+                <span class="print-only bold">${escapeHtml(item.name)}</span>
+              </td>
+              <td style="min-width:240px;">
+                <textarea rows="1" class="screen-only auto-wrap" oninput="autoResizeTextarea(this)" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'spec', this.value)" placeholder="Quy cách, chất liệu...">${escapeHtml(item.spec)}</textarea>
+                <span class="print-only">${escapeHtml(item.spec)}</span>
+              </td>
+              ${showImageCol ? `
+              <td class="center col-print-img" style="width:94px;">
+                <div class="img-dropzone" tabindex="0"
+                     title="Click để dán ảnh chụp màn hình (Ctrl+V), hoặc kéo thả file ảnh từ máy tính vào đây"
+                     ondragover="event.preventDefault(); this.classList.add('dragover');"
+                     ondragleave="this.classList.remove('dragover');"
+                     ondrop="handleImageDrop(event, '${sheetKey}', ${secIdx}, ${itemIdx})"
+                     onpaste="handleImagePaste(event, '${sheetKey}', ${secIdx}, ${itemIdx})">
+                  ${item.img
+                    ? `<img src="${escapeHtml(item.img)}" class="thumb-preview" alt="img">
+                       <button type="button" class="img-clear-btn screen-only" onclick="event.stopPropagation(); clearItemImage('${sheetKey}', ${secIdx}, ${itemIdx})" title="Xóa ảnh">✖</button>`
+                    : `<span class="img-hint screen-only">📋 Dán / Kéo ảnh<br><label style="color:var(--accent);cursor:pointer;text-decoration:underline;">Chọn file<input type="file" accept="image/*" style="display:none;" onchange="handleImageFileSelect(event, '${sheetKey}', ${secIdx}, ${itemIdx})"></label></span>`
+                  }
+                </div>
+              </td>` : ''}
+              <td class="center col-print-compact" style="width:66px;">
+                <input type="text" class="screen-only no-spin" value="${fmtDotInt(item.w)}" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'w', this.value)" placeholder="mm" style="text-align:center;">
+                <span class="print-only">${fmtDotInt(item.w)}</span>
+              </td>
+              <td class="center col-print-compact" style="width:66px;">
+                <input type="text" class="screen-only no-spin" value="${fmtDotInt(item.h)}" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'h', this.value)" placeholder="mm" style="text-align:center;">
+                <span class="print-only">${fmtDotInt(item.h)}</span>
+              </td>
+              <td class="center col-print-compact" style="width:66px;">
+                <input type="text" class="screen-only no-spin" value="${fmtDotInt(item.d)}" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'd', this.value)" placeholder="mm" style="text-align:center;">
+                <span class="print-only">${fmtDotInt(item.d)}</span>
+              </td>
+              <td class="center col-print-compact" style="width:74px;">
+                <select class="screen-only unit-select" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'unit', this.value)">
+                  ${['m2', 'md', 'm', 'bộ', 'cái', 'tấm', 'điểm', 'gói', 'm3'].map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                </select>
+                <span class="print-only">${escapeHtml(item.unit || '')}</span>
+              </td>
+              <td class="num col-print-compact cell-formula-td" style="width:94px;">
+                <input type="text" class="screen-only" value="${item.qtyManual !== '' && item.qtyManual !== null && item.qtyManual !== undefined ? escapeHtml(item.qtyManual) : ''}" placeholder="${c.qty}" title="Ô công thức (fx): Có thể nhập số hoặc hàm Excel (=R*C, =ROUND(R*C,2), =SUM(...), =IF(...))" onfocus="selectFxCell('${sheetKey}', ${secIdx}, ${itemIdx}, 'qtyManual', 'H${itemIdx + 1}', this.value)" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'qtyManual', this.value)" style="font-weight:700;color:var(--accent);text-align:right;">
+                ${c.isFormula ? `<div class="screen-only" style="font-size:10.5px;color:var(--green);text-align:right;font-weight:700;margin-top:2px;">fx = ${c.qty}</div>` : ''}
+                <span class="print-only bold">${c.qty}</span>
+              </td>
+              <td class="num bold cell-formula-td" title="Công thức tự tính: Đơn giá = Giá nhập × Hệ số">${fmtVND(c.sellPrice)}</td>
+              <td class="num bold text-green cell-formula-td" title="Công thức tự tính: Thành tiền = Khối lượng × Đơn giá">${fmtVND(c.totalSell)}</td>
+              <td style="min-width:140px;">
+                <textarea rows="1" class="screen-only auto-wrap" oninput="autoResizeTextarea(this)" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'note', this.value)" placeholder="Ghi chú...">${escapeHtml(item.note || '')}</textarea>
+                <span class="print-only">${escapeHtml(item.note || '')}</span>
+              </td>
+              <td class="col-cost" style="width:72px;">
+                <input type="text" value="${escapeHtml(item.factor ?? 1.35)}" title="Nhập số hoặc công thức (VD: =1.35)" onfocus="selectFxCell('${sheetKey}', ${secIdx}, ${itemIdx}, 'factor', 'L${itemIdx + 1}', this.value)" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'factor', this.value)" style="text-align:right;">
+                ${c.isFactorFormula ? `<div class="screen-only" style="font-size:10px;color:var(--amber);text-align:right;">= ${c.factor}</div>` : ''}
+              </td>
+              <td class="col-cost" style="width:118px;">
+                <input type="text" value="${escapeHtml(fmtDotInt(item.importPrice ?? 0))}" title="Nhập số (VD: 1.850.000) hoặc công thức (VD: =1850000*0.95)" onfocus="selectFxCell('${sheetKey}', ${secIdx}, ${itemIdx}, 'importPrice', 'M${itemIdx + 1}', '${escapeHtml(item.importPrice ?? 0)}')" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'importPrice', this.value)" style="text-align:right;">
+                ${c.isImportFormula ? `<div class="screen-only" style="font-size:10px;color:var(--amber);text-align:right;">= ${fmtVND(c.importPrice)}</div>` : ''}
+              </td>
+              <td class="col-cost num text-amber cell-formula-td">${fmtVND(c.totalImport)}</td>
+              <td class="col-actions center no-print" style="width:64px;">
+                <button class="btn btn-sm btn-danger" onclick="deleteItem('${sheetKey}', ${secIdx}, ${itemIdx})" title="Xóa dòng">✖</button>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      const sheetTitles = {
+        cai_tao: 'CHI TIẾT HẠNG MỤC CẢI TẠO THÔ',
+        lien_tuong: 'CHI TIẾT HẠNG MỤC NỘI THẤT LIỀN TƯỜNG',
+        do_roi: 'CHI TIẾT HẠNG MỤC NỘI THẤT ĐỒ RỜI'
+      };
+
+      return `
+        <div class="card summary-page-wrapper">
+          <div class="sheet-toolbar no-print">
+            <div class="sheet-toolbar-group">
+              <strong style="font-size:15px;color:var(--accent);">${sheetTitles[sheetKey]}</strong>
+              <button class="btn btn-sm btn-primary" onclick="addSection('${sheetKey}')">+ Thêm Nhóm / Phòng</button>
+              <button class="btn btn-sm btn-amber" onclick="openCatalogModal('${sheetKey}', 0)">📚 Chọn Nhanh Từ Kho Đơn Giá</button>
+            </div>
+            <div class="sheet-toolbar-group">
+              <span style="color:var(--muted);font-size:12px;">Áp nhanh Hệ số cho toàn sheet:</span>
+              <input type="number" id="batchFactorInput" step="0.05" value="1.35" style="width:72px;">
+              <button class="btn btn-sm" onclick="applyBatchFactor('${sheetKey}')">Áp dụng</button>
+            </div>
+          </div>
+
+          <div class="fx-bar no-print">
+            <span class="fx-cell-ref" id="fxCellRef">${activeFxCell && activeFxCell.sheetKey === sheetKey ? escapeHtml(activeFxCell.cellLabel) : 'fx Ô'}</span>
+            <span class="fx-label">fx</span>
+            <input type="text" id="fxFormulaInput" class="fx-input" value="${activeFxCell && activeFxCell.sheetKey === sheetKey ? escapeHtml(getFxCellValue()) : ''}" placeholder="Click vào ô KL / Giá nhập / Hệ số để nhập công thức Excel (=R*C, =ROUND(R*C,2), =SUM(...), =IF(...))" onkeydown="if(event.key==='Enter'){ applyFxBarValue(); }">
+            <button class="btn btn-sm btn-primary" onclick="applyFxBarValue()">✓ Áp dụng</button>
+            <button type="button" class="fx-chip" onclick="insertFxSnippet('=R*C')">=R*C</button>
+            <button type="button" class="fx-chip" onclick="insertFxSnippet('=ROUND((R+S)*2*C, 2)')">=ROUND((R+S)*2*C,2)</button>
+            <button type="button" class="fx-chip" onclick="insertFxSnippet('=SUM(R*C, 0.5)')">=SUM(...)</button>
+            <button type="button" class="fx-chip" onclick="insertFxSnippet('=IF(R>2, R*C, 2)')">=IF(...)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-print-compact" style="width:45px;"><span class="col-letter">A</span>STT</th>
+                  <th><span class="col-letter">B</span>HẠNG MỤC</th>
+                  <th><span class="col-letter">C</span>QUY CÁCH, CHẤT LIỆU</th>
+                  ${showImageCol ? '<th class="col-print-img"><span class="col-letter">IMG</span>HÌNH ẢNH</th>' : ''}
+                  <th class="col-print-compact"><span class="col-letter">D (R)</span>RỘNG (mm)</th>
+                  <th class="col-print-compact"><span class="col-letter">E (C)</span>CAO (mm)</th>
+                  <th class="col-print-compact"><span class="col-letter">F (S)</span>SÂU (mm)</th>
+                  <th class="col-print-compact"><span class="col-letter">G</span>ĐƠN VỊ</th>
+                  <th class="col-print-compact"><span class="col-letter">H (fx)</span>KHỐI LƯỢNG</th>
+                  <th><span class="col-letter">I (=M×L)</span>ĐƠN GIÁ BÁN</th>
+                  <th><span class="col-letter">J (=H×I)</span>THÀNH TIỀN</th>
+                  <th><span class="col-letter">K</span>GHI CHÚ</th>
+                  <th class="col-cost"><span class="col-letter">L (fx)</span>HỆ SỐ</th>
+                  <th class="col-cost"><span class="col-letter">M (fx)</span>GIÁ NHẬP</th>
+                  <th class="col-cost"><span class="col-letter">N (=H×M)</span>THÀNH TIỀN (NHẬP)</th>
+                  <th class="col-actions no-print">XÓA</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || `<tr><td colspan="16" class="center" style="padding:24px;color:var(--muted);">Chưa có hạng mục nào. Hãy bấm "+ Thêm Nhóm / Phòng" hoặc "📚 Chọn Nhanh Từ Kho Đơn Giá".</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bottom-summary-grid">
+            <div class="card" style="margin:0;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="color:var(--muted);">Tổng cộng giá bán (Gốc):</span>
+                <strong style="font-size:14px;">${fmtVND(totals.totalSell)} đ</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="color:var(--muted);">Tổng làm tròn (100,000đ):</span>
+                <strong class="text-green" style="font-size:17px;">${fmtVND(totals.roundedSell)} đ</strong>
+              </div>
+              <div class="bang-chu-box" style="margin-top:8px;">
+                <strong>Bằng chữ:</strong> ${escapeHtml(docSoTienVND(totals.roundedSell))}
+              </div>
+            </div>
+
+            <div class="card internal-only" style="margin:0;background:var(--cost-bg);border-color:var(--cost-border);">
+              <div style="font-weight:700;color:var(--amber);margin-bottom:8px;">🔒 TỔNG HỢP GIÁ VỐN &amp; LỢI NHUẬN NỘI BỘ (Ẩn khi xuất Khách Hàng)</div>
+              <div class="form-grid">
+                <label>Tổng giá nhập:</label>
+                <div class="num bold">${fmtVND(totals.totalImport)} đ</div>
+                <label>Vận chuyển lắp đặt:</label>
+                <input type="text" value="${fmtVND(totals.shipping)}" onchange="updateMeta('${shipKey}', parseDotInt(this.value) || 0)" style="text-align:right;">
+                <label>Chi phí giám sát:</label>
+                <input type="text" value="${fmtVND(totals.supervision)}" onchange="updateMeta('${supKey}', parseDotInt(this.value) || 0)" style="text-align:right;">
+                <label>Lãi ròng dự kiến:</label>
+                <div class="num bold text-amber" style="font-size:15px;">${fmtVND(totals.profit)} đ (${totals.profitPct.toFixed(1)}%)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== CRUD ACTIONS ====================
+    function updateSectionTitle(sheetKey, secIdx, val) {
+      currentEst.sheetsData[sheetKey][secIdx].title = val;
+      saveAndSyncToMainApp(true);
+    }
+
+    function addSection(sheetKey) {
+      const name = prompt('Nhập tên Nhóm / Phòng mới (VD: PHÒNG NGỦ 04, BAN CÔNG...):');
+      if (!name || !name.trim()) return;
+      currentEst.sheetsData[sheetKey].push({
+        secId: 'sec_' + Date.now(),
+        title: name.trim().toUpperCase(),
+        items: []
+      });
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    function deleteSection(sheetKey, secIdx) {
+      if (!confirm('Xóa toàn bộ nhóm/phòng này và các hạng mục bên trong?')) return;
+      currentEst.sheetsData[sheetKey].splice(secIdx, 1);
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    function addItemToSection(sheetKey, secIdx) {
+      currentEst.sheetsData[sheetKey][secIdx].items.push({
+        id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: 'Hạng mục mới',
+        spec: '',
+        w: '', h: '', d: '',
+        unit: 'm2',
+        qtyManual: '',
+        importPrice: 1500000,
+        factor: 1.35,
+        note: '',
+        img: ''
+      });
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    function selectFxCell(sheetKey, secIdx, itemIdx, field, cellLabel, rawVal) {
+      activeFxCell = { sheetKey, secIdx, itemIdx, field, cellLabel };
+      const refEl = document.getElementById('fxCellRef');
+      const inpEl = document.getElementById('fxFormulaInput');
+      if (refEl) refEl.textContent = cellLabel;
+      if (inpEl) inpEl.value = rawVal ?? '';
+    }
+
+    function getFxCellValue() {
+      if (!activeFxCell) return '';
+      const item = currentEst?.sheetsData?.[activeFxCell.sheetKey]?.[activeFxCell.secIdx]?.items?.[activeFxCell.itemIdx];
+      return item ? (item[activeFxCell.field] ?? '') : '';
+    }
+
+    function applyFxBarValue() {
+      if (!activeFxCell) {
+        showToast('⚠️ Hãy click vào 1 ô (Khối lượng, Hệ số, Giá nhập) trước!');
+        return;
+      }
+      const val = document.getElementById('fxFormulaInput')?.value ?? '';
+      updateItemField(activeFxCell.sheetKey, activeFxCell.secIdx, activeFxCell.itemIdx, activeFxCell.field, val);
+    }
+
+    function insertFxSnippet(snippet) {
+      const inpEl = document.getElementById('fxFormulaInput');
+      if (!inpEl) return;
+      inpEl.value = snippet;
+      inpEl.focus();
+      if (activeFxCell) applyFxBarValue();
+    }
+
+    function fmtDotInt(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      const s = String(val).trim();
+      if (!s) return '';
+      if (s.startsWith('=') || /[+\-*/()A-Za-z]/.test(s)) return s;
+      const n = Number(s);
+      if (isNaN(n)) return s;
+      return Math.round(n).toLocaleString('vi-VN');
+    }
+
+    function parseDotInt(raw) {
+      if (raw === '' || raw === null || raw === undefined) return '';
+      const s = String(raw).trim();
+      if (!s) return '';
+      const clean = s.replace(/\./g, '').replace(/,/g, '.');
+      const n = parseFloat(clean);
+      return isNaN(n) ? '' : Math.round(n);
+    }
+
+    function updateItemField(sheetKey, secIdx, itemIdx, field, val) {
+      const item = currentEst.sheetsData[sheetKey][secIdx].items[itemIdx];
+      if (field === 'importPrice') {
+        const s = String(val ?? '').trim();
+        if (s.startsWith('=') || /[+\-*/()A-Za-z]/.test(s)) {
+          item[field] = s;
+        } else {
+          item[field] = parseDotInt(s) || 0;
+        }
+      } else if (field === 'factor') {
+        const s = String(val ?? '').trim();
+        if (s.startsWith('=') || /[+\-*/()A-Za-z]/.test(s)) {
+          item[field] = s;
+        } else {
+          item[field] = parseFloat(s.replace(/,/g, '.')) || 0;
+        }
+      } else if (field === 'w' || field === 'h' || field === 'd') {
+        item[field] = parseDotInt(val);
+      } else {
+        item[field] = val;
+      }
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    function deleteItem(sheetKey, secIdx, itemIdx) {
+      currentEst.sheetsData[sheetKey][secIdx].items.splice(itemIdx, 1);
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    function applyBatchFactor(sheetKey) {
+      const f = parseFloat(document.getElementById('batchFactorInput').value);
+      if (!f || f <= 0) return;
+      (currentEst.sheetsData[sheetKey] || []).forEach(sec => {
+        (sec.items || []).forEach(it => { it.factor = f; });
+      });
+      renderAll();
+      saveAndSyncToMainApp(true);
+      showToast(`✅ Đã áp dụng Hệ số ${f} cho toàn bộ sheet!`);
+    }
+
+    // ==================== CATALOG MODAL ====================
+    let catalogSheetKey = 'cai_tao';
+    function openCatalogModal(sheetKey, defaultSecIdx = 0) {
+      catalogSheetKey = sheetKey;
+      const sections = currentEst.sheetsData[sheetKey] || [];
+      const sel = document.getElementById('catalogTargetSection');
+      sel.innerHTML = sections.map((s, idx) => `<option value="${idx}" ${idx === defaultSecIdx ? 'selected' : ''}>Thêm vào: ${escapeHtml(s.title)}</option>`).join('');
+      if (!sections.length) {
+        sel.innerHTML = `<option value="-1">Tạo nhóm mới theo tên mẫu</option>`;
+      }
+      document.getElementById('catalogSearch').value = '';
+      renderCatalogList();
+      document.getElementById('catalogModal').classList.add('open');
+    }
+
+    function closeCatalogModal() {
+      document.getElementById('catalogModal').classList.remove('open');
+    }
+
+    function getCatalogItemsForSheet(sheetKey) {
+      const base = SHEET_CATALOG[sheetKey] || [];
+      if (sheetKey === 'lien_tuong' || sheetKey === 'do_roi') {
+        const extra = basePriceList.map(bp => ({
+          section: bp.group,
+          name: bp.name,
+          spec: bp.spec,
+          unit: bp.unit,
+          w: bp.w,
+          h: bp.h,
+          d: bp.d,
+          importPrice: bp.importPrice,
+          factor: bp.factor
+        }));
+        return [...base, ...extra];
+      }
+      return base;
+    }
+
+    function renderCatalogList() {
+      const q = (document.getElementById('catalogSearch').value || '').toLowerCase();
+      const list = getCatalogItemsForSheet(catalogSheetKey).filter(it =>
+        it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.section.toLowerCase().includes(q)
+      );
+      document.getElementById('catalogList').innerHTML = list.map((it, idx) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--bg);">
+          <div>
+            <div style="font-size:11px;color:var(--accent);font-weight:700;">${escapeHtml(it.section)}</div>
+            <div style="font-weight:600;">${escapeHtml(it.name)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(it.spec)} • ĐVT: ${escapeHtml(it.unit)} • Nhập: ${fmtVND(it.importPrice)}đ × ${it.factor} = <strong class="text-green">${fmtVND(Math.round(it.importPrice * it.factor))}đ</strong></div>
+          </div>
+          <button class="btn btn-sm btn-green" onclick="pickCatalogItem(${idx})">+ Chọn</button>
+        </div>
+      `).join('') || '<div style="color:var(--muted);text-align:center;padding:20px;">Không tìm thấy hạng mục phù hợp.</div>';
+    }
+
+    function pickCatalogItem(filteredIdx) {
+      const q = (document.getElementById('catalogSearch').value || '').toLowerCase();
+      const list = getCatalogItemsForSheet(catalogSheetKey).filter(it =>
+        it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.section.toLowerCase().includes(q)
+      );
+      const tpl = list[filteredIdx];
+      if (!tpl) return;
+
+      const secIdx = Number(document.getElementById('catalogTargetSection').value);
+      const sections = currentEst.sheetsData[catalogSheetKey];
+      let targetSec = sections[secIdx];
+      if (!targetSec) {
+        targetSec = { secId: 'sec_' + Date.now(), title: tpl.section, items: [] };
+        sections.push(targetSec);
+      }
+      targetSec.items.push({
+        id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: tpl.name,
+        spec: tpl.spec,
+        w: tpl.w ?? '',
+        h: tpl.h ?? '',
+        d: tpl.d ?? '',
+        unit: tpl.unit,
+        qtyManual: '',
+        importPrice: tpl.importPrice,
+        factor: tpl.factor,
+        note: '',
+        img: ''
+      });
+      renderAll();
+      saveAndSyncToMainApp(true);
+      showToast(`➕ Đã thêm "${tpl.name}"`);
+    }
+
+    // ==================== IMAGE PASTE & DRAG-DROP ====================
+    function compressAndSaveImage(file, sheetKey, secIdx, itemIdx) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('⚠️ Vui lòng chọn hoặc dán đúng định dạng ảnh!');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 320;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          currentEst.sheetsData[sheetKey][secIdx].items[itemIdx].img = dataUrl;
+          renderAll();
+          saveAndSyncToMainApp(true);
+          showToast('🖼️ Đã chèn ảnh minh họa!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageDrop(e, sheetKey, secIdx, itemIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        compressAndSaveImage(file, sheetKey, secIdx, itemIdx);
+        return;
+      }
+      const url = e.dataTransfer?.getData('text/uri-list') || e.dataTransfer?.getData('text/plain');
+      if (url && /^https?:\/\//i.test(url.trim())) {
+        currentEst.sheetsData[sheetKey][secIdx].items[itemIdx].img = url.trim();
+        renderAll();
+        saveAndSyncToMainApp(true);
+        showToast('🖼️ Đã gắn link ảnh!');
+      }
+    }
+
+    function handleImagePaste(e, sheetKey, secIdx, itemIdx) {
+      const items = e.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = it.getAsFile();
+          if (file) compressAndSaveImage(file, sheetKey, secIdx, itemIdx);
+          return;
+        }
+      }
+      const text = e.clipboardData?.getData('text/plain')?.trim();
+      if (text && /^https?:\/\//i.test(text)) {
+        e.preventDefault();
+        currentEst.sheetsData[sheetKey][secIdx].items[itemIdx].img = text;
+        renderAll();
+        saveAndSyncToMainApp(true);
+        showToast('🖼️ Đã dán link ảnh!');
+      }
+    }
+
+    function handleImageFileSelect(e, sheetKey, secIdx, itemIdx) {
+      const file = e.target.files?.[0];
+      if (file) compressAndSaveImage(file, sheetKey, secIdx, itemIdx);
+    }
+
+    function clearItemImage(sheetKey, secIdx, itemIdx) {
+      currentEst.sheetsData[sheetKey][secIdx].items[itemIdx].img = '';
+      renderAll();
+      saveAndSyncToMainApp(true);
+    }
+
+    // ==================== SHEET 5: BẢNG GIÁ GỐC DH HOME ====================
+    function renderBasePriceSheet() {
+      const groups = ['ALL', ...new Set(basePriceList.map(b => b.group))];
+      const q = basePriceSearch.trim().toLowerCase();
+      const filtered = basePriceList.filter(b =>
+        (basePriceGroupFilter === 'ALL' || b.group === basePriceGroupFilter) &&
+        (!q || b.name.toLowerCase().includes(q) || b.spec.toLowerCase().includes(q) || b.group.toLowerCase().includes(q))
+      );
+
+      const ltSections = currentEst?.sheetsData?.lien_tuong || [];
+      const drSections = currentEst?.sheetsData?.do_roi || [];
+
+      const rowsHtml = filtered.map((bp, idx) => {
+        const outPrice = Math.round((Number(bp.importPrice) || 0) * (Number(bp.factor) || 1));
+        return `
+          <tr class="item-row">
+            <td class="center bold">${idx + 1}</td>
+            <td style="min-width:155px;"><span style="font-size:11.5px;font-weight:700;color:var(--accent);">${escapeHtml(bp.group)}</span></td>
+            <td style="min-width:180px;">
+              <input type="text" value="${escapeHtml(bp.name)}" onchange="updateBasePriceItem('${bp.id}', 'name', this.value)" style="font-weight:600;">
+            </td>
+            <td style="min-width:210px;">
+              <input type="text" value="${escapeHtml(bp.spec)}" onchange="updateBasePriceItem('${bp.id}', 'spec', this.value)">
+            </td>
+            <td class="center" style="width:66px;">
+              <select class="unit-select" onchange="updateBasePriceItem('${bp.id}', 'unit', this.value)">
+                ${['md', 'm2', 'chiếc', 'bộ', 'cái', 'tấm', 'gói'].map(u => `<option value="${u}" ${bp.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+            </td>
+            <td class="num col-cost" style="width:118px;">
+              <input type="text" value="${fmtDotInt(bp.importPrice)}" onchange="updateBasePriceItem('${bp.id}', 'importPrice', this.value)" style="text-align:right;font-weight:700;color:var(--amber);">
+            </td>
+            <td class="num col-cost" style="width:72px;">
+              <input type="text" value="${bp.factor}" onchange="updateBasePriceItem('${bp.id}', 'factor', this.value)" style="text-align:right;">
+            </td>
+            <td class="num bold text-green">${fmtVND(outPrice)}</td>
+            <td style="min-width:140px;">
+              <input type="text" value="${escapeHtml(bp.note || '')}" onchange="updateBasePriceItem('${bp.id}', 'note', this.value)" placeholder="Quy cách...">
+            </td>
+            <td class="center no-print" style="white-space:nowrap;width:195px;">
+              <button class="btn btn-sm btn-primary" onclick="addBasePriceToQuotation('${bp.id}', 'lien_tuong')" title="Thêm vào Sheet 3 (Nội thất liền tường)">+ Liền tường</button>
+              <button class="btn btn-sm btn-green" onclick="addBasePriceToQuotation('${bp.id}', 'do_roi')" title="Thêm vào Sheet 4 (Đồ rời)">+ Đồ rời</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteBasePriceRow('${bp.id}')" title="Xóa dòng giá gốc">✖</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div class="sheet-toolbar">
+            <div class="sheet-toolbar-group">
+              <strong style="font-size:15px;color:var(--accent);">📋 BẢNG GIÁ GỐC ĐỒ GỖ NỘI THẤT &amp; TỦ BẾP INOX (DH HOME)</strong>
+              <select onchange="basePriceGroupFilter = this.value; renderActiveSheet();" style="min-width:210px;font-weight:600;">
+                ${groups.map(g => `<option value="${escapeHtml(g)}" ${basePriceGroupFilter === g ? 'selected' : ''}>${g === 'ALL' ? '🔍 Tất cả nhóm vật liệu (' + basePriceList.length + ')' : escapeHtml(g)}</option>`).join('')}
+              </select>
+              <input type="text" value="${escapeHtml(basePriceSearch)}" oninput="basePriceSearch = this.value; renderActiveSheet();" placeholder="Tìm tên sản phẩm, chất liệu..." style="min-width:200px;">
+            </div>
+            <div class="sheet-toolbar-group">
+              <label style="font-size:12px;color:var(--muted);">Phòng nhận (Liền tường):</label>
+              <select id="bpTargetLtSection">
+                ${ltSections.map((s, idx) => `<option value="${idx}">${escapeHtml(s.title)}</option>`).join('') || '<option value="-1">PHÒNG BẾP</option>'}
+              </select>
+              <label style="font-size:12px;color:var(--muted);">Phòng nhận (Đồ rời):</label>
+              <select id="bpTargetDrSection">
+                ${drSections.map((s, idx) => `<option value="${idx}">${escapeHtml(s.title)}</option>`).join('') || '<option value="-1">PHÒNG KHÁCH</option>'}
+              </select>
+              <button class="btn btn-sm btn-primary" onclick="addBasePriceRow()">+ Thêm giá gốc mới</button>
+              <button class="btn btn-sm btn-amber" onclick="resetBasePricesToDefault()">↺ Khôi phục chuẩn DH Home</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:45px;">STT</th>
+                  <th>NHÓM VẬT LIỆU</th>
+                  <th>SẢN PHẨM</th>
+                  <th>QUY CÁCH / CHẤT LIỆU</th>
+                  <th>ĐVT</th>
+                  <th class="col-cost">GIÁ GỐC (INPUT)</th>
+                  <th class="col-cost">HỆ SỐ</th>
+                  <th>GIÁ BÁN (OUTPUT)</th>
+                  <th>GHI CHÚ QUY CÁCH</th>
+                  <th class="no-print">THÊM VÀO BÁO GIÁ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || '<tr><td colspan="10" class="center" style="padding:20px;color:var(--muted);">Không tìm thấy hạng mục nào phù hợp.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBasePriceItem(bpId, field, val) {
+      const item = basePriceList.find(b => b.id === bpId);
+      if (!item) return;
+      if (field === 'importPrice') item.importPrice = parseDotInt(val) || 0;
+      else if (field === 'factor') item.factor = parseFloat(String(val).replace(/,/g, '.')) || 1;
+      else item[field] = val;
+      saveBasePrices();
+      renderAll();
+    }
+
+    function addBasePriceRow() {
+      basePriceList.unshift({
+        id: 'bp_' + Date.now(),
+        group: basePriceGroupFilter === 'ALL' ? 'MDF Melamine An Cường' : basePriceGroupFilter,
+        name: 'Sản phẩm gỗ mới',
+        spec: 'MDF lõi xanh chống ẩm An Cường',
+        unit: 'm2',
+        w: 2000, h: 2700, d: 600,
+        importPrice: 2000000,
+        factor: 1.30,
+        note: ''
+      });
+      saveBasePrices();
+      renderAll();
+      showToast('➕ Đã thêm 1 dòng vào Bảng Giá Gốc!');
+    }
+
+    function deleteBasePriceRow(bpId) {
+      if (!confirm('Xóa dòng này khỏi Bảng Giá Gốc?')) return;
+      basePriceList = basePriceList.filter(b => b.id !== bpId);
+      saveBasePrices();
+      renderAll();
+    }
+
+    function addBasePriceToQuotation(bpId, targetSheetKey) {
+      const bp = basePriceList.find(b => b.id === bpId);
+      if (!bp || !currentEst?.sheetsData) return;
+      const sections = currentEst.sheetsData[targetSheetKey] || [];
+      const selId = targetSheetKey === 'lien_tuong' ? 'bpTargetLtSection' : 'bpTargetDrSection';
+      const secIdx = Number(document.getElementById(selId)?.value ?? 0);
+      let targetSec = sections[secIdx];
+      if (!targetSec) {
+        targetSec = { secId: 'sec_' + Date.now(), title: bp.group.toUpperCase(), items: [] };
+        sections.push(targetSec);
+      }
+      targetSec.items.push({
+        id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: bp.name,
+        spec: bp.spec,
+        w: bp.w ?? '',
+        h: bp.h ?? '',
+        d: bp.d ?? '',
+        unit: bp.unit === 'chiếc' ? 'cái' : bp.unit,
+        qtyManual: '',
+        importPrice: bp.importPrice,
+        factor: bp.factor,
+        note: bp.note || '',
+        img: ''
+      });
+      saveAndSyncToMainApp(true);
+      updateBadgesAndKPIs();
+      showToast(`✅ Đã thêm "${bp.name}" vào ${targetSheetKey === 'lien_tuong' ? 'Nội thất liền tường' : 'Đồ rời'} (${targetSec.title})!`);
+    }
+
+    // ==================== BOOT ====================
+    loadBasePrices();
+    loadFromStorage();
+  </script>
+</body>
+</html>
