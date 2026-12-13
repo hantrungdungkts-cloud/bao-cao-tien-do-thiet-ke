@@ -614,6 +614,7 @@
       <span class="customer-badge">👁️ Đang bật Chế Độ Khách Hàng (Đã ẩn Giá nhập &amp; Hệ số)</span>
     </div>
     <div class="topbar-right">
+      <button class="btn btn-primary" onclick="openAIEstimatorModal()" title="Trợ lý AI đọc bản vẽ 2D, ảnh 3D, bóc khối lượng và đề xuất vật liệu" style="background:linear-gradient(135deg,#6366f1,#0ea5e9);border-color:#818cf8;">🤖 AI Bóc Bản Vẽ / 3D</button>
       <button class="btn btn-amber" onclick="openPresetModal()" title="Gợi ý đề xuất mẫu báo giá theo từng dạng công trình">✨ Đề Xuất Mẫu Công Trình</button>
       <button class="btn" id="btnCustomerMode" onclick="toggleCustomerMode()">👁️ Chế độ Khách Hàng</button>
       <select id="printOrientation" title="Chọn khổ giấy khi xuất PDF" style="font-weight:600;">
@@ -652,6 +653,102 @@
     <!-- Full 4-Sheet Print View (Only visible on Print when printing all sheets) -->
     <div id="printAllArea"></div>
   </main>
+
+  <!-- AI Drawing & 3D Estimator Modal -->
+  <div class="modal-backdrop" id="aiEstimatorModal" onpaste="handleAIPasteImage(event)">
+    <div class="modal" style="max-width:1100px;max-height:92vh;">
+      <div class="modal-head">
+        <span>🤖 Trợ Lý AI Đọc Bản Vẽ, Ảnh 3D &amp; Bóc Khối Lượng Tự Động</span>
+        <button class="btn btn-sm" onclick="closeAIEstimatorModal()">✖ Đóng</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- API Key Bar (Đồng bộ với tiendotk_gemini_api_key của Bảng Tiến Độ) -->
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+          <span style="font-size:12px;font-weight:700;color:var(--accent);">🔑 Gemini API Key:</span>
+          <input type="password" id="aiGeminiKeyInput" placeholder="Dán Gemini API Key (AIza...) hoặc dùng chung Key đã lưu ở Bảng Tiến Độ..." style="flex:1;min-width:220px;">
+          <button class="btn btn-sm btn-green" onclick="saveAIGeminiKey()">💾 Lưu Key</button>
+          <span id="aiKeyStatusBadge" style="font-size:11.5px;color:var(--muted);"></span>
+        </div>
+
+        <!-- Upload / Drag-Drop / Paste Images + Options -->
+        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;">
+          <div>
+            <div id="aiImageDropzone"
+                 style="border:2px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;background:rgba(56,189,248,0.06);cursor:pointer;"
+                 ondragover="event.preventDefault(); this.style.background='rgba(56,189,248,0.16)';"
+                 ondragleave="this.style.background='rgba(56,189,248,0.06)';"
+                 ondrop="handleAIDropImages(event)"
+                 onclick="document.getElementById('aiFilePicker').click()">
+              <div style="font-size:22px;margin-bottom:4px;">📐 🖼️</div>
+              <div style="font-weight:700;color:var(--text);">Kéo thả / Chọn ảnh Bản vẽ CAD 2D, Mặt bằng, Phối cảnh 3D</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Hỗ trợ chọn nhiều ảnh cùng lúc hoặc bấm <strong>Ctrl+V</strong> để dán ảnh chụp màn hình</div>
+              <input type="file" id="aiFilePicker" accept="image/*" multiple style="display:none;" onchange="handleAIFileSelect(event)">
+            </div>
+            <div id="aiImagePreviewList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:11.5px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px;">Phạm vi bóc tách:</label>
+                <select id="aiScopeSelect" style="width:100%;">
+                  <option value="all">Đầy đủ (Cải tạo + Nội thất + Đồ rời)</option>
+                  <option value="interior_only">Chỉ Nội thất liền tường + Đồ rời</option>
+                  <option value="cai_tao_only">Chỉ Cải tạo &amp; Hoàn thiện thô</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px;">Vật liệu đề xuất ưu tiên:</label>
+                <select id="aiMaterialSelect" style="width:100%;">
+                  <option value="MDF An Cường phủ Melamine">MDF An Cường (Trung - Cao cấp)</option>
+                  <option value="MDF Thái Lan phủ Melamine">MDF Thái Lan (Tiết kiệm)</option>
+                  <option value="Tủ bếp Inox cánh kính + MDF An Cường">Tủ bếp Inox + An Cường (Cao cấp)</option>
+                  <option value="Hàng phun sơn PU / Veneer cao cấp">Sơn PU / Veneer (Tân cổ điển / Luxury)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:11.5px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px;">Ghi chú mặt bằng / Yêu cầu thêm cho AI:</label>
+              <textarea id="aiUserPrompt" rows="3" placeholder="VD: Căn hộ 75m2, 2 phòng ngủ, phòng khách có vách lam sóng sau tivi, tủ bếp chữ L cao kịch trần..." style="width:100%;resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnRunAIBocTach" onclick="runAIBocTach()" style="flex:1;justify-content:center;background:linear-gradient(135deg,#6366f1,#0ea5e9);border-color:#818cf8;">✨ AI Phân Tích &amp; Bóc Khối Lượng</button>
+              <button class="btn btn-amber" onclick="runAIDemoSample()" title="Xem thử cách AI phân tích bản vẽ & bóc khối lượng mà không cần API Key">🧪 Chạy Thử Mẫu AI</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Result Area -->
+        <div id="aiResultArea" style="display:none;border-top:1px solid var(--border);padding-top:10px;">
+          <div id="aiSummaryBox" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;"></div>
+          <div class="table-wrap" style="max-height:320px;overflow-y:auto;">
+            <table style="min-width:860px;">
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" checked onchange="toggleAllAIItems(this.checked)"></th>
+                  <th>SHEET</th>
+                  <th>PHÒNG / NHÓM</th>
+                  <th>HẠNG MỤC</th>
+                  <th>VẬT LIỆU / QUY CÁCH ĐỀ XUẤT</th>
+                  <th>R × C × S (mm)</th>
+                  <th>ĐVT</th>
+                  <th>KL</th>
+                  <th>GIÁ NHẬP</th>
+                  <th>HỆ SỐ</th>
+                  <th>GHI CHÚ AI</th>
+                </tr>
+              </thead>
+              <tbody id="aiResultTbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-green" onclick="importAIResultsToQuotation(false)">➕ Thêm Các Mục Đã Chọn Vào Báo Giá</button>
+            <button class="btn btn-amber" onclick="importAIResultsToQuotation(true)">🔄 Thay Thế Sheet Tương Ứng Bằng Kết Quả AI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Project Type Preset Modal -->
   <div class="modal-backdrop" id="templatePresetModal">
@@ -2477,6 +2574,319 @@
       saveAndSyncToMainApp(true);
       updateBadgesAndKPIs();
       showToast(`✅ Đã thêm "${bp.name}" vào ${targetSheetKey === 'lien_tuong' ? 'Nội thất liền tường' : 'Đồ rời'} (${targetSec.title})!`);
+    }
+
+    // ==================== TRỢ LÝ AI ĐỌC BẢN VẼ, 3D & BÓC KHỐI LƯỢNG ====================
+    const GEMINI_API_KEY_STORAGE = 'tiendotk_gemini_api_key';
+    let aiUploadedImages = []; // [{ id, name, dataUrl, base64, mimeType }]
+    let aiParsedResult = null; // { summary, items: [...] }
+
+    function getSharedGeminiKey() {
+      try { return (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function openAIEstimatorModal() {
+      const key = getSharedGeminiKey();
+      const inp = document.getElementById('aiGeminiKeyInput');
+      if (inp) inp.value = key;
+      refreshAIKeyBadge();
+      renderAIImagePreviews();
+      document.getElementById('aiEstimatorModal').classList.add('open');
+    }
+
+    function closeAIEstimatorModal() {
+      document.getElementById('aiEstimatorModal').classList.remove('open');
+    }
+
+    function refreshAIKeyBadge() {
+      const key = getSharedGeminiKey();
+      const el = document.getElementById('aiKeyStatusBadge');
+      if (el) {
+        el.innerHTML = key
+          ? '<span style="color:#34d399;font-weight:700;">🟢 Đã kết nối Gemini API Key</span>'
+          : '<span style="color:#fbbf24;">⚠️ Chưa có Key (Có thể dùng nút "🧪 Chạy Thử Mẫu AI" hoặc dán Key từ aistudio.google.com)</span>';
+      }
+    }
+
+    function saveAIGeminiKey() {
+      const val = (document.getElementById('aiGeminiKeyInput')?.value || '').trim();
+      try {
+        if (val) localStorage.setItem(GEMINI_API_KEY_STORAGE, val);
+        else localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+      } catch (e) {}
+      refreshAIKeyBadge();
+      showToast(val ? '✅ Đã lưu Gemini API Key (dùng chung với Bảng Tiến Độ)!' : '🔓 Đã xóa Gemini API Key.');
+    }
+
+    function addAIImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const base64 = dataUrl.split(',')[1];
+          aiUploadedImages.push({
+            id: 'ai_img_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            name: file.name || 'Ảnh chụp bản vẽ',
+            dataUrl,
+            base64,
+            mimeType: 'image/jpeg'
+          });
+          renderAIImagePreviews();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAIFileSelect(e) {
+      Array.from(e.target.files || []).forEach(addAIImageFile);
+      e.target.value = '';
+    }
+
+    function handleAIDropImages(e) {
+      e.preventDefault();
+      e.currentTarget.style.background = 'rgba(56,189,248,0.06)';
+      Array.from(e.dataTransfer?.files || []).forEach(addAIImageFile);
+    }
+
+    function handleAIPasteImage(e) {
+      const items = e.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = it.getAsFile();
+          if (file) addAIImageFile(file);
+        }
+      }
+    }
+
+    function removeAIImage(id) {
+      aiUploadedImages = aiUploadedImages.filter(x => x.id !== id);
+      renderAIImagePreviews();
+    }
+
+    function renderAIImagePreviews() {
+      const el = document.getElementById('aiImagePreviewList');
+      if (!el) return;
+      el.innerHTML = aiUploadedImages.map(im => `
+        <div style="position:relative;border:1px solid var(--border);border-radius:6px;padding:3px;background:#0f172a;">
+          <img src="${im.dataUrl}" style="width:78px;height:62px;object-fit:cover;border-radius:4px;display:block;" title="${escapeHtml(im.name)}">
+          <button type="button" onclick="removeAIImage('${im.id}')" style="position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:10px;cursor:pointer;">✖</button>
+        </div>
+      `).join('');
+    }
+
+    async function runAIBocTach() {
+      const apiKey = getSharedGeminiKey();
+      if (!apiKey) {
+        showToast('⚠️ Chưa có Gemini API Key! Hãy dán Key hoặc bấm "🧪 Chạy Thử Mẫu AI".');
+        return;
+      }
+      const userNote = (document.getElementById('aiUserPrompt')?.value || '').trim();
+      if (!aiUploadedImages.length && !userNote) {
+        showToast('⚠️ Vui lòng tải lên ít nhất 1 ảnh bản vẽ/3D hoặc nhập mô tả công trình!');
+        return;
+      }
+
+      const scope = document.getElementById('aiScopeSelect')?.value || 'all';
+      const prefMat = document.getElementById('aiMaterialSelect')?.value || 'MDF An Cường phủ Melamine';
+      const btn = document.getElementById('btnRunAIBocTach');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI đang đọc bản vẽ & bóc khối lượng...';
+
+      // Rút gọn bảng giá gốc làm ngữ cảnh tham chiếu cho AI
+      const priceRef = basePriceList.slice(0, 45).map(b => `${b.group} | ${b.name} | ${b.unit} | Nhập:${b.importPrice} | HS:${b.factor}`).join('\n');
+
+      const systemPrompt = `Bạn là Kỹ sư Dự Toán & Kiến Trúc Sư Nội Thất chuyên nghiệp tại Việt Nam.
+Nhiệm vụ: Đọc kỹ ảnh bản vẽ CAD 2D, mặt bằng kích thước, hoặc phối cảnh 3D (nếu có) và mô tả của người dùng để:
+1. Bóc tách đầy đủ các hạng mục thi công theo phạm vi "${scope}" (all = cả cai_tao + lien_tuong + do_roi; interior_only = chỉ lien_tuong + do_roi; cai_tao_only = chỉ cai_tao).
+2. Đọc kích thước thực tế trên bản vẽ hoặc ước lượng chuẩn công thái học nội thất Việt Nam theo đơn vị mm (Rộng w, Cao h, Sâu d).
+3. Đề xuất vật liệu ưu tiên theo "${prefMat}" và áp giá nhập (VNĐ) + hệ số (1.3 - 1.4) tham chiếu theo bảng giá gốc dưới đây:
+${priceRef}
+
+Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
+{
+  "summary": "Nhận xét ngắn gọn về mặt bằng/phối cảnh 3D, đề xuất vật liệu tối ưu và lưu ý thi công",
+  "items": [
+    {
+      "sheet": "cai_tao" | "lien_tuong" | "do_roi",
+      "section": "Tên nhóm/phòng viết HOA (VD: PHÒNG KHÁCH, PHÒNG BẾP, PHÒNG NGỦ MASTER, I. PHÁ DỠ, V. THẠCH CAO, SƠN BẢ)",
+      "name": "Tên hạng mục",
+      "spec": "Quy cách, chất liệu đề xuất chi tiết",
+      "w": 2400,
+      "h": 2700,
+      "d": 600,
+      "unit": "m2" | "md" | "bộ" | "cái" | "gói",
+      "qtyManual": "",
+      "importPrice": 2500000,
+      "factor": 1.3,
+      "note": "Ghi chú ngắn gọn (VD: Đọc từ dim 2400x2700 / Ước lượng theo phối cảnh 3D)"
+    }
+  ]
+}`;
+
+      const parts = [{
+        text: `Hãy phân tích bản vẽ/ảnh 3D đính kèm và yêu cầu sau để bóc tách khối lượng & đề xuất vật liệu báo giá:\n- Phạm vi: ${scope}\n- Vật liệu ưu tiên: ${prefMat}\n- Ghi chú thêm: ${userNote || 'Không có'}`
+      }];
+      aiUploadedImages.forEach(im => {
+        parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } });
+      });
+
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let parsed = null;
+      let lastErr = '';
+      for (const m of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            })
+          });
+          if (!resp.ok) {
+            lastErr = `HTTP ${resp.status}`;
+            continue;
+          }
+          const data = await resp.json();
+          const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawTxt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          parsed = JSON.parse(cleaned);
+          if (parsed && Array.isArray(parsed.items)) break;
+        } catch (err) {
+          lastErr = err.message;
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = '✨ AI Phân Tích & Bóc Khối Lượng';
+
+      if (!parsed || !Array.isArray(parsed.items)) {
+        showToast('❌ Không thể phân tích ảnh (' + (lastErr || 'Kiểm tra lại API Key') + ')');
+        return;
+      }
+      renderAIResults(parsed);
+      showToast(`🤖 AI đã bóc tách xong ${parsed.items.length} hạng mục!`);
+    }
+
+    function runAIDemoSample() {
+      const prefMat = document.getElementById('aiMaterialSelect')?.value || 'MDF An Cường phủ Melamine';
+      const scope = document.getElementById('aiScopeSelect')?.value || 'all';
+      const demo = {
+        summary: `Phân tích đề xuất (${prefMat}): Đã nhận diện không gian Khách - Bếp liên thông & 1 Phòng ngủ Master. Đề xuất dùng MDF lõi xanh chống ẩm cho hệ tủ khô, khoang chậu rửa bếp nâng cấp thùng nhựa Picomat chống nước tuyệt đối, kết hợp vách nan trang trí sau Tivi.`,
+        items: [
+          ...(scope !== 'interior_only' ? [
+            { sheet: 'cai_tao', section: 'V. THẠCH CAO, SƠN BẢ', name: 'Trần thạch cao giật cấp phòng khách - bếp + Sơn bả', spec: 'Khung Vĩnh Tường, tấm Gyproc 9mm, sơn Dulux', w: 4200, h: 8500, d: '', unit: 'm2', qtyManual: '', importPrice: 215000, factor: 1.35, note: 'AI bóc theo diện tích trần khách-bếp' },
+            { sheet: 'cai_tao', section: 'III. PHẦN ĐIỆN NƯỚC', name: 'Bổ sung tuyến đèn LED hắt trần & ổ cắm đảo bếp', spec: 'Dây Trần Phú + ống ghen chống cháy', w: '', h: '', d: '', unit: 'gói', qtyManual: '1', importPrice: 4500000, factor: 1.35, note: 'Đề xuất theo phối cảnh 3D đèn hắt' }
+          ] : []),
+          ...(scope !== 'cai_tao_only' ? [
+            { sheet: 'lien_tuong', section: 'PHÒNG KHÁCH', name: 'Vách ốp lam sóng kết hợp PVC vân đá sau Tivi', spec: `${prefMat} + nẹp hợp kim màu vàng đồng`, w: 3200, h: 2700, d: 50, unit: 'm2', qtyManual: '', importPrice: 1400000, factor: 1.30, note: 'AI nhận diện từ phối cảnh 3D' },
+            { sheet: 'lien_tuong', section: 'PHÒNG KHÁCH', name: 'Kệ Tivi treo tường 3 ngăn kéo', spec: `${prefMat}, ray giảm chấn`, w: 2400, h: 400, d: 380, unit: 'md', qtyManual: '', importPrice: 2000000, factor: 1.30, note: 'Khớp bảng giá gốc' },
+            { sheet: 'lien_tuong', section: 'PHÒNG BẾP', name: 'Tủ bếp dưới (Khoang chậu rửa nhựa chống nước)', spec: `${prefMat} + khoang chậu Picomat`, w: 3600, h: 850, d: 600, unit: 'md', qtyManual: '', importPrice: 2350000, factor: 1.30, note: 'Đề xuất chống ẩm khoang nước' },
+            { sheet: 'lien_tuong', section: 'PHÒNG BẾP', name: 'Tủ bếp trên kịch trần', spec: `${prefMat}`, w: 3600, h: 1100, d: 350, unit: 'md', qtyManual: '', importPrice: 2200000, factor: 1.30, note: 'Kịch trần chống bụi' },
+            { sheet: 'lien_tuong', section: 'PHÒNG NGỦ MASTER', name: 'Tủ quần áo kịch trần cánh mở', spec: `${prefMat}`, w: 2200, h: 2700, d: 600, unit: 'm2', qtyManual: '', importPrice: 2500000, factor: 1.30, note: 'AI ước lượng tỷ lệ 3D' },
+            { sheet: 'do_roi', section: 'PHÒNG KHÁCH', name: 'Sofa văng 3 chỗ bọc nỉ Microfiber + Bàn trà mặt đá', spec: 'Khung gỗ sồi tẩm sấy, đệm K43', w: 2400, h: 850, d: 900, unit: 'bộ', qtyManual: '1', importPrice: 14500000, factor: 1.35, note: 'Đồ rời theo phối cảnh 3D' }
+          ] : [])
+        ]
+      };
+      renderAIResults(demo);
+      showToast('🧪 Đã chạy mẫu AI phân tích & đề xuất vật liệu!');
+    }
+
+    function renderAIResults(parsed) {
+      aiParsedResult = {
+        summary: parsed.summary || '',
+        items: (parsed.items || []).map(it => ({ ...it, checked: true }))
+      };
+      const sheetNames = { cai_tao: '2. Cải tạo thô', lien_tuong: '3. Liền tường', do_roi: '4. Đồ rời' };
+      document.getElementById('aiSummaryBox').innerHTML = `<strong>🤖 Nhận xét &amp; Đề xuất vật liệu từ AI:</strong> ${escapeHtml(aiParsedResult.summary)}`;
+      document.getElementById('aiResultTbody').innerHTML = aiParsedResult.items.map((it, idx) => {
+        const c = calcRow(it);
+        return `
+          <tr>
+            <td class="center"><input type="checkbox" ${it.checked ? 'checked' : ''} onchange="aiParsedResult.items[${idx}].checked = this.checked"></td>
+            <td style="font-size:11.5px;color:var(--accent);font-weight:700;">${sheetNames[it.sheet] || it.sheet}</td>
+            <td style="font-size:11.5px;font-weight:700;">${escapeHtml(it.section)}</td>
+            <td><input type="text" value="${escapeHtml(it.name)}" onchange="aiParsedResult.items[${idx}].name = this.value"></td>
+            <td><input type="text" value="${escapeHtml(it.spec)}" onchange="aiParsedResult.items[${idx}].spec = this.value"></td>
+            <td class="center" style="white-space:nowrap;font-size:11.5px;">${fmtDotInt(it.w) || '-'} × ${fmtDotInt(it.h) || '-'} × ${fmtDotInt(it.d) || '-'}</td>
+            <td class="center">${escapeHtml(it.unit)}</td>
+            <td class="num bold">${c.qty}</td>
+            <td class="num"><input type="text" value="${fmtDotInt(it.importPrice)}" onchange="aiParsedResult.items[${idx}].importPrice = parseDotInt(this.value) || 0" style="width:95px;"></td>
+            <td class="num"><input type="text" value="${it.factor}" onchange="aiParsedResult.items[${idx}].factor = parseFloat(this.value) || 1.3" style="width:55px;"></td>
+            <td style="font-size:11px;color:var(--muted);">${escapeHtml(it.note || '')}</td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('aiResultArea').style.display = 'block';
+    }
+
+    function toggleAllAIItems(checked) {
+      if (!aiParsedResult) return;
+      aiParsedResult.items.forEach(it => { it.checked = checked; });
+      renderAIResults(aiParsedResult);
+    }
+
+    function importAIResultsToQuotation(replaceExisting = false) {
+      if (!aiParsedResult || !currentEst?.sheetsData) return;
+      const selected = aiParsedResult.items.filter(it => it.checked);
+      if (!selected.length) {
+        showToast('⚠️ Chưa chọn hạng mục nào!');
+        return;
+      }
+      if (replaceExisting && !confirm('Thay thế toàn bộ các sheet có dữ liệu AI mới?')) return;
+
+      if (replaceExisting) {
+        const touchedSheets = [...new Set(selected.map(it => it.sheet))];
+        touchedSheets.forEach(sk => {
+          if (currentEst.sheetsData[sk]) currentEst.sheetsData[sk] = [];
+        });
+      }
+
+      selected.forEach(it => {
+        const sk = ['cai_tao', 'lien_tuong', 'do_roi'].includes(it.sheet) ? it.sheet : 'lien_tuong';
+        const sections = currentEst.sheetsData[sk];
+        const secTitle = (it.section || 'HẠNG MỤC AI ĐỀ XUẤT').toUpperCase();
+        let targetSec = sections.find(s => s.title.toUpperCase() === secTitle);
+        if (!targetSec) {
+          targetSec = { secId: 'sec_ai_' + Date.now() + '_' + Math.floor(Math.random() * 100), title: secTitle, items: [] };
+          sections.push(targetSec);
+        }
+        targetSec.items.push({
+          id: 'it_ai_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: it.name,
+          spec: it.spec,
+          w: it.w ?? '',
+          h: it.h ?? '',
+          d: it.d ?? '',
+          unit: it.unit || 'm2',
+          qtyManual: it.qtyManual ?? '',
+          importPrice: Number(it.importPrice) || 0,
+          factor: Number(it.factor) || 1.30,
+          note: it.note || '',
+          img: ''
+        });
+      });
+
+      closeAIEstimatorModal();
+      renderAll();
+      saveAndSyncToMainApp(true);
+      showToast(`🤖 Đã đưa ${selected.length} hạng mục từ AI vào báo giá!`);
     }
 
     // ==================== BOOT ====================
