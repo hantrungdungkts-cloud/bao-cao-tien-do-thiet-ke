@@ -708,6 +708,14 @@
               </div>
             </div>
             <div>
+              <label style="font-size:11.5px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px;">Model AI đọc bản vẽ (Tự dự phòng nếu hết hạn mức):</label>
+              <select id="aiModelSelect" style="width:100%;font-weight:600;color:var(--accent);">
+                <option value="gemini-2.5-pro" selected>🏆 Gemini 2.5 Pro — Đọc bản vẽ CAD, dim nhỏ &amp; suy luận chuẩn nhất</option>
+                <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash — Tốc độ nhanh, tiết kiệm quota</option>
+                <option value="gemini-2.0-flash">🔄 Gemini 2.0 Flash — Dự phòng tương thích rộng</option>
+              </select>
+            </div>
+            <div>
               <label style="font-size:11.5px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px;">Ghi chú mặt bằng / Yêu cầu thêm cho AI:</label>
               <textarea id="aiUserPrompt" rows="3" placeholder="VD: Căn hộ 75m2, 2 phòng ngủ, phòng khách có vách lam sóng sau tivi, tủ bếp chữ L cao kịch trần..." style="width:100%;resize:vertical;"></textarea>
             </div>
@@ -2624,7 +2632,7 @@
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 1280;
+          const maxDim = 2560; // Giữ độ phân giải cao để AI đọc rõ chữ số dim nhỏ trên bản vẽ CAD
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -2634,7 +2642,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
           const base64 = dataUrl.split(',')[1];
           aiUploadedImages.push({
             id: 'ai_img_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -2706,19 +2714,20 @@
       btn.disabled = true;
       btn.textContent = '⏳ AI đang đọc bản vẽ & bóc khối lượng...';
 
-      // Rút gọn bảng giá gốc làm ngữ cảnh tham chiếu cho AI
-      const priceRef = basePriceList.slice(0, 45).map(b => `${b.group} | ${b.name} | ${b.unit} | Nhập:${b.importPrice} | HS:${b.factor}`).join('\n');
+      // Toàn bộ bảng giá gốc làm ngữ cảnh tham chiếu chính xác cho AI
+      const priceRef = basePriceList.map(b => `${b.group} | ${b.name} | ${b.unit} | Nhập:${b.importPrice} | HS:${b.factor}`).join('\n');
 
-      const systemPrompt = `Bạn là Kỹ sư Dự Toán & Kiến Trúc Sư Nội Thất chuyên nghiệp tại Việt Nam.
-Nhiệm vụ: Đọc kỹ ảnh bản vẽ CAD 2D, mặt bằng kích thước, hoặc phối cảnh 3D (nếu có) và mô tả của người dùng để:
-1. Bóc tách đầy đủ các hạng mục thi công theo phạm vi "${scope}" (all = cả cai_tao + lien_tuong + do_roi; interior_only = chỉ lien_tuong + do_roi; cai_tao_only = chỉ cai_tao).
-2. Đọc kích thước thực tế trên bản vẽ hoặc ước lượng chuẩn công thái học nội thất Việt Nam theo đơn vị mm (Rộng w, Cao h, Sâu d).
-3. Đề xuất vật liệu ưu tiên theo "${prefMat}" và áp giá nhập (VNĐ) + hệ số (1.3 - 1.4) tham chiếu theo bảng giá gốc dưới đây:
+      const systemPrompt = `Bạn là Kỹ sư Dự Toán (QS) & Kiến Trúc Sư Nội Thất cao cấp tại Việt Nam, chuyên đọc bản vẽ kỹ thuật CAD 2D (mặt bằng, mặt đứng, mặt cắt) và phối cảnh 3D.
+Nhiệm vụ phân tích chính xác:
+1. Đọc kỹ từng đường kích thước (dim), ký hiệu phòng, cao độ (H=..., trần thạch cao, tủ kịch trần 2600-2750mm, bếp dưới 810-850mm, bếp trên 700-1100mm) trên bản vẽ đính kèm. Nếu là ảnh 3D không có dim, ước lượng theo tỷ lệ công thái học chuẩn Việt Nam.
+2. Bóc tách đầy đủ các hạng mục thi công theo phạm vi "${scope}" (all = cả cai_tao + lien_tuong + do_roi; interior_only = chỉ lien_tuong + do_roi; cai_tao_only = chỉ cai_tao).
+3. Đề xuất vật liệu tối ưu theo "${prefMat}" (ví dụ: khoang chậu rửa bếp dùng nhựa Picomat chống nước, cánh tủ khô dùng MDF lõi xanh chống ẩm, phụ kiện giảm chấn...) và áp giá nhập (VNĐ) + hệ số (1.3 - 1.5) khớp theo bảng giá gốc dưới đây:
 ${priceRef}
+4. Trong trường "note", ghi rõ nguồn kích thước: "Đọc từ dim ..." nếu đọc trực tiếp từ bản vẽ, hoặc "Ước lượng theo 3D/tỷ lệ" nếu suy luận.
 
 Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
 {
-  "summary": "Nhận xét ngắn gọn về mặt bằng/phối cảnh 3D, đề xuất vật liệu tối ưu và lưu ý thi công",
+  "summary": "Nhận xét chi tiết về bản vẽ/phối cảnh 3D, kích thước tổng thể đọc được, đề xuất vật liệu tối ưu và lưu ý thi công",
   "items": [
     {
       "sheet": "cai_tao" | "lien_tuong" | "do_roi",
@@ -2732,23 +2741,26 @@ Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
       "qtyManual": "",
       "importPrice": 2500000,
       "factor": 1.3,
-      "note": "Ghi chú ngắn gọn (VD: Đọc từ dim 2400x2700 / Ước lượng theo phối cảnh 3D)"
+      "note": "Đọc từ dim 2400x2700 / Ước lượng theo phối cảnh 3D"
     }
   ]
 }`;
 
       const parts = [{
-        text: `Hãy phân tích bản vẽ/ảnh 3D đính kèm và yêu cầu sau để bóc tách khối lượng & đề xuất vật liệu báo giá:\n- Phạm vi: ${scope}\n- Vật liệu ưu tiên: ${prefMat}\n- Ghi chú thêm: ${userNote || 'Không có'}`
+        text: `Hãy phân tích thật kỹ từng chi tiết, con số dim trên bản vẽ/ảnh 3D đính kèm và yêu cầu sau để bóc tách khối lượng & đề xuất vật liệu báo giá:\n- Phạm vi: ${scope}\n- Vật liệu ưu tiên: ${prefMat}\n- Ghi chú thêm: ${userNote || 'Không có'}`
       }];
       aiUploadedImages.forEach(im => {
         parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } });
       });
 
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      const preferredModel = document.getElementById('aiModelSelect')?.value || 'gemini-2.5-pro';
+      const models = [...new Set([preferredModel, 'gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'])];
       let parsed = null;
+      let usedModel = '';
       let lastErr = '';
       for (const m of models) {
         try {
+          btn.textContent = `⏳ Đang phân tích bằng ${m}...`;
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const resp = await fetch(url, {
             method: 'POST',
@@ -2756,20 +2768,23 @@ Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
             body: JSON.stringify({
               contents: [{ parts }],
               systemInstruction: { parts: [{ text: systemPrompt }] },
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.15 }
             })
           });
           if (!resp.ok) {
-            lastErr = `HTTP ${resp.status}`;
+            lastErr = `${m}: HTTP ${resp.status}`;
             continue;
           }
           const data = await resp.json();
           const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const cleaned = rawTxt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
           parsed = JSON.parse(cleaned);
-          if (parsed && Array.isArray(parsed.items)) break;
+          if (parsed && Array.isArray(parsed.items)) {
+            usedModel = m;
+            break;
+          }
         } catch (err) {
-          lastErr = err.message;
+          lastErr = `${m}: ${err.message}`;
         }
       }
 
@@ -2780,8 +2795,9 @@ Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
         showToast('❌ Không thể phân tích ảnh (' + (lastErr || 'Kiểm tra lại API Key') + ')');
         return;
       }
+      parsed.summary = `[Model: ${usedModel}] ` + (parsed.summary || '');
       renderAIResults(parsed);
-      showToast(`🤖 AI đã bóc tách xong ${parsed.items.length} hạng mục!`);
+      showToast(`🤖 ${usedModel} đã bóc tách xong ${parsed.items.length} hạng mục!`);
     }
 
     function runAIDemoSample() {
