@@ -632,6 +632,8 @@
       <span class="customer-badge">👁️ Đang bật Chế Độ Khách Hàng (Đã ẩn Giá nhập &amp; Hệ số)</span>
     </div>
     <div class="topbar-right">
+      <button class="btn btn-sm" id="btnUndo" onclick="undoChange()" title="Hoàn tác bước vừa làm (Ctrl+Z)" disabled>↩️ Hoàn tác</button>
+      <button class="btn btn-sm" id="btnRedo" onclick="redoChange()" title="Làm lại bước đã hoàn tác (Ctrl+Y)" disabled>↪️ Làm lại</button>
       <button class="btn btn-primary" onclick="openAIEstimatorModal()" title="Trợ lý AI đọc bản vẽ 2D, ảnh 3D, bóc khối lượng và đề xuất vật liệu" style="background:linear-gradient(135deg,#6366f1,#0ea5e9);border-color:#818cf8;">🤖 AI Bóc Bản Vẽ / 3D</button>
       <button class="btn btn-amber" onclick="openPresetModal()" title="Gợi ý đề xuất mẫu báo giá theo từng dạng công trình">✨ Đề Xuất Mẫu Công Trình</button>
       <button class="btn" id="btnCustomerMode" onclick="toggleCustomerMode()">👁️ Chế độ Khách Hàng</button>
@@ -1111,10 +1113,13 @@
     }
 
     function calcRow(row) {
-      // Rộng, Cao, Sâu nhập theo đơn vị mm -> quy đổi về mét (m) khi tính khối lượng
-      const wMm = parseFloat(row.w);
-      const hMm = parseFloat(row.h);
-      const dMm = parseFloat(row.d);
+      // Rộng, Cao, Sâu nhập theo đơn vị mm (hỗ trợ công thức như Google Sheets: =1200+600, =SUM(...)) -> quy đổi về mét (m)
+      const parsedW = evalExcelFormula(row.w, {}, 0);
+      const parsedH = evalExcelFormula(row.h, {}, 0);
+      const parsedD = evalExcelFormula(row.d, {}, 0);
+      const wMm = parsedW.valid ? parsedW.value : parseFloat(row.w);
+      const hMm = parsedH.valid ? parsedH.value : parseFloat(row.h);
+      const dMm = parsedD.valid ? parsedD.value : parseFloat(row.d);
       const wM = !isNaN(wMm) ? wMm / 1000 : NaN;
       const hM = !isNaN(hMm) ? hMm / 1000 : NaN;
       const dM = !isNaN(dMm) ? dMm / 1000 : NaN;
@@ -1146,6 +1151,10 @@
       const totalImport = Math.round(qty * importPrice);
       return {
         qty,
+        wMm, hMm, dMm,
+        isWFormula: parsedW.isFormula && parsedW.valid,
+        isHFormula: parsedH.isFormula && parsedH.valid,
+        isDFormula: parsedD.isFormula && parsedD.valid,
         isFormula: parsedQty.isFormula && parsedQty.valid,
         isImportFormula: parsedImport.isFormula && parsedImport.valid,
         isFactorFormula: parsedFactor.isFormula && parsedFactor.valid,
@@ -1641,6 +1650,7 @@
       const preset = PROJECT_PRESETS.find(p => p.id === presetId);
       if (!preset) return;
       if (!confirm(`Áp dụng mẫu "${preset.title}" cho công trình hiện tại? (Sẽ thay thế các hạng mục hiện có trong 3 sheet chi tiết)`)) return;
+      pushUndoSnapshot();
       currentEst.sheetsData = preset.apply(currentEst);
       currentEst.sheetsData.dimUnitMm = true;
       closePresetModal();
@@ -2013,17 +2023,20 @@
                   }
                 </div>
               </td>` : ''}
-              <td class="center col-print-compact" style="width:66px;">
-                <input type="text" class="screen-only no-spin" value="${fmtDotInt(item.w)}" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'w', this.value)" placeholder="mm" style="text-align:center;">
-                <span class="print-only">${fmtDotInt(item.w)}</span>
+              <td class="center col-print-compact" style="width:72px;">
+                <input type="text" class="screen-only no-spin" value="${escapeHtml(fmtDotInt(item.w))}" title="Nhập mm hoặc công thức (VD: =1200+600, =SUM(1200,800))" onfocus="selectFxCell('${sheetKey}', ${secIdx}, ${itemIdx}, 'w', 'D${itemIdx + 1}', '${escapeHtml(item.w ?? '')}')" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'w', this.value)" placeholder="mm" style="text-align:center;">
+                ${c.isWFormula ? `<div class="screen-only" style="font-size:10px;color:var(--green);text-align:center;font-weight:700;">= ${fmtDotInt(c.wMm)}</div>` : ''}
+                <span class="print-only">${!isNaN(c.wMm) ? fmtDotInt(c.wMm) : ''}</span>
               </td>
-              <td class="center col-print-compact" style="width:66px;">
-                <input type="text" class="screen-only no-spin" value="${fmtDotInt(item.h)}" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'h', this.value)" placeholder="mm" style="text-align:center;">
-                <span class="print-only">${fmtDotInt(item.h)}</span>
+              <td class="center col-print-compact" style="width:72px;">
+                <input type="text" class="screen-only no-spin" value="${escapeHtml(fmtDotInt(item.h))}" title="Nhập mm hoặc công thức (VD: =2700-150)" onfocus="selectFxCell('${sheetKey}', ${secIdx}, ${itemIdx}, 'h', 'E${itemIdx + 1}', '${escapeHtml(item.h ?? '')}')" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'h', this.value)" placeholder="mm" style="text-align:center;">
+                ${c.isHFormula ? `<div class="screen-only" style="font-size:10px;color:var(--green);text-align:center;font-weight:700;">= ${fmtDotInt(c.hMm)}</div>` : ''}
+                <span class="print-only">${!isNaN(c.hMm) ? fmtDotInt(c.hMm) : ''}</span>
               </td>
-              <td class="center col-print-compact" style="width:66px;">
-                <input type="text" class="screen-only no-spin" value="${fmtDotInt(item.d)}" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'd', this.value)" placeholder="mm" style="text-align:center;">
-                <span class="print-only">${fmtDotInt(item.d)}</span>
+              <td class="center col-print-compact" style="width:72px;">
+                <input type="text" class="screen-only no-spin" value="${escapeHtml(fmtDotInt(item.d))}" title="Nhập mm hoặc công thức (VD: =600-20)" onfocus="selectFxCell('${sheetKey}', ${secIdx}, ${itemIdx}, 'd', 'F${itemIdx + 1}', '${escapeHtml(item.d ?? '')}')" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'd', this.value)" placeholder="mm" style="text-align:center;">
+                ${c.isDFormula ? `<div class="screen-only" style="font-size:10px;color:var(--green);text-align:center;font-weight:700;">= ${fmtDotInt(c.dMm)}</div>` : ''}
+                <span class="print-only">${!isNaN(c.dMm) ? fmtDotInt(c.dMm) : ''}</span>
               </td>
               <td class="center col-print-compact" style="width:74px;">
                 <select class="screen-only unit-select" onchange="updateItemField('${sheetKey}', ${secIdx}, ${itemIdx}, 'unit', this.value)">
@@ -2244,7 +2257,68 @@
       return isNaN(n) ? '' : Math.round(n);
     }
 
+    // ==================== UNDO / REDO (CTRL+Z / CTRL+Y) ====================
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_UNDO_STEPS = 50;
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('btnUndo');
+      const r = document.getElementById('btnRedo');
+      if (u) u.disabled = undoStack.length === 0;
+      if (r) r.disabled = redoStack.length === 0;
+    }
+
+    function pushUndoSnapshot() {
+      if (!currentEst?.sheetsData) return;
+      undoStack.push(JSON.stringify(currentEst.sheetsData));
+      if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+      redoStack.length = 0;
+      updateUndoRedoButtons();
+    }
+
+    function undoChange() {
+      if (!undoStack.length || !currentEst) return;
+      redoStack.push(JSON.stringify(currentEst.sheetsData));
+      currentEst.sheetsData = JSON.parse(undoStack.pop());
+      updateUndoRedoButtons();
+      renderAll();
+      saveAndSyncToMainApp(true);
+      showToast('↩️ Đã hoàn tác (Ctrl+Z)');
+    }
+
+    function redoChange() {
+      if (!redoStack.length || !currentEst) return;
+      undoStack.push(JSON.stringify(currentEst.sheetsData));
+      currentEst.sheetsData = JSON.parse(redoStack.pop());
+      updateUndoRedoButtons();
+      renderAll();
+      saveAndSyncToMainApp(true);
+      showToast('↪️ Đã làm lại (Ctrl+Y)');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      const isEditingText = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (isEditingText) return; // Không cản trở Ctrl+Z nội bộ khi đang gõ chữ trong ô
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'z' && !e.shiftKey) {
+          if (undoStack.length) {
+            e.preventDefault();
+            undoChange();
+          }
+        } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+          if (redoStack.length) {
+            e.preventDefault();
+            redoChange();
+          }
+        }
+      }
+    });
+
     function updateItemField(sheetKey, secIdx, itemIdx, field, val) {
+      pushUndoSnapshot();
       const item = currentEst.sheetsData[sheetKey][secIdx].items[itemIdx];
       if (field === 'importPrice') {
         const s = String(val ?? '').trim();
@@ -2261,7 +2335,12 @@
           item[field] = parseFloat(s.replace(/,/g, '.')) || 0;
         }
       } else if (field === 'w' || field === 'h' || field === 'd') {
-        item[field] = parseDotInt(val);
+        const s = String(val ?? '').trim();
+        if (s.startsWith('=') || /[+\-*/()A-Za-z]/.test(s)) {
+          item[field] = s;
+        } else {
+          item[field] = parseDotInt(s);
+        }
       } else {
         item[field] = val;
       }
@@ -2270,6 +2349,7 @@
     }
 
     function deleteItem(sheetKey, secIdx, itemIdx) {
+      pushUndoSnapshot();
       currentEst.sheetsData[sheetKey][secIdx].items.splice(itemIdx, 1);
       renderAll();
       saveAndSyncToMainApp(true);
@@ -2987,6 +3067,7 @@ Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
       const { secIdx: fromSec, itemIdx: fromIdx } = dragPayload;
       if (fromSec === targetSecIdx && fromIdx === targetItemIdx) return;
 
+      pushUndoSnapshot();
       const [moved] = sections[fromSec].items.splice(fromIdx, 1);
       if (!moved) return;
       sections[targetSecIdx].items.splice(targetItemIdx, 0, moved);
@@ -3005,11 +3086,13 @@ Trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
       if (dragPayload.type === 'section') {
         const fromSec = dragPayload.secIdx;
         if (fromSec === targetSecIdx) return;
+        pushUndoSnapshot();
         const [movedSec] = sections.splice(fromSec, 1);
         if (!movedSec) return;
         sections.splice(targetSecIdx, 0, movedSec);
       } else if (dragPayload.type === 'item') {
         const { secIdx: fromSec, itemIdx: fromIdx } = dragPayload;
+        pushUndoSnapshot();
         const [moved] = sections[fromSec].items.splice(fromIdx, 1);
         if (!moved) return;
         sections[targetSecIdx].items.unshift(moved);
